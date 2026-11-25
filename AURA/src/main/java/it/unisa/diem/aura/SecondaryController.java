@@ -1,4 +1,4 @@
-package it.unisa.diem.a.u.r.a;
+package it.unisa.diem.aura;
 
 import java.io.IOException;
 import javafx.fxml.FXML;
