@@ -278,7 +278,7 @@ Indica quanto è complesso o rischioso per gli sviluppatori realizzare il requis
 
 * ### **NF-06 — Tempi di risposta su ricerche e controllo conflitti**
   * **Categoria:** Prestazioni
-  * **Descrizione:** Su un archivio di riferimento contenente fino a 5.500 prenotazioni, le operazioni di ordinamento, filtraggio e verifica dei conflitti orari devono completarsi in meno di 2 secondi.
+  * **Descrizione:** Su un archivio di riferimento contenente fino a 500 prenotazioni, le operazioni di ordinamento, filtraggio e verifica dei conflitti orari devono completarsi in meno di 2 secondi.
   * **Priorità:** Business Value: **MEDIO** (`<<SHOULD HAVE>>`) | Rischio Tecnico: **BASSO**
 
 * ### **NF-07 — Portabilità Desktop**
