@@ -1,4 +1,4 @@
-package it.unisa.diem.aura;
+package it.unisa.diem.aura.app;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
