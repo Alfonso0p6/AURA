@@ -34,7 +34,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
     private LocalTime oraFine;         ///< Orario di fine dell'occupazione dell'aula.
     
     /**
-     * @brief Costruttore parametrico dell'entità Prenotazione.
+     * @brief Costruttore dell'entità Prenotazione.
      *
      * Inizializza una nuova istanza di Prenotazione associandola a un'aula,
      * a un docente e a uno specifico intervallo temporale.
