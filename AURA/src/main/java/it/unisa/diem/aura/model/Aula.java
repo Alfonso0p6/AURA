@@ -109,4 +109,30 @@ public class Aula {
      */
     public void setCapienza(int capienza) { ... }
 
+    /**
+     * @brief Verifica l'uguaglianza logica tra due oggetti Aula.
+     *
+     * Due istanze di Aula sono considerate uguali se e solo se appartengono
+     * alla stessa classe e possiedono lo stesso codice identificativo normalizzato.
+     *
+     * @param[in] o Oggetto da confrontare con l'istanza corrente.
+     * @return true se gli oggetti rappresentano la stessa aula (stesso codice), false altrimenti.
+     */
+    @Override
+    public boolean equals(Object o) { ... }
+
+    /**
+     * @brief Calcola il codice hash dell'aula coerentemente con equals().
+     * @return Valore hash calcolato a partire dal codice identificativo dell'aula.
+     */
+    @Override
+    public int hashCode() { ... }
+
+    /**
+     * @brief Restituisce una rappresentazione testuale sintetica dell'aula.
+     * @return Stringa descrittiva contenente codice, nome ed edificio dell'aula.
+     */
+    @Override
+    public String toString() { ... }
+
 }
