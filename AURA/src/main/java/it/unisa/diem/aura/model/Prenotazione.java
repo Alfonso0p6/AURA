@@ -1,44 +1,44 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+
 /**
+ * @class Prenotazione
  * @brief Rappresenta una prenotazione di un'aula per una specifica attività.
  *
- * @invariant
- * L'identificativo univoco della prenotazione non è mai nullo o vuoto.
+ * Incapsula lo stato di una prenotazione (identificativo, eventuale serie ricorrente,
+ * aula, docente, tipologia di attività, denominazione, data e fascia oraria) e
+ * fornisce le operazioni per verificare lo stato temporale e le sovrapposizioni
+ * con altri impegni.
  *
- *  @invariant
- * I riferimenti ad aula, docente e tipologia attività non sono mai nulli.
- * 
- * @invariant
- * La denominazione dell'attività non è mai nulla o vuota.
- * 
- * @Invariant
- * La data e gli orari non sono mai nulli e l'orario di inizio è strettamente precedente all'orario di fine
- *
- * @Invariant 
- * Se idSerie è valorizzato, la prenotazione appartiene a una serie ricorrente (vedi #isRicorrente); se idSerie è null, la prenotazione è un evento singolo (vedi #isSingola).
+ * @invariant id != null && !id.isBlank()
+ * @invariant idSerie == null || !idSerie.isBlank()
+ * @invariant aula != null
+ * @invariant docente != null
+ * @invariant tipoAttivita != null
+ * @invariant denominazione != null && !denominazione.isBlank()
+ * @invariant data != null
+ * @invariant oraInizio != null && oraFine != null && oraInizio.isBefore(oraFine)
  */
 public class Prenotazione implements Comparable<Prenotazione>{
-    private String id;
-    private String idSerie;
-    private Aula aula;
-    private Docente docente;
-    private TipoAttivita tipoAttivita;
-    private String denominazione;
-    private LocalDate data;
-    private LocalTime oraInizio;
-    private LocalTime oraFine;
+    private String id;                 ///< Identificativo univoco della prenotazione.
+    private String idSerie;            ///< Identificativo della serie ricorrente (null se prenotazione singola).
+    private Aula aula;                 ///< Aula universitaria oggetto della prenotazione.
+    private Docente docente;           ///< Docente titolare dell'attività prenotata.
+    private TipoAttivita tipoAttivita; ///< Tipologia di attività prevista (es. LEZIONE, ESAME).
+    private String denominazione;      ///< Denominazione o descrizione sintetica dell'attività.
+    private LocalDate data;            ///< Data in cui si svolge la prenotazione.
+    private LocalTime oraInizio;       ///< Orario di inizio dell'occupazione dell'aula.
+    private LocalTime oraFine;         ///< Orario di fine dell'occupazione dell'aula.
     
     /**
-     * @brief Costruisce una nuova istanza di Prenotazione.
+     * @brief Costruttore parametrico dell'entità Prenotazione.
+     *
+     * Inizializza una nuova istanza di Prenotazione associandola a un'aula,
+     * a un docente e a uno specifico intervallo temporale.
+     * 
      * @param[in] id Identificativo univoco della prenotazione.
      * @param[in] idSerie Identificativo della serie ricorrente, oppure null se
      *                    la prenotazione è singola.
@@ -73,16 +73,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
 
     /**
      * @brief Restituisce l'id della serie ricorrente a cui appartiene
-     *        la prenotazione.
+     * la prenotazione.
      * @return L'identificativo della serie, oppure null se la prenotazione è singola.
      */
     public String getIdSerie() {}
     
     /**
      * @brief Imposta l'identificativo della serie ricorrente associata alla
-     *        prenotazione.
+     * prenotazione.
      * @param[in] idSerie Il nuovo identificativo di serie, oppure null per
-     *                    rendere la prenotazione singola.
+     * rendere la prenotazione singola.
      * @post
      * L'attributo idSerie è aggiornato al valore specificato (vedi #isRicorrente e #isSingola)
      */
