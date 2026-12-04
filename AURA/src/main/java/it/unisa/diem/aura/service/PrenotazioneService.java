@@ -19,7 +19,7 @@ import java.util.List;
  * 
  * Coordina le operazioni di inserimento, modifica, cancellazione, filtro e ricerca di disponibilità
  * per prenotazioni singole e ricorrenti. Delega i controlli formali a ValidatoreDominio, la verifica delle
- * sovrapposizioni temporali a GestoreConflitti e l'esecuzione delle modifiche su memoria e disco a TransazioneArchivio. 
+ * sovrapposizioni temporali a GestoreConflitti e l'esecuzione delle modifiche sulla memoria a TransazioneArchivio. 
  * 
  * @invariant repo != null
  * @invariant archivio != null
@@ -90,4 +90,100 @@ public void inserisciPrenotazioneSingola(Prenotazione p){ }
  
 public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataFineSerie){ }
 
+
+/**
+ * @brief Ricerca le aule disponibili in una data e fascia oraria, applicando eventuali filtri
+ * 
+ * Filtra le aule registrate in archivio in base ai criteri opzionali (nome, codice, capienza minima)
+ * e restituisce esclusivamente quelle prive di sovrapposizioni nell'intervallo temporale specificato.
+ * 
+ * @pre data != null
+ * @pre inizio != null && fine != null && inizio.isBefore(fine)
+ * 
+ * @param[in] data          Data per cui verificare la disponibilità
+ * @param[in] inizio        Orario di inizio dell'intervallo richiesto.
+ * @param[in] fine          Orario di fine dell'intervallo richiesto.
+ * @param[in] nome          Filtro parziale sul nome dell'aula (opzionale, può essere null o vuoto)
+ * @param[in] codice        Filtro parziale sul codice dell'aula (opzionale, può essere null o vuoto)
+ * @param[in] capienzaMin   Filtro sulla capienza minima richiesta (opzionale, può essere null o vuoto)
+ * @return Lista delle aule libere che soddisfano i criteri specificati.
+ * @throws ValidazioneException Se i parametri temporali o i criteri di filtro non sono validi.
+ */
+public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine, String nome, String codice, Integer capienzaMin){ }
+
+/**
+ * @brief Restituisce le prenotazioni filtrate per aula e/o docente.
+ * 
+ * Permette di restringere l'elenco delle prenotazioni dell'archivio in base all'aula e/o 
+ * al docente specificati; se entrambi i parametri sono null, restituisce tutte le prenotazioni
+ * ordinate cronologicamente.
+ * 
+ * @param[in] aula      Aula su cui filtrare le prenotazioni (opzionale, può essere null).
+ * @param[in] docente   Docente su cui filtrare le prenotazioni (opzionale, può essere null).
+ * @return Lista ordinata delle prenotazioni corrispondenti ai criteri impostati.
+ */
+
+public List<Prenotazione> getPrenotazioniFiltrate(Aule aula, Docente docente){ }
+
+/**
+ * @brief Cancella una singola prenotazione identificata dal suo ID.
+ * Individua la prenotazione in archivio, verifica che non sia già in corso
+ * o conclusa e procede alla sua rimozione in memoria.
+ * @param[in] id != null && !id.isBlank()
+ * @throws EntitaNonTrovataException Se non esiste alcuna prenotazione con l'identificativo specificato.
+ * @throws ValidazioneException      Se la prenotazione è in corso o già conclusa e non può essere eliminata.
+ * @throws PersistenzaException      Se si verifica un errore di I/O durante il salvataggio su file.
+ */
+public void cancellaPrenotazioneSingola(String id){ }
+
+/**
+ * @brief Cancella l'occorrenza selezionata e tutte le occorrenze future della medesima serie.
+ * 
+ * A paritre dalla prenotazione identificata da idPrenotazione, individua tutte le occorrenze
+ * appartenenti alla stessa serie con data uguale o successiva e le rimuove in un'unica transazione,
+ * preservando le occorrenze passate.
+ * 
+ * @pre idPrenotazione != null && !idPrenotazione.isBlank()
+ * 
+ * @param[in] idPrenotazione Identificatore dell'occorenza da cui avviare la cancellazione futura.
+ * @return Numero complessivo di prenotazioni eliminate dalla serie.
+ * @throws EntitaNonTrovataException Se non esiste alcuna prenotazione con l'identificativo specificato.
+ * @throws ValidazioneException      Se la prenotazione non appartiene a una serie o è già in corso/conclusa.
+ * @throws PersistenzaException      Se si verifica un errore di I/O durante il salvataggio su file.
+ */
+public void cancellaPrenotazioniFutureSerie(String idPrenotazione){}
+
+/**
+ * @brief Modifica una singola occorrenza di prenotazione esistente.
+ * 
+ * Valida i nuovi dati, verifica l'assenza di conflitti orari escludendo la prenotazione stessa dal confronto
+ * e aggiorna l'archivio su file tramite TransazioneArchivio.
+ * 
+ * @pre p !=  null
+ * 
+ * @param[in] p Prenotazione contenente i dati aggiornati e l'identificativo dell'occorrenza da modificare.
+ * @throws EntitaNonTrovataException Se la prenotazione da modificare non esiste in archivio.
+ * @throws ValidazioneException             Se i nuovi dati non sono validi o l'evento è in corso/concluso.
+ * @throws ConflittoPrenotazioneException   Se i nuovi parametri temporali causano un conflitto d'orario.
+ * @throws PersistenzaException             Se si verifica un errore di I/O durante il salvataggio su file.
+ */
+public void modificaPrenotazioneSingola(Prenotazione p){ }
+/**
+ * @brief Modifica l'occorrenza selezionata e tutte le occorrenze future di una serie ricorrente.
+ * 
+ * Sostituisce l'occorrenza di riferimento e tutte le occorrenze successive della stessa serie con una nuova sequenza
+ * settimanale fino a dataFineNuova, lasciando inalterate le occorrenze passate. La sostituzione avviene solo se le nuove
+ * occorrenze superano validazione e verifica dei conflitti.
+ * 
+ * @pre pModificata != null
+ * @pre dataFineNuova != null && !dataFineNuova.isBefore(pModificata.getData())
+ * 
+ * @param[in] pModificata       Prenotazione di partenza con i nuovi parametri applicati.
+ * @param[in] dataFineNuova     Nuova data di fine della serie ricorrente.
+ * @throws EntitaNonTrovataException        Se la prenotazione di riferimento non esiste in archivio.
+ * @throws ValidazioneException             Se i dati aggiornati o la nuova data di fine non sono validi.
+ * @throws ConflittoPrenotazioneException   Se almeno una nuova occorrenza genera conflitti orari.
+ * @throws PersistenzaException             Se si verifica un errore di I/O durante il salvataggio su file.
+ */
+public void modificaPrenotazioniFutureSerie(Prenotazione pModificata, LocalDate dataFineNuova){ }
 }
