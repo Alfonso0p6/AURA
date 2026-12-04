@@ -45,4 +45,16 @@ public class ArchivioDati {
      * @return Lista degli oggetti {@link Prenotazione}.
      */
     public List<Prenotazione> getPrenotazioni() { ... }
+    
+    /**
+     * @brief Sostituisce l'intera collezione delle prenotazioni in archivio.
+     * @param prenotazioni Nuova lista di prenotazioni da impostare.
+     */
+    public void setPrenotazioni(List<Prenotazione> prenotazioni) { ... }
+    
+    /**
+     * @brief Verifica la coerenza e l'integrità dei dati contenuti nell'archivio.
+     * @throws DominioException Se vengono rilevate incongruenze strutturali o referenziali.
+     */
+    public void verificaIntegrita() { ... }
 }
