@@ -46,8 +46,10 @@ public class Aula {
      *
      * Rimuove gli eventuali spazi iniziali e finali e converte tutti i caratteri
      * in maiuscolo per garantire confronti coerenti e case-insensitive.
-     *
-     * @param[in] codice Stringa rappresentante il codice da normalizzare (non nullo e non vuoto).
+     * 
+     * @pre codice != null && !codice.isBlank()
+     * 
+     * @param[in] codice Stringa rappresentante il codice da normalizzare.
      * @return Il codice normalizzato in maiuscolo senza spazi ai bordi.
      */
     public static String normalizzaCodice(String codice) { ... }
@@ -134,5 +136,4 @@ public class Aula {
      */
     @Override
     public String toString() { ... }
-
 }
