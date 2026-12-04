@@ -31,79 +31,44 @@ public class Docente {
     *@throws ValidazioneException se i parametri non rispettano le precondizioni.
     *
     */
-    public Docente(String nome, String cognome, String email){
-        if (nome == null || nome.isBlank()) {
-            throw new ValidazioneException("Il nome del docente non può essere vuoto");
-        }
-        if (cognome == null || cognome.isBlank()) {
-            throw new ValidazioneException("Il cognome del docente non può essere vuoto");
-        }
-        if (email == null || email.isBlank()) {
-            throw new ValidazioneException("L'e-mail del docente non può essere vuota");
-        }
-        
-        this.nome = nome.trim();
-        this.cognome = cognome;
-        this.email = email;
-    }
+    public Docente(String nome, String cognome, String email){}
     /**
      * @brief Normalizza l'indirizzo e-mail rimuovendo gli spazi superflui e convertendolo in minuscolo.
      *
      * @param[in] email Indirizzo e-mail grezzo.
      * @return L'indirizzo e-mail normalizzato.
      */
-    public static String normalizzaEmail(String email) {
-        if (email == null) {
-            return "";
-        }
-        return email.trim().toLowerCase();
-    }
+    public static String normalizzaEmail(String email) {}
 
     /**
      * @brief Restituisce il nome del docente.
      * @return Il nome del docente.
      */
-    public String getNome() {
-        return nome;
-    }
+    public String getNome(){}
 
     /**
      * @brief Imposta o aggiorna il nome del docente.
      * @pre nome != null && !nome.isBlank()
      * @param[in] nome Nuovo nome del docente.
      */
-    public void setNome(String nome) {
-        if (nome == null || nome.isBlank()) {
-            throw new ValidazioneException("Il nome non può essere vuoto o nullo.");
-        }
-        this.nome = nome.trim();
-    }
+    public void setNome(String nome) {}
 
     /**
      * @brief Restituisce il cognome del docente.
      * @return Il cognome del docente.
      */
-    public String getCognome() {
-        return cognome;
-    }
+    public String getCognome() {}
 
     /**
      * @brief Imposta o aggiorna il cognome del docente.
      * @pre cognome != null && !cognome.isBlank()
      * @param[in] cognome Nuovo cognome del docente.
      */
-    public void setCognome(String cognome) {
-        if (cognome == null || cognome.isBlank()) {
-            throw new ValidazioneException("Il cognome non può essere vuoto o nullo.");
-        }
-        this.cognome = cognome.trim();
-    }
+    public void setCognome(){}
 
     /**
      * @brief Restituisce l'indirizzo e-mail del docente.
      * @return L'e-mail del docente.
      */
-    public String getEmail() {
-        return email;
-    }
+    public String getEmail(){}
 }
