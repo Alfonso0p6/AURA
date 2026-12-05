@@ -7,7 +7,6 @@ package it.unisa.diem.aura.exceptions;
  * Estende DominioException per segnalare fallimenti nella lettura, scrittura,
  * deserializzazione o acquisizione del lock esclusivo sui file dell'archivio locale.
  */
-
 public class PersistenzaException extends DominioException {
 
     /**

@@ -8,8 +8,8 @@ import java.util.Map;
  * @class ArchivioDati
  * @brief Contenitore aggregato dei dati dell'applicazione gestiti in memoria.
  *
- * Incapsula le collezioni di aule, docenti e prenotazioni,
- * privilegiando la composizione rispetto all'ereditarietà.
+ * Incapsula le collezioni di aule, docenti e prenotazioni del dominio universitario.
+ * Espone i metodi di accesso e manipolazione delle collezioni oltre ai controlli di integrità sui dati.
  *
  * @invariant aule != null
  * @invariant docenti != null
@@ -34,7 +34,7 @@ public class ArchivioDati {
     public ArchivioDati() {  }
 
     /**
-     * @brief Restituisce la mappa delle aule in archivio.
+     * @brief Restituisce la mappa delle aule censite in archivio.
      * @return Mappa associativa tra codice aula normalizzato e oggetto Aula.
      */
     public Map<String, Aula> getAule() { 
@@ -42,15 +42,15 @@ public class ArchivioDati {
     }
 
     /**
-     * @brief Restituisce la mappa dei docenti in archivio.
+     * @brief Restituisce la mappa dei docenti censiti in archivio.
      * @return Mappa associativa tra e-mail normalizzata e oggetto Docente.
      */
-    public Map<String, Docente> getDocenti() {
+    public Map<String, Docente> getDocenti() { 
         return null;
     }
 
     /**
-     * @brief Restituisce la lista delle prenotazioni in archivio.
+     * @brief Restituisce la lista delle prenotazioni registrate in archivio.
      * @return Lista contenente gli oggetti Prenotazione.
      */
     public List<Prenotazione> getPrenotazioni() {
@@ -68,7 +68,67 @@ public class ArchivioDati {
     public void setPrenotazioni(List<Prenotazione> prenotazioni) {  }
 
     /**
-     * @brief Verifica la coerenza strutturale e l'integrità referenziale dell'archivio.
+     * @brief Aggiunge un'aula alla mappa dell'archivio.
+     *
+     * @pre aula != null
+     *
+     * @param[in] aula Oggetto Aula da inserire in archivio.
+     */
+    public void aggiungiAula(Aula aula) {  }
+
+    /**
+     * @brief Rimuove un'aula dall'archivio tramite il suo codice identificativo.
+     *
+     * @pre codice != null && !codice.isBlank()
+     *
+     * @param[in] codice Codice identificativo dell'aula da rimuovere.
+     * @return L'oggetto Aula rimosso, oppure null se non presente.
+     */
+    public Aula rimuoviAula(String codice) { 
+        return null;
+    }
+
+    /**
+     * @brief Aggiunge una lista di prenotazioni all'archivio.
+     *
+     * Utilizzato sia per l'inserimento di nuove serie sia per ripristinare
+     * prenotazioni precedentemente rimosse in caso di errore di persistenza.
+     *
+     * @pre nuovePrenotazioni != null
+     *
+     * @param[in] nuovePrenotazioni Lista delle prenotazioni da aggiungere.
+     */
+    public void aggiungiPrenotazioni(List<Prenotazione> nuovePrenotazioni) {  }
+
+    /**
+     * @brief Rimuove dall'archivio tutte le prenotazioni contenute nella lista fornita.
+     *
+     * Utilizzato sia durante la modifica di una serie sia come azione compensativa
+     * per annullare in memoria un inserimento non andato a buon fine su disco.
+     *
+     * @pre daRimuovere != null
+     *
+     * @param[in] daRimuovere Lista delle prenotazioni da eliminare dall'archivio.
+     */
+    public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere) {  }
+
+    /**
+     * @brief Rimuove e restituisce tutte le prenotazioni associate a una specifica aula.
+     *
+     * Utilizzato durante la cancellazione a cascata di un'aula; le prenotazioni
+     * restituite possono essere reintegrate in caso di fallimento del salvataggio.
+     *
+     * @pre codiceAula != null && !codiceAula.isBlank()
+     *
+     * @param[in] codiceAula Codice identificativo dell'aula di cui rimuovere le prenotazioni.
+     * @return Lista delle prenotazioni rimosse dall'archivio.
+     */
+    public List<Prenotazione> rimuoviPrenotazioniDiAula(String codiceAula) {  
+        return null;
+    }
+
+    /**
+     * @brief Verifica la coerenza e l'integrità dei dati contenuti nell'archivio.
      *
      * Controlla che tutte le prenotazioni facciano riferimento ad aule e docenti
      * effettivamente presenti nelle rispettive mappe dell'archivio.
@@ -76,5 +136,4 @@ public class ArchivioDati {
      * @throws DominioException Se vengono rilevate incongruenze o riferimenti orfani.
      */
     public void verificaIntegrita() {  }
-
 }
