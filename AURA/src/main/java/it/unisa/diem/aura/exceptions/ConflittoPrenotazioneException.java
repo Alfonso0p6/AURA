@@ -20,6 +20,6 @@ public class ConflittoPrenotazioneException extends DominioException {
      * @param[in] message Messaggio che specifica i dettagli del conflitto.
      */
     public ConflittoPrenotazioneException(String message){
-        
+        super(message);
     }
 }

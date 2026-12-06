@@ -35,7 +35,7 @@ public class AulaService {
      * @param[in] archivio   Archivio dati caricato in memoria.
      * @param[in] validatore Validatore dei vincoli di dominio.
      */
-    public AulaService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio validatore) { ... }
+    public AulaService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio validatore) { }
 
     /**
      * @brief Inserisce una nuova aula nell'archivio dopo averne verificato validità e unicità.
@@ -51,7 +51,7 @@ public class AulaService {
      * @throws ValidazioneException Se i dati dell'aula non sono validi o il codice è già presente.
      * @throws PersistenzaException Se si verifica un errore di I/O durante il salvataggio (con rollback in memoria).
      */
-    public void aggiungiAula(Aula aula) { ... }
+    public void aggiungiAula(Aula aula) { }
 
     /**
      * @brief Aggiorna i dati di un'aula già esistente nell'archivio.
@@ -68,7 +68,7 @@ public class AulaService {
      * @throws EntitaNonTrovataException Se non esiste alcuna aula con il codice specificato.
      * @throws PersistenzaException      Se il salvataggio su disco fallisce (con rollback in memoria).
      */
-    public void modificaAula(Aula aula) { ... }
+    public void modificaAula(Aula aula) { }
 
     /**
      * @brief Elimina un'aula dall'archivio e cancella a cascata tutte le prenotazioni ad essa associate.
@@ -85,7 +85,9 @@ public class AulaService {
      * @throws EntitaNonTrovataException Se il codice non corrisponde ad alcuna aula in archivio.
      * @throws PersistenzaException      Se si verifica un errore durante la scrittura su disco (con rollback completo).
      */
-    public int cancellaAula(String codice) { ... }
+    public int cancellaAula(String codice) {
+        return 0;
+    }
 
     /**
      * @brief Ricerca le aule che soddisfano contemporaneamente i criteri di filtro impostati.
@@ -98,11 +100,15 @@ public class AulaService {
      * @param[in] capienzaMin Soglia minima di capienza richiesta (opzionale, può essere null).
      * @return Lista delle aule che soddisfano tutti i criteri specificati (eventualmente vuota).
      */
-    public List<Aula> cercaAule(String nome, String codice, Integer capienzaMin) { ... }
+    public List<Aula> cercaAule(String nome, String codice, Integer capienzaMin) { 
+        return null;
+    }
 
     /**
      * @brief Restituisce tutte le aule attualmente registrate nell'archivio.
      * @return Lista contenente tutte le istanze di Aula presenti in memoria.
      */
-    public List<Aula> getTutteAule() { ... }
+    public List<Aula> getTutteAule() {
+        return null;
+    }
 }

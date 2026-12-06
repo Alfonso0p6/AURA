@@ -7,7 +7,7 @@ import it.unisa.diem.aura.service.PrenotazioneService;
 import javafx.collections.ObservableList;
 
 /**
- * @class PrenotazioniController
+ * @class PrenotazioneController
  * @brief Controller della vista dedicata alla gestione delle prenotazioni.
  * 
  * Media tra l'interfaccia grafica (PrenotazioniView.fxml) e lo strato dei servizi applicativi,
@@ -16,7 +16,7 @@ import javafx.collections.ObservableList;
  * collegata alla tabella.
  */
 
-public class PrenotazioniController {
+public class PrenotazioneController {
     private PrenotazioneService prenotazioneService; ///< Servizio applicativo per la gestione delle prenotazioni.
     private AulaService aulaService;                 ///< Servizio applicativo per il recupero delle aule disponibili.
     private DocenteService docenteService;           ///< Servizio applicativo per il recupero dei docenti registrati.

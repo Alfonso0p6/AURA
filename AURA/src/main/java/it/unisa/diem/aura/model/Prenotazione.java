@@ -69,14 +69,18 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Restituisce l'id univoco della prenotazione.
      * @return La stringa identificativa della prenotazione.
      */
-    public String getId() {}
+    public String getId() {
+        return null;
+    }
 
     /**
      * @brief Restituisce l'id della serie ricorrente a cui appartiene
      * la prenotazione.
      * @return L'identificativo della serie, oppure null se la prenotazione è singola.
      */
-    public String getIdSerie() {}
+    public String getIdSerie() {
+        return null;
+    }
     
     /**
      * @brief Imposta l'identificativo della serie ricorrente associata alla
@@ -92,7 +96,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Restituisce l'aula associata alla prenotazione.
      * @return L'oggetto Aula prenotato.
      */
-    public Aula getAula() {}
+    public Aula getAula() {
+        return null;
+    }
     
     /**
      * @brief Modifica l'aula associata alla prenotazione.
@@ -108,7 +114,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Restituisce il docente titolare della prenotazione.
      * @return L'oggetto Docente associato.
      */
-    public Docente getDocente() {}
+    public Docente getDocente() {
+        return null;
+    }
 
     /**
      * @brief Modifica il docente titolare della prenotazione.
@@ -124,19 +132,25 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Restituisce il codice identificativo dell'aula prenotata.
      * @return Il codice dell'aula associata
      */
-    public String getCodiceAula() {}
+    public String getCodiceAula() {
+        return null;
+    }
 
     /**
      * @brief Restituisce l'indirizzo e-mail del docente titolare della prenotazione.
      * @return L'e-mail del docente associato
      */
-    public String getEmailDocente() {}
+    public String getEmailDocente() {
+        return null;
+    }
 
     /**
      * @brief Restituisce la tipologia di attività della prenotazione.
      * @return Il valore dell'enumerazione TipoAttivita associato.
      */
-    public TipoAttivita getTipoAttivita() {}
+    public TipoAttivita getTipoAttivita() {
+        return null;
+    }
     
     /**
      * @brief Modifica la tipologia di attività della prenotazione.
@@ -146,13 +160,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * La tipologia di attività corrisponde al parametro tipoAttivita.
      */
-    public void setTipoAttivita(TipoAttivita tipoAttivita) {}
+    public void setTipoAttivita(TipoAttivita tipoAttivita) {
+    }
 
     /**
      * @brief Restituisce la denominazione dell'attività prenotata.
      * @return La stringa contenente la denominazione dell'attività.
      */
-    public String getDenominazione() {}
+    public String getDenominazione() {
+        return null;
+    }
 
     /**
      * @brief Modifica la denominazione dell'attività prenotata.
@@ -168,7 +185,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Restituisce la data della prenotazione.
      * @return L'oggetto LocalDate relativo al giorno prenotato.
      */
-    public LocalDate getData() {}
+    public LocalDate getData() {
+        return null;
+    }
 
     /**
      * @brief Modifica la data della prenotazione.
@@ -184,7 +203,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Restituisce l'orario di inizio della prenotazione.
      * @return L'oggetto LocalTime corrispondente all'inizio dell'occupazione.
      */
-    public LocalTime getOraInizio() {}
+    public LocalTime getOraInizio() {
+        return null;
+    }
 
     /**
      * @brief Modifica l'orario di inizio della prenotazione.
@@ -200,7 +221,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Restituisce l'orario di fine della prenotazione.
      * @return L'oggetto LocalTime corrispondente al termine dell'occupazione.
      */
-    public LocalTime getOraFine() {}
+    public LocalTime getOraFine() {
+        return null;
+    }
 
     /**
      * @brief Modifica l'orario di fine della prenotazione.
@@ -216,13 +239,17 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Verifica se la prenotazione fa parte di una serie ricorrente.
      * @return true se idSerie non è nullo (e non vuoto), false altrimenti.
      */
-    public boolean isRicorrente() {}
+    public boolean isRicorrente() {
+        return false;
+    }
     
     /**
      * @brief Verifica se la prenotazione è un evento singolo non ricorrente.
      * @return true se la prenotazione non appartiene ad alcuna serie (vedi #isRicorrente), false altrimenti.
      */
-    public boolean isSingola() {}
+    public boolean isSingola() {
+        return false;
+    }
 
     /**
      * @brief Verifica se la prenotazione è attualmente in corso rispetto all'istante temporale specificato.
@@ -231,7 +258,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * adesso != null
      * @return true se adesso ricade nella data della prenotazione e nella fascia [oraInizio, oraFine), false altrimenti.
      */
-    public boolean isInCorso(LocalDateTime adesso) {}
+    public boolean isInCorso(LocalDateTime adesso) {
+        return false;
+    }
     
     /**
      * @brief Verifica se la prenotazione è già terminata rispetto all'istante temporale specificato.
@@ -240,7 +269,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * adesso != null
      * @return true se l'istante di fine (data + oraFine) è precedente o uguale ad adesso, false altrimenti.
      */
-    public boolean isConclusa(LocalDateTime adesso) {}
+    public boolean isConclusa(LocalDateTime adesso) {
+        return false;
+    }
 
     /**
      * @brief Verifica se questa prenotazione si sovrappone temporalmente a un'altra prenotazione.
@@ -250,7 +281,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se le due prenotazioni si svolgono nella stessa data e le rispettive fasce orarie
      * si intersecano (vedi #sovrappone), false altrimenti.
      */
-    public boolean siSovrapponeA(Prenotazione altra) {}
+    public boolean siSovrapponeA(Prenotazione altra) {
+        return false;
+    }
     
     /**
      * @brief Verifica se la prenotazione si sovrappone all'intervallo
@@ -263,7 +296,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se la data coincide con quella della prenotazione e gli
      * intervalli [oraInizio, oraFine) e [inizio, fine) si sovrappongono, false altrimenti.
      */
-    public boolean sovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {}
+    public boolean sovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
+        return false;
+    }
 
     /**
      * @brief Confronta questa prenotazione con un'altra secondo l'ordine
@@ -275,7 +310,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * rispettivamente precedente, contemporanea o successiva ad altra.
      */
     @Override
-    public int compareTo(Prenotazione altra) {}
+    public int compareTo(Prenotazione altra) {
+        return 0;
+    }
 
     /**
      * @brief Verifica l'uguaglianza tra questa prenotazione e un altro oggetto
@@ -285,14 +322,18 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * false altrimenti.
      */
     @Override
-    public boolean equals(Object o) {}
+    public boolean equals(Object o) {
+        return false;
+    }
 
     /**
      * @brief Restituisce il codice hash della prenotazione, coerente con #equals.
      * @return Il valore hash calcolato a partire dall'identificativo id.
      */
     @Override
-    public int hashCode() {}
+    public int hashCode() {
+        return 0;
+    }
 
     /**
      * @brief Restituisce una rappresentazione testuale della prenotazione.
@@ -300,6 +341,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * prenotazione (data, fascia oraria, aula, docente e attività).
      */
     @Override
-    public String toString() {}
-}
+    public String toString() {
+        return null;
+    }
 }

@@ -17,5 +17,7 @@ public class EntitaNonTrovataException extends DominioException {
      *
      * @param[in] message Descrizione dell'entità non trovata e del relativo identificativo.
      */
-    public EntitaNonTrovataException(String message) {  }
+    public EntitaNonTrovataException(String message) {
+        super(message);
+    }
 }

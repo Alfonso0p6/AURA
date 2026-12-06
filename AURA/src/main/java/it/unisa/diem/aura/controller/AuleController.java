@@ -29,14 +29,14 @@ public class AuleController {
      * @pre mainController != null
      * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
      */
-    public void setMainController(MainController mainController) { ... }
+    public void setMainController(MainController mainController) { }
 
     /**
      * @brief Carica l'elenco completo delle aule dal servizio e aggiorna la TableView.
      *
      * @post auleOsservabili contiene tutte le aule presenti nell'archivio.
      */
-    public void caricaAule() { ... }
+    public void caricaAule() { }
 
     /**
      * @brief Gestisce l'evento di inserimento di una nuova aula dal form laterale.
@@ -45,7 +45,7 @@ public class AuleController {
      * AulaService.aggiungiAula() e traduce eventuali DominioException in
      * messaggi di errore visivi per l'operatore.
      */
-    public void onInserisciAula() { ... }
+    public void onInserisciAula() { }
 
     /**
      * @brief Gestisce l'evento di modifica dei dati dell'aula selezionata.
@@ -54,7 +54,7 @@ public class AuleController {
      * AulaService.modificaAula() e aggiorna la tabella o mostra un avviso
      * in caso di errore di validazione, entità non trovata o errore di I/O.
      */
-    public void onModificaAula() { ... }
+    public void onModificaAula() { }
 
     /**
      * @brief Gestisce l'evento di eliminazione dell'aula selezionata nella tabella.
@@ -64,7 +64,7 @@ public class AuleController {
      * esplicita dell'eliminazione a cascata tramite finestra di dialogo prima di
      * invocare AulaService.cancellaAula().
      */
-    public void onEliminaAula() { ... }
+    public void onEliminaAula() { }
 
     /**
      * @brief Filtra le aule visualizzate nella tabella in base ai criteri inseriti nella barra di ricerca.
@@ -72,12 +72,12 @@ public class AuleController {
      * Legge nome, codice e capienza minima dai campi filtro e aggiorna
      * auleOsservabili con i risultati restituiti da AulaService.cercaAule().
      */
-    public void onFiltraAule() { ... }
+    public void onFiltraAule() { }
 
     /**
      * @brief Ripulisce tutti i campi della barra dei filtri e ripristina l'elenco completo delle aule.
      */
-    public void onAzzeraFiltri() { ... }
+    public void onAzzeraFiltri() { }
 
     /**
      * @brief Avvia la ricerca delle aule disponibili in una data e fascia oraria specificate.
@@ -86,5 +86,5 @@ public class AuleController {
      * all'operatore di avviare rapidamente una prenotazione passando i parametri
      * a MainController.avviaPrenotazioneDaDisponibilita().
      */
-    public void onCercaDisponibilita() { ... }
+    public void onCercaDisponibilita() { }
 }

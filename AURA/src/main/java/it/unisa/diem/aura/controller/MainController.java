@@ -14,8 +14,8 @@ import java.time.LocalTime;
 public class MainController {
 
     private AuleController auleController;                 ///< Sub-controller dedicato alla scheda Aule.
-    private DocentiController docentiController;           ///< Sub-controller dedicato alla scheda Docenti.
-    private PrenotazioniController prenotazioniController; ///< Sub-controller dedicato alla scheda Prenotazioni.
+    private DocenteController docenteController;           ///< Sub-controller dedicato alla scheda Docenti.
+    private PrenotazioneController prenotazioneController; ///< Sub-controller dedicato alla scheda Prenotazioni.
 
     /**
      * @brief Inizializza i sub-controller delle singole schede e ne configura i collegamenti.

@@ -17,7 +17,9 @@ public class PersistenzaException extends DominioException {
      *
      * @param[in] message Descrizione dettagliata dell'errore di persistenza.
      */
-    public PersistenzaException(String message) {  }
+    public PersistenzaException(String message) {
+        super(message);
+    }
 
     /**
      * @brief Costruttore con messaggio descrittivo ed eccezione originaria.
@@ -29,5 +31,7 @@ public class PersistenzaException extends DominioException {
      * @param[in] message Descrizione dettagliata dell'errore di persistenza.
      * @param[in] cause   Eccezione sottostante che ha provocato il fallimento di I/O.
      */
-    public PersistenzaException(String message, Throwable cause) {  }
+    public PersistenzaException(String message, Throwable cause) {
+        super(message,cause);
+    }
 }

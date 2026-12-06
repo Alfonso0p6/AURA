@@ -25,7 +25,7 @@ public class ValidatoreDominio {
      * @param[in] aula L'istanza di Aula da sottoporre a validazione.
      * @throws ValidazioneException Se il riferimento all'aula manca oppure uno o più attributi violano gli invarianti di dominio.
      */
-    public void validaAula(Aula aula) throws ValidazioneException { ... }
+    public void validaAula(Aula aula) throws ValidazioneException { }
 
     /**
      * @brief Verifica i vincoli formali e di dominio di un'istanza di Docente.
@@ -37,7 +37,7 @@ public class ValidatoreDominio {
      * @param[in] docente L'istanza di Docente da sottoporre a validazione.
      * @throws ValidazioneException Se il riferimento al docente manca oppure uno o più attributi violano gli invarianti di dominio.
      */
-    public void validaDocente(Docente docente) throws ValidazioneException { ... }
+    public void validaDocente(Docente docente) throws ValidazioneException { }
 
     /**
      * @brief Verifica i vincoli formali e di dominio di un'istanza di Prenotazione.
@@ -51,5 +51,5 @@ public class ValidatoreDominio {
      * @param[in] prenotazione L'istanza di Prenotazione da sottoporre a validazione.
      * @throws ValidazioneException Se il riferimento alla prenotazione manca oppure uno o più attributi violano gli invarianti di dominio.
      */
-    public void validaPrenotazione(Prenotazione prenotazione) throws ValidazioneException { ... }
+    public void validaPrenotazione(Prenotazione prenotazione) throws ValidazioneException { }
 }

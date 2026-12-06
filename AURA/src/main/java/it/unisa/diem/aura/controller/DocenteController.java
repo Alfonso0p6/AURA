@@ -1,7 +1,9 @@
 package it.unisa.diem.aura.controller;
-
+import it.unisa.diem.aura.service.DocenteService;
+import javafx.collections.ObservableList;
+import it.unisa.diem.aura.model.Docente;
 /**
- * @class DocentiController
+ * @class DocenteController
  * @brief Gestisce la logica di presentazione e l'interazione utente per la scheda Docenti.
  *
  * Intercetta gli eventi dell'operatore della segreteria (es. ricerca, inserimento, modifica e cancellazione),
@@ -9,7 +11,7 @@ package it.unisa.diem.aura.controller;
  * aggiorna i componenti grafici associati alla tabella.
  */
 
-public class DocentiController {
+public class DocenteController {
 
     private DocenteService docenteService;                  ///< Servizio di logica applicativa per i docenti
     private ObservableList<Docente> docentiOsservabili;     ///< Lista osservabile per il binding
