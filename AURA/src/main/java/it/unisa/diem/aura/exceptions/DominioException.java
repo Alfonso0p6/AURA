@@ -16,7 +16,9 @@ public class DominioException extends RuntimeException{
      * 
      * @param[in] message Messaggio descrittivo dell'errore verificatosi.
      */
-    public DominioException(String message){ }
+    public DominioException(String message){ 
+        super(message);
+    }
     
     /**
      * @brief Costruttore di DominioException con messaggio descrittivo e causa originale.
@@ -27,5 +29,7 @@ public class DominioException extends RuntimeException{
      * @param[in] message   Descrizione dell'errore di dominio verificatosi.
      * @param[in] cause     Eccezione originale che ha provocato il fallimento.
      */
-    public DominioException(String message, Throwable cause){ }
+    public DominioException(String message, Throwable cause){
+        super(message, cause);
+    }
 }

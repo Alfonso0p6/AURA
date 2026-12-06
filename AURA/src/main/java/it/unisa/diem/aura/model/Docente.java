@@ -80,18 +80,19 @@ public class Docente implements Comparable<Docente>{
         return null;
     }
 
-    /**
-    * @brief Comparatore per l'ordinamento
-    *
-    * L'ordinamento viene effetuato in base al cognome in ordine alfabetico. 
-    * In caso di omonimia, il confronto viene effetuato sul nome.
-    *
-    * @pre altro!=null
-    * @param[in] other Il docente da confrontare con l'istanza corrente
-    * @return un valore negativo se questo docente precede l'altro, zero se uguali, valore positivo se questo docente  segue l'altro
-    */
+/**
+     * @brief Comparatore per l'ordinamento naturale dei docenti.
+     *
+     * L'ordinamento viene effettuato in base al cognome in ordine alfabetico;
+     * in caso di omonimia, il confronto avviene sul nome e, a parità di entrambi,
+     * sull'indirizzo e-mail istituzionale.
+     *
+     * @pre other != null
+     * @param[in] other Il docente da confrontare con l'istanza corrente.
+     * @return Un valore negativo se questo docente precede l'altro, zero se uguali, positivo altrimenti.
+     */
     @Override
-    public int compareTo(Docente other){
+    public int compareTo(Docente other) {
         return 0;
     }
 

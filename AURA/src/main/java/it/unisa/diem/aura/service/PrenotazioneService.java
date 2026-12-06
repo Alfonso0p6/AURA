@@ -10,49 +10,55 @@ import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
 import it.unisa.diem.aura.persistence.ArchivioRepository;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+
 /**
  * @class PrenotazioneService
  * @brief Servizio applicativo per la gestione delle prenotazioni e della disponibilità delle aule.
- * 
+ *
  * Coordina le operazioni di inserimento, modifica, cancellazione, filtro e ricerca di disponibilità
  * per prenotazioni singole e ricorrenti. Delega i controlli formali a ValidatoreDominio, la verifica delle
- * sovrapposizioni temporali a GestoreConflitti e l'esecuzione delle modifiche sulla memoria a TransazioneArchivio. 
- * 
+ * sovrapposizioni temporali a GestoreConflitti e l'esecuzione delle modifiche sulla memoria ad ArchivioDati
+ * con azioni compensative in caso di errori di persistenza.
+ *
  * @invariant repo != null
  * @invariant archivio != null
  * @invariant validatore != null
  * @invariant gestoreConflitti != null
- * 
+ * @invariant clock != null
  */
-
 public class PrenotazioneService {
     private ArchivioRepository repo;             ///< Astrazione per la persistenza dell'archivio su file.
     private ArchivioDati archivio;               ///< Contenitore in memoria dei dati del dominio.
     private ValidatoreDominio validatore;        ///< Componente dedicato alla validazione dei vincoli formali.
     private GestoreConflitti gestoreConflitti;   ///< Componente dedicato al rilevamento dei conflitti orari.
+    private Clock clock;                         ///< Sorgente temporale per la verifica degli eventi in corso/conclusi.
 
-/**
- * @brief Costruttore del servizio PrenotazioneService
- * 
- * Inizializza il servizio inviando le dipendenze verso lo strato di persistenza, il modello
- * in memoria e i componenti trasversali di validazione e controllo dei conflitti.
- * 
- * @pre repo != null 
- * @pre archivio != null
- * @pre vd != null
- * @pre gc != null
- * @post this.repo == repo && this.archivio == archivio
- * @post this.validatore == vd && this.gestoreConflitti == gc
- * 
- * @param[in] repo      Repository per il salvataggio persistente dell'archivio.
- * @param[in] archivio  Archivio dati in memoria su cui operare.
- * @param[in] vd        Validatore dei vincoli di dominio.
- * @param[in] gc        Gestore per la verifica delle sovrapposizioni temporali. 
- */
-public PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc){ }
+    /**
+     * @brief Costruttore del servizio PrenotazioneService con clock di sistema.
+     *
+     * @pre repo != null && archivio != null && vd != null && gc != null
+     * @param[in] repo     Repository per il salvataggio persistente dell'archivio.
+     * @param[in] archivio Archivio dati in memoria su cui operare.
+     * @param[in] vd       Validatore dei vincoli di dominio.
+     * @param[in] gc       Gestore per la verifica delle sovrapposizioni temporali.
+     */
+    public PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc) { }
+
+    /**
+     * @brief Costruttore del servizio PrenotazioneService con sorgente temporale iniettabile.
+     *
+     * @pre repo != null && archivio != null && vd != null && gc != null && clock != null
+     * @param[in] repo     Repository per il salvataggio persistente dell'archivio.
+     * @param[in] archivio Archivio dati in memoria su cui operare.
+     * @param[in] vd       Validatore dei vincoli di dominio.
+     * @param[in] gc       Gestore per la verifica delle sovrapposizioni temporali.
+     * @param[in] clock    Sorgente temporale per i controlli su data e ora corrente.
+     */
+    public PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc, Clock clock) { }
 
 /**
  * @brief Inserisce una nuova prenotazione singola nell'archivio.
