@@ -5,7 +5,7 @@ import it.unisa.diem.aura.exceptions.EntitaNonTrovataException;
 import it.unisa.diem.aura.exceptions.PersistenzaException;
 import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.ArchivioDati;
-import it.unisa.diem.aura.model.Aule;
+import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
 import it.unisa.diem.aura.persistence.ArchivioRepository;
@@ -88,7 +88,9 @@ public void inserisciPrenotazioneSingola(Prenotazione p){ }
  * @throws PersistenzaException             Se si verifica un errore di I/O durante il salvataggio su file.
  */
  
-public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataFineSerie){ }
+public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataFineSerie){
+    return null;
+}
 
 
 /**
@@ -109,7 +111,9 @@ public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataF
  * @return Lista delle aule libere che soddisfano i criteri specificati.
  * @throws ValidazioneException Se i parametri temporali o i criteri di filtro non sono validi.
  */
-public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine, String nome, String codice, Integer capienzaMin){ }
+public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine, String nome, String codice, Integer capienzaMin){
+    return null;
+}
 
 /**
  * @brief Restituisce le prenotazioni filtrate per aula e/o docente.
@@ -123,7 +127,9 @@ public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTi
  * @return Lista ordinata delle prenotazioni corrispondenti ai criteri impostati.
  */
 
-public List<Prenotazione> getPrenotazioniFiltrate(Aule aula, Docente docente){ }
+public List<Prenotazione> getPrenotazioniFiltrate(Aula aula, Docente docente){
+    return null;
+}
 
 /**
  * @brief Cancella una singola prenotazione identificata dal suo ID.
@@ -151,7 +157,9 @@ public void cancellaPrenotazioneSingola(String id){ }
  * @throws ValidazioneException      Se la prenotazione non appartiene a una serie o è già in corso/conclusa.
  * @throws PersistenzaException      Se si verifica un errore di I/O durante il salvataggio su file.
  */
-public void cancellaPrenotazioniFutureSerie(String idPrenotazione){}
+public int cancellaPrenotazioniFutureSerie(String idPrenotazione){
+    return 0;
+}
 
 /**
  * @brief Modifica una singola occorrenza di prenotazione esistente.

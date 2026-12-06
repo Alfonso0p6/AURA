@@ -39,7 +39,7 @@ public class Aula {
      * @param[in] piano    Piano dell'edificio in cui si trova l'aula.
      * @param[in] capienza Capienza massima in numero di posti (deve essere > 0).
      */
-    public Aula(String codice, String nome, String edificio, int piano, int capienza) { ... }
+    public Aula(String codice, String nome, String edificio, int piano, int capienza) { }
     
         /**
      * @brief Normalizza il codice identificativo di un'aula.
@@ -52,64 +52,76 @@ public class Aula {
      * @param[in] codice Stringa rappresentante il codice da normalizzare.
      * @return Il codice normalizzato in maiuscolo senza spazi ai bordi.
      */
-    public static String normalizzaCodice(String codice) { ... }
+    public static String normalizzaCodice(String codice) { 
+        return null;
+    }
 
     /**
      * @brief Restituisce il codice identificativo univoco dell'aula.
      * @return Codice normalizzato in maiuscolo dell'aula.
      */
-    public String getCodice() { ... }
+    public String getCodice() { 
+        return null;
+    }
 
     /**
      * @brief Restituisce il nome dell'aula.
      * @return Nome dell'aula.
      */
-    public String getNome() { ... }
+    public String getNome() {
+        return null;
+    }
 
     /**
      * @brief Aggiorna il nome dell'aula.
      * @pre nome != null && !nome.isBlank()
      * @param[in] nome Nuovo nome da assegnare all'aula.
      */
-    public void setNome(String nome) { ... }
+    public void setNome(String nome) { }
 
     /**
      * @brief Restituisce l'edificio in cui è situata l'aula.
      * @return Denominazione dell'edificio.
      */
-    public String getEdificio() { ... }
+    public String getEdificio() { 
+        return null;
+    }
 
     /**
      * @brief Aggiorna l'edificio in cui è situata l'aula.
      * @pre edificio != null && !edificio.isBlank()
      * @param[in] edificio Nuovo edificio da assegnare all'aula.
      */
-    public void setEdificio(String edificio) { ... }
+    public void setEdificio(String edificio) { }
 
     /**
      * @brief Restituisce il piano dell'edificio in cui si trova l'aula.
      * @return Numero del piano.
      */
-    public int getPiano() { ... }
+    public int getPiano() { 
+        return 0;
+    }
 
     /**
      * @brief Aggiorna il piano dell'edificio in cui si trova l'aula.
      * @param[in] piano Nuovo numero di piano.
      */
-    public void setPiano(int piano) { ... }
+    public void setPiano(int piano) { }
 
     /**
      * @brief Restituisce la capienza massima dell'aula.
      * @return Numero massimo di posti disponibili.
      */
-    public int getCapienza() { ... }
+    public int getCapienza() { 
+        return 0;
+    }
 
     /**
      * @brief Aggiorna la capienza massima dell'aula.
      * @pre capienza > 0
      * @param[in] capienza Nuova capienza massima (strettamente positiva).
      */
-    public void setCapienza(int capienza) { ... }
+    public void setCapienza(int capienza) { }
 
     /**
      * @brief Verifica l'uguaglianza logica tra due oggetti Aula.
@@ -121,19 +133,25 @@ public class Aula {
      * @return true se gli oggetti rappresentano la stessa aula (stesso codice), false altrimenti.
      */
     @Override
-    public boolean equals(Object o) { ... }
+    public boolean equals(Object o) { 
+        return false;
+    }
 
     /**
      * @brief Calcola il codice hash dell'aula coerentemente con equals().
      * @return Valore hash calcolato a partire dal codice identificativo dell'aula.
      */
     @Override
-    public int hashCode() { ... }
+    public int hashCode() { 
+        return 0;
+    }
 
     /**
      * @brief Restituisce una rappresentazione testuale sintetica dell'aula.
      * @return Stringa descrittiva contenente codice, nome ed edificio dell'aula.
      */
     @Override
-    public String toString() { ... }
+    public String toString() { 
+        return null;
+    }
 }

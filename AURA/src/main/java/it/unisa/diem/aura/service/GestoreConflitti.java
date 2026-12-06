@@ -53,5 +53,7 @@ public class GestoreConflitti {
      * @return true se l'aula non presenta alcuna occupazione sovrapposta nell'intervallo
      * specificato, false altrimenti.
      */
-    public boolean isAulaDisponibile(List<Prenotazione>, Aula aula, LocalDate data, LocalTime inizio, LocalTime fine){ }
+    public boolean isAulaDisponibile(List<Prenotazione> prenotazioni, Aula aula, LocalDate data, LocalTime inizio, LocalTime fine){
+        return false;
+    }
 }

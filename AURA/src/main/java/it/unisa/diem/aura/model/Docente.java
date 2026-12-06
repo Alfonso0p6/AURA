@@ -38,13 +38,17 @@ public class Docente implements Comparable<Docente>{
      * @param[in] email Indirizzo e-mail grezzo.
      * @return L'indirizzo e-mail normalizzato.
      */
-    public static String normalizzaEmail(String email) {}
+    public static String normalizzaEmail(String email) {
+        return null;
+    }
 
     /**
      * @brief Restituisce il nome del docente.
      * @return Il nome del docente.
      */
-    public String getNome(){}
+    public String getNome(){
+        return null;
+    }
 
     /**
      * @brief Imposta o aggiorna il nome del docente.
@@ -57,7 +61,9 @@ public class Docente implements Comparable<Docente>{
      * @brief Restituisce il cognome del docente.
      * @return Il cognome del docente.
      */
-    public String getCognome() {}
+    public String getCognome() {
+        return null;
+    }
 
     /**
      * @brief Imposta o aggiorna il cognome del docente.
@@ -70,20 +76,24 @@ public class Docente implements Comparable<Docente>{
      * @brief Restituisce l'indirizzo e-mail del docente.
      * @return L'e-mail del docente.
      */
-    public String getEmail(){}
+    public String getEmail(){
+        return null;
+    }
 
     /**
     * @brief Comparatore per l'ordinamento
     *
     * L'ordinamento viene effetuato in base al cognome in ordine alfabetico. 
-    * In caso di omonimia, il confornto viene effetuato sul nome.
+    * In caso di omonimia, il confronto viene effetuato sul nome.
     *
     * @pre altro!=null
-    * @param[in] Il docente da confrontare con l'istanza corrente
+    * @param[in] other Il docente da confrontare con l'istanza corrente
     * @return un valore negativo se questo docente precede l'altro, zero se uguali, valore positivo se questo docente  segue l'altro
     */
     @Override
-    public int compareTo(Docente other){}
+    public int compareTo(Docente other){
+        return 0;
+    }
 
     /**
      * @brief Verifica l'uguaglianza tra due docenti in base al loro identificativo univoco (e-mail).
@@ -91,20 +101,25 @@ public class Docente implements Comparable<Docente>{
      * @return true se i docenti corrispondono, false altrimenti.
      */
     @Override
-    public boolean equals(Object o) {}
+    public boolean equals(Object o) {
+        return false;
+    }
 
     /**
      * @brief Restituisce il codice hash del docente basato sull'e-mail.
      * @return Valore hash dell'oggetto.
      */
     @Override
-    public int hashCode() {}
+    public int hashCode() {
+        return 0;
+    }
 
     /**
      * @brief Restituisce una rappresentazione testuale del docente.
      * @return Stringa formattata con dati anagrafici e di contatto.
      */
     @Override
-    public String toString() {}
-}
+    public String toString() {
+        return null;
+    }
 }

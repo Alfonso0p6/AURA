@@ -21,5 +21,7 @@ public class ValidazioneException extends DominioException {
      * @param[in] message Descrizione dettagliata del vincolo di validazione violato, 
      *                    destinata al feedback visivo verso l'operatore.
      */
-    public ValidazioneException(String message) { ... }
+    public ValidazioneException(String message) {
+        super(message);
+    }
 }

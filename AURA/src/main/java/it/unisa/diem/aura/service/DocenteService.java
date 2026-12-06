@@ -62,7 +62,9 @@ public class DocenteService {
      * @throws EntitaNonTrovataException se il docente non viene trovato.
      * @throws PersistenzaException in caso di errori di I/O.
      */
-    public int cancellaDocente(String email, boolean confermaCascata) {}
+    public int cancellaDocente(String email, boolean confermaCascata) {
+        return 0;
+    }
 
     /**
      * @brief Ricerca i docenti in base a una stringa di query (cognome o e-mail).
@@ -70,12 +72,16 @@ public class DocenteService {
      * @param[in] query Stringa di ricerca immessa dall'utente.
      * @return Una lista di docenti che soddisfano i criteri di ricerca.
      */
-    public List<Docente> cercaDocenti(String query) {}
+    public List<Docente> cercaDocenti(String query) {
+        return null;
+    }
 
     /**
      * @brief Restituisce l'elenco completo di tutti i docenti ordinati naturalmente.
      * 
      * @return Lista di tutti i docenti ordinati per cognome e nome.
      */
-    public List<Docente> getTuttiDocentiOrdinati() {}
+    public List<Docente> getTuttiDocentiOrdinati() {
+        return null;
+    }
 }
