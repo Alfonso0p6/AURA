@@ -18,21 +18,21 @@ import java.util.List;
  */
 public class GestoreConflitti {
     /**
-     * @brief Verifica l'assenza di conflitti orari per una prenotazione da salvare
-     * 
-     * Confornta la prenotazione proposta con quelle già presenti nella collezione, controllando che non esistano
+     * @brief Verifica l'assenza di conflitti orari per una prenotazione da salvare.
+     *
+     * Confronta la prenotazione proposta con quelle già presenti nella collezione, controllando che non esistano
      * sovrapposizioni temporali né sulla stessa aula né per lo stesso docente. Permette di escludere dal controllo
      * una specifica prenotazione tramite il suo identificativo.
-     * 
+     *
      * @pre prenotazioni != null
      * @pre nuova != null
-     * 
-     * @param[in] prenotazioni      Collezione delle prenotazioni esistenti da esaminare.
-     * @param[in] nuova             Prenotazione da inserire o modificare da sottoporre a verifica.
-     * @param[in] idDaEscludere     Identificativo della prenotazione da ignorare nel confronto (opzionale, può essere null).
+     *
+     * @param[in] prenotazioni  Collezione delle prenotazioni esistenti da esaminare.
+     * @param[in] nuova         Prenotazione da inserire o modificare da sottoporre a verifica.
+     * @param[in] idDaEscludere Identificativo della prenotazione da ignorare nel confronto (opzionale, può essere null).
      * @throws ConflittoPrenotazioneException Se viene rilevata una sovrapposizione oraria sulla medesima aula o per il medesimo docente.
      */
-    public void varificaConflitti(List<Prenotazione> prenotazioni, Prenotazione nuova, String idDaEscludere){ }
+    public void verificaConflitti(List<Prenotazione> prenotazioni, Prenotazione nuova, String idDaEscludere) { }
     
     /**
      * @brief Verifica se un'aula è libera in una specifica data e fascia oraria

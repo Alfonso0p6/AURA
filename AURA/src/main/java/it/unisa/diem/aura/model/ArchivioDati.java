@@ -9,7 +9,8 @@ import java.util.Map;
  * @brief Contenitore aggregato dei dati dell'applicazione gestiti in memoria.
  *
  * Incapsula le collezioni di aule, docenti e prenotazioni del dominio universitario.
- * Espone i metodi di accesso e manipolazione delle collezioni oltre ai controlli di integrità sui dati.
+ * Espone i metodi di accesso, manipolazione e compensazione (rollback) delle collezioni
+ * oltre ai controlli di integrità sui dati.
  *
  * @invariant aule != null
  * @invariant docenti != null
@@ -37,7 +38,7 @@ public class ArchivioDati {
      * @brief Restituisce la mappa delle aule censite in archivio.
      * @return Mappa associativa tra codice aula normalizzato e oggetto Aula.
      */
-    public Map<String, Aula> getAule() { 
+    public Map<String, Aula> getAule() {
         return null;
     }
 
@@ -45,7 +46,7 @@ public class ArchivioDati {
      * @brief Restituisce la mappa dei docenti censiti in archivio.
      * @return Mappa associativa tra e-mail normalizzata e oggetto Docente.
      */
-    public Map<String, Docente> getDocenti() { 
+    public Map<String, Docente> getDocenti() {
         return null;
     }
 
@@ -84,7 +85,28 @@ public class ArchivioDati {
      * @param[in] codice Codice identificativo dell'aula da rimuovere.
      * @return L'oggetto Aula rimosso, oppure null se non presente.
      */
-    public Aula rimuoviAula(String codice) { 
+    public Aula rimuoviAula(String codice) {
+        return null;
+    }
+
+    /**
+     * @brief Aggiunge un docente alla mappa dell'archivio.
+     *
+     * @pre docente != null
+     *
+     * @param[in] docente Oggetto Docente da inserire in archivio.
+     */
+    public void aggiungiDocente(Docente docente) {  }
+
+    /**
+     * @brief Rimuove un docente dall'archivio tramite il suo indirizzo e-mail.
+     *
+     * @pre email != null && !email.isBlank()
+     *
+     * @param[in] email Indirizzo e-mail del docente da rimuovere.
+     * @return L'oggetto Docente rimosso, oppure null se non presente.
+     */
+    public Docente rimuoviDocente(String email) {
         return null;
     }
 
@@ -123,7 +145,22 @@ public class ArchivioDati {
      * @param[in] codiceAula Codice identificativo dell'aula di cui rimuovere le prenotazioni.
      * @return Lista delle prenotazioni rimosse dall'archivio.
      */
-    public List<Prenotazione> rimuoviPrenotazioniDiAula(String codiceAula) {  
+    public List<Prenotazione> rimuoviPrenotazioniDiAula(String codiceAula) {
+        return null;
+    }
+
+    /**
+     * @brief Rimuove e restituisce tutte le prenotazioni intestate a uno specifico docente.
+     *
+     * Utilizzato durante la cancellazione a cascata di un docente; le prenotazioni
+     * restituite possono essere reintegrate in caso di fallimento del salvataggio.
+     *
+     * @pre emailDocente != null && !emailDocente.isBlank()
+     *
+     * @param[in] emailDocente Indirizzo e-mail del docente di cui rimuovere le prenotazioni.
+     * @return Lista delle prenotazioni rimosse dall'archivio.
+     */
+    public List<Prenotazione> rimuoviPrenotazioniDiDocente(String emailDocente) {
         return null;
     }
 
@@ -136,4 +173,24 @@ public class ArchivioDati {
      * @throws DominioException Se vengono rilevate incongruenze o riferimenti orfani.
      */
     public void verificaIntegrita() {  }
+
+    /**
+     * @brief Verifica l'uguaglianza logica tra due istanze di ArchivioDati.
+     *
+     * @param[in] o Oggetto da confrontare.
+     * @return true se aule, docenti e prenotazioni coincidono, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return false;
+    }
+
+    /**
+     * @brief Calcola il codice hash dell'archivio coerentemente con equals().
+     * @return Valore hash calcolato sulle collezioni interne.
+     */
+    @Override
+    public int hashCode() {
+        return 0;
+    }
 }

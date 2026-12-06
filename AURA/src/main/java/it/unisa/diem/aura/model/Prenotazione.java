@@ -300,12 +300,14 @@ public class Prenotazione implements Comparable<Prenotazione>{
         return false;
     }
 
-    /**
-     * @brief Confronta questa prenotazione con un'altra secondo l'ordine
-     * cronologico (data, ora di inizio e ora di fine).
+/**
+     * @brief Confronta questa prenotazione con un'altra secondo l'ordine cronologico deterministico.
+     *
+     * L'ordinamento avviene per data e ora di inizio crescenti e, a parità,
+     * per codice identificativo dell'aula e identificativo univoco della prenotazione.
+     *
+     * @pre altra != null
      * @param[in] altra La prenotazione da confrontare.
-     * @pre
-     * altra != null
      * @return Un intero negativo, zero o positivo se questa prenotazione è
      * rispettivamente precedente, contemporanea o successiva ad altra.
      */

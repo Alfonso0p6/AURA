@@ -9,75 +9,85 @@ import javafx.collections.ObservableList;
 /**
  * @class PrenotazioneController
  * @brief Controller della vista dedicata alla gestione delle prenotazioni.
- * 
+ *
  * Media tra l'interfaccia grafica (PrenotazioniView.fxml) e lo strato dei servizi applicativi,
- * intercettando gli eventi generati dall'operatore, invocando le operazioni di inserimento,
- * modifica, cancellazione e filtro, mantenendo sincronizzata la lista osservabile
- * collegata alla tabella.
+ * gestendo i binding in tempo reale sui campi del form e le operazioni di inserimento,
+ * modifica, cancellazione e filtro per prenotazioni singole e ricorrenti.
  */
-
 public class PrenotazioneController {
-    private PrenotazioneService prenotazioneService; ///< Servizio applicativo per la gestione delle prenotazioni.
-    private AulaService aulaService;                 ///< Servizio applicativo per il recupero delle aule disponibili.
-    private DocenteService docenteService;           ///< Servizio applicativo per il recupero dei docenti registrati.
+
+    private MainController mainController;                       ///< Riferimento al controller principale per il coordinamento tra schede.
+    private PrenotazioneService prenotazioneService;             ///< Servizio applicativo per la gestione delle prenotazioni.
+    private AulaService aulaService;                             ///< Servizio applicativo per il recupero delle aule disponibili.
+    private DocenteService docenteService;                       ///< Servizio applicativo per il recupero dei docenti registrati.
     private ObservableList<Prenotazione> prenotazioniOsservabili; ///< Lista osservabile delle prenotazioni visualizzate nella TableView.
-    
+
+    /**
+     * @brief Inizializza la vista e configura i binding JavaFX per la verifica in tempo reale dei vincoli e dei conflitti.
+     */
+    public void initialize() { }
+
+    /**
+     * @brief Imposta il riferimento al controller principale dell'applicazione.
+     *
+     * @pre mainController != null
+     * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
+     */
+    public void setMainController(MainController mainController) { }
+
     /**
      * @brief Carica e aggiorna l'elenco delle prenotazioni nella vista.
-     * 
-     * Recupera le prenotazioni aggiornate tramite i servizi applicativi e popola la collezione
-     * ossevabile collegata alla tabella dell'interfaccia.
-     * 
+     *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
-    public void caricaPrenotazioni(){ }
-    
+    public void caricaPrenotazioni() { }
+
     /**
      * @brief Gestisce l'inserimento di una nuova prenotazione singola o ricorrente.
-     * 
-     * Legge i dati inseriti dall'operatore nei controlli del form, delega la creazione e la validazione
-     * al servizio PrenotazioneService e aggiorna la vista in caso di esito positivo o segnala eventuali eccezioni DominioException.
-     * 
+     *
      * @pre prenotazioneService != null
      */
-    public void onInserisciPrenotazione(){ }
-    
+    public void onInserisciPrenotazione() { }
+
     /**
-     * @brief Gestisce la modifica di una prenotazione esistente.
-     * 
-     * Aggiorna i parametri della prenotazione selezionata (singola occorrenza oppure intera serie futura)
-     * tramite PrenotazioniService e riflette le modifiche nella tabella, notificando all'utente eventuali errori.
-     * 
+     * @brief Gestisce la modifica della sola occorrenza selezionata di una prenotazione.
+     *
      * @pre prenotazioneService != null
      */
-    public void onModificaPrenotazione(){ }
-    
+    public void onModificaPrenotazioneSingola() { }
+
     /**
-     * @brief Gestisce la cancellazione di una prenotazione selezionata.
-     * 
-     * Richiede l'eliminazione della singola occorrenza o delle occorrenze future della serie tramite PrenotazioneService
-     * e aggiorna l'elenco visualizzato, gestendo eventuali eccezioni DominioException.
-     * 
+     * @brief Gestisce la modifica dell'occorrenza selezionata e di tutte le occorrenze future della serie.
+     *
      * @pre prenotazioneService != null
      */
-    public void onEliminaPrenotazione(){ }
-    
+    public void onModificaPrenotazioniFuture() { }
+
+    /**
+     * @brief Gestisce la cancellazione di una prenotazione singola o della sola occorrenza selezionata.
+     *
+     * @pre prenotazioneService != null
+     */
+    public void onEliminaPrenotazioneSingola() { }
+
+    /**
+     * @brief Gestisce la cancellazione dell'occorrenza selezionata e di tutte le occorrenze future della serie.
+     *
+     * @pre prenotazioneService != null
+     */
+    public void onEliminaPrenotazioniFuture() { }
+
     /**
      * @brief Filtra le prenotazioni visualizzate in base ai criteri selezionati.
-     * 
-     * Interroga PrenotazioniService applicando i filtri impostati dall'operatore (per aula e/o docente)
-     * e aggiorna la collezione osservabile prenotazioniOsservabili.
-     * 
+     *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
-    public void onFiltraPrenotazioni(){ }
-    
+    public void onFiltraPrenotazioni() { }
+
     /**
      * @brief Ripristina i filtri di ricerca e visualizza tutte le prenotazioni.
-     * 
-     * Azzera i filtri di ricerca dell'interfaccia grafica e ricarica l'intero elenco della prenotazioni presenti in archivio.
-     * 
+     *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
-    public void onAzzeraFiltri(){ }    
+    public void onAzzeraFiltri() { }
 }
