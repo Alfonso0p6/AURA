@@ -1,0 +1,108 @@
+package it.unisa.diem.aura.service;
+
+import it.unisa.diem.aura.exceptions.EntitaNonTrovataException;
+import it.unisa.diem.aura.exceptions.PersistenzaException;
+import it.unisa.diem.aura.exceptions.ValidazioneException;
+import it.unisa.diem.aura.model.ArchivioDati;
+import it.unisa.diem.aura.model.Aula;
+import it.unisa.diem.aura.persistence.ArchivioRepository;
+import java.util.List;
+
+/**
+ * @class AulaService
+ * @brief Implementa la logica applicativa relativa alla gestione delle aule universitarie.
+ *
+ * Interagisce con ArchivioDati per la gestione in memoria, ValidatoreDominio per
+ * il controllo dei vincoli, TransazioneArchivio per il rollback automatico e
+ * ArchivioRepository per il salvataggio permanente.
+ *
+ * @see Aula
+ * @see ValidatoreDominio
+ * @see TransazioneArchivio
+ * @see ArchivioRepository
+ */
+public class AulaService {
+
+    private ArchivioRepository repo;      ///< Astrazione per la persistenza dell'archivio su supporto permanente.
+    private ArchivioDati archivio;        ///< Contenitore in memoria dello stato corrente dell'applicazione.
+    private ValidatoreDominio validatore; ///< Componente responsabile della validazione formale delle aule.
+
+    /**
+     * @brief Costruttore del servizio di gestione aule.
+     *
+     * @pre repo != null && archivio != null && validatore != null
+     * @param[in] repo       Repository utilizzato per salvare le modifiche su file.
+     * @param[in] archivio   Archivio dati caricato in memoria.
+     * @param[in] validatore Validatore dei vincoli di dominio.
+     */
+    public AulaService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio validatore) { ... }
+
+    /**
+     * @brief Inserisce una nuova aula nell'archivio dopo averne verificato validità e unicità.
+     *
+     * Valida l'oggetto tramite ValidatoreDominio, verifica che non esista già
+     * un'aula con lo stesso codice normalizzato ed esegue l'inserimento e il
+     * salvataggio su disco in modo transazionale.
+     *
+     * @pre aula != null
+     * @post L'aula è presente in archivio.getAule() e l'archivio è persistito tramite repo.
+     *
+     * @param[in] aula Nuova aula da registrare nel sistema.
+     * @throws ValidazioneException Se i dati dell'aula non sono validi o il codice è già presente.
+     * @throws PersistenzaException Se si verifica un errore di I/O durante il salvataggio (con rollback in memoria).
+     */
+    public void aggiungiAula(Aula aula) { ... }
+
+    /**
+     * @brief Aggiorna i dati di un'aula già esistente nell'archivio.
+     *
+     * Verifica la validità dei nuovi attributi e l'esistenza dell'aula identificata
+     * dal codice normalizzato, quindi applica l'aggiornamento in transazione
+     * preservando il riferimento per le prenotazioni già associate.
+     *
+     * @pre aula != null
+     * @post I dati dell'aula corrispondente in archivio sono aggiornati e salvati su disco.
+     *
+     * @param[in] aula Istanza di Aula contenente il codice esistente e i nuovi valori degli attributi.
+     * @throws ValidazioneException      Se i nuovi dati dell'aula violano i vincoli formali.
+     * @throws EntitaNonTrovataException Se non esiste alcuna aula con il codice specificato.
+     * @throws PersistenzaException      Se il salvataggio su disco fallisce (con rollback in memoria).
+     */
+    public void modificaAula(Aula aula) { ... }
+
+    /**
+     * @brief Elimina un'aula dall'archivio e cancella a cascata tutte le prenotazioni ad essa associate.
+     *
+     * Normalizza il codice ricevuto, verifica l'esistenza dell'aula, rimuove in
+     * una singola transazione atomica sia tutte le prenotazioni collegate all'aula
+     * sia l'aula stessa, e persiste il nuovo stato su disco.
+     *
+     * @pre codice != null && !codice.isBlank()
+     * @post L'aula e tutte le prenotazioni associate sono rimosse dall'archivio e dal file persistito.
+     *
+     * @param[in] codice Codice identificativo dell'aula da eliminare.
+     * @return Il numero di prenotazioni associate rimosse a cascata (>= 0).
+     * @throws EntitaNonTrovataException Se il codice non corrisponde ad alcuna aula in archivio.
+     * @throws PersistenzaException      Se si verifica un errore durante la scrittura su disco (con rollback completo).
+     */
+    public int cancellaAula(String codice) { ... }
+
+    /**
+     * @brief Ricerca le aule che soddisfano contemporaneamente i criteri di filtro impostati.
+     *
+     * I parametri null o vuoti vengono ignorati; i filtri testuali su nome e codice
+     * vengono valutati in modalità case-insensitive come sottostringa.
+     *
+     * @param[in] nome        Sottostringa da ricercare nel nome dell'aula (opzionale, può essere null o vuoto).
+     * @param[in] codice      Sottostringa da ricercare nel codice dell'aula (opzionale, può essere null o vuoto).
+     * @param[in] capienzaMin Soglia minima di capienza richiesta (opzionale, può essere null).
+     * @return Lista delle aule che soddisfano tutti i criteri specificati (eventualmente vuota).
+     */
+    public List<Aula> cercaAule(String nome, String codice, Integer capienzaMin) { ... }
+
+    /**
+     * @brief Restituisce tutte le aule attualmente registrate nell'archivio.
+     * @return Lista contenente tutte le istanze di Aula presenti in memoria.
+     */
+    public List<Aula> getTutteAule() { ... }
+}
