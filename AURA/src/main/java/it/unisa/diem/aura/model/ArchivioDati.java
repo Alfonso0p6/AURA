@@ -1,6 +1,8 @@
 package it.unisa.diem.aura.model;
 
 import it.unisa.diem.aura.exceptions.DominioException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +34,11 @@ public class ArchivioDati {
      * @post getDocenti() != null && getDocenti().isEmpty()
      * @post getPrenotazioni() != null && getPrenotazioni().isEmpty()
      */
-    public ArchivioDati() {  }
+    public ArchivioDati() {
+        this.aule = new HashMap<>();
+        this.docenti = new HashMap<>();
+        this.prenotazioni = new ArrayList<>();
+    }
 
     /**
      * @brief Restituisce la mappa delle aule censite in archivio.
