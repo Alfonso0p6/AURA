@@ -151,13 +151,13 @@ public void cancellaPrenotazioneSingola(String id){ }
 /**
  * @brief Cancella l'occorrenza selezionata e tutte le occorrenze future della medesima serie.
  * 
- * A paritre dalla prenotazione identificata da idPrenotazione, individua tutte le occorrenze
+ * A partire dalla prenotazione identificata da idPrenotazione, individua tutte le occorrenze
  * appartenenti alla stessa serie con data uguale o successiva e le rimuove in un'unica transazione,
  * preservando le occorrenze passate.
  * 
  * @pre idPrenotazione != null && !idPrenotazione.trim().isEmpty()
  * 
- * @param[in] idPrenotazione Identificatore dell'occorenza da cui avviare la cancellazione futura.
+ * @param[in] idPrenotazione Identificatore dell'occorrenza da cui avviare la cancellazione futura.
  * @return Numero complessivo di prenotazioni eliminate dalla serie.
  * @throws EntitaNonTrovataException Se non esiste alcuna prenotazione con l'identificativo specificato.
  * @throws ValidazioneException      Se la prenotazione non appartiene a una serie o è già in corso/conclusa.

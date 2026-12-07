@@ -80,7 +80,7 @@ public class ArchivioDati {
     /**
      * @brief Rimuove un'aula dall'archivio tramite il suo codice identificativo.
      *
-     * @pre codice != null && !codice.trim().trim().isEmpty()
+     * @pre codice != null && !codice.trim().isEmpty()
      *
      * @param[in] codice Codice identificativo dell'aula da rimuovere.
      * @return L'oggetto Aula rimosso, oppure null se non presente.
