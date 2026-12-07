@@ -348,7 +348,19 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public int compareTo(Prenotazione altra) {
-        return 0;
+        int cmp = this.data.compareTo(altra.data);
+        if (cmp != 0) {
+            return cmp;
+        }
+        cmp = this.oraInizio.compareTo(altra.oraInizio);
+        if (cmp != 0) {
+            return cmp;
+        }
+        cmp = this.aula.getCodice().compareTo(altra.aula.getCodice());
+        if (cmp != 0) {
+            return cmp;
+        }
+        return this.id.compareTo(altra.id);
     }
 
     /**
@@ -360,7 +372,14 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Prenotazione)) {
+            return false;
+        }
+        Prenotazione that = (Prenotazione) o;
+        return java.util.Objects.equals(this.id, that.id);
     }
 
     /**
@@ -369,7 +388,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public int hashCode() {
-        return 0;
+        return java.util.Objects.hashCode(this.id);
     }
 
     /**
@@ -379,6 +398,13 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public String toString() {
-        return null;
+        return String.format("%s [%s - %s] | Aula: %s | Docente: %s | Attività: %s (%s)",
+                data,
+                oraInizio,
+                oraFine,
+                aula.getCodice(),
+                docente,
+                denominazione,
+                tipoAttivita);
     }
 }
