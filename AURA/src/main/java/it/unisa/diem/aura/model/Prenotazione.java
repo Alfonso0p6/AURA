@@ -63,7 +63,17 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     public Prenotazione(String id, String idSerie, Aula aula, Docente docente,
                         TipoAttivita tipoAttivita, String denominazione,
-                        LocalDate data, LocalTime oraInizio, LocalTime oraFine) {}
+                        LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
+        this.id = id;
+        this.idSerie = idSerie;
+        this.aula = aula;
+        this.docente = docente;
+        this.tipoAttivita = tipoAttivita;
+        this.denominazione = denominazione;
+        this.data = data;
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
+    }
     
     /**
      * @brief Restituisce l'id univoco della prenotazione.
