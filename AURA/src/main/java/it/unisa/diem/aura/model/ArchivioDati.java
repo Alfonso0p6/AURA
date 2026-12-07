@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @class ArchivioDati
@@ -225,7 +226,16 @@ public class ArchivioDati {
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArchivioDati that = (ArchivioDati) o;
+        return Objects.equals(this.aule, that.aule)
+                && Objects.equals(this.docenti, that.docenti)
+                && Objects.equals(this.prenotazioni, that.prenotazioni);
     }
 
     /**
@@ -234,6 +244,6 @@ public class ArchivioDati {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hash(this.aule, this.docenti, this.prenotazioni);
     }
 }
