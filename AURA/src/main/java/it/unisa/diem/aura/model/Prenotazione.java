@@ -288,7 +288,10 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se adesso ricade nella data della prenotazione e nella fascia [oraInizio, oraFine), false altrimenti.
      */
     public boolean isInCorso(LocalDateTime adesso) {
-        return false;
+        LocalDateTime inizio = this.data.atTime(this.oraInizio);
+        LocalDateTime fine = this.data.atTime(this.oraFine);
+
+        return !adesso.isBefore(inizio) && adesso.isBefore(fine);
     }
     
     /**
