@@ -203,7 +203,19 @@ public class ArchivioDati {
      *
      * @throws DominioException Se vengono rilevate incongruenze o riferimenti orfani.
      */
-    public void verificaIntegrita() {  }
+    public void verificaIntegrita() throws DominioException { 
+        for (Prenotazione p : this.prenotazioni) {
+            String codiceAula = p.getAula().getCodice();
+            if (!this.aule.containsKey(codiceAula)) {
+                throw new DominioException("Aula non presente in archivio: " + codiceAula);
+            }
+
+            String emailDocente = p.getDocente().getEmail();
+            if (!this.docenti.containsKey(emailDocente)) {
+                throw new DominioException("Docente non presente in archivio: " + emailDocente);
+            }
+        }
+    }
 
     /**
      * @brief Verifica l'uguaglianza logica tra due istanze di ArchivioDati.
