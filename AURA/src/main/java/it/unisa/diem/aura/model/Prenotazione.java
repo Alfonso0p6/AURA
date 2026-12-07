@@ -80,7 +80,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return La stringa identificativa della prenotazione.
      */
     public String getId() {
-        return null;
+        return this.id;
     }
 
     /**
@@ -89,7 +89,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return L'identificativo della serie, oppure null se la prenotazione è singola.
      */
     public String getIdSerie() {
-        return null;
+        return this.idSerie;
     }
     
     /**
@@ -100,14 +100,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'attributo idSerie è aggiornato al valore specificato (vedi #isRicorrente e #isSingola)
      */
-    public void setIdSerie(String idSerie) {}
+    public void setIdSerie(String idSerie) {
+        this.idSerie = idSerie;
+    }
     
     /**
      * @brief Restituisce l'aula associata alla prenotazione.
      * @return L'oggetto Aula prenotato.
      */
     public Aula getAula() {
-        return null;
+        return this.aula;
     }
     
     /**
@@ -118,14 +120,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'aula della prenotazione corrisponde al parametro aula.
      */
-    public void setAula(Aula aula) {}
+    public void setAula(Aula aula) {
+        this.aula = aula;
+    }
     
     /**
      * @brief Restituisce il docente titolare della prenotazione.
      * @return L'oggetto Docente associato.
      */
     public Docente getDocente() {
-        return null;
+        return this.docente;
     }
 
     /**
@@ -136,14 +140,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * Il docente della prenotazione corrisponde al parametro docente.
      */
-    public void setDocente(Docente docente) {}
+    public void setDocente(Docente docente) {
+        this.docente = docente;
+    }
     
     /**
      * @brief Restituisce il codice identificativo dell'aula prenotata.
      * @return Il codice dell'aula associata
      */
     public String getCodiceAula() {
-        return null;
+        return this.aula.getCodice();
     }
 
     /**
@@ -151,7 +157,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return L'e-mail del docente associato
      */
     public String getEmailDocente() {
-        return null;
+        return this.docente.getEmail();
     }
 
     /**
@@ -159,7 +165,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return Il valore dell'enumerazione TipoAttivita associato.
      */
     public TipoAttivita getTipoAttivita() {
-        return null;
+        return this.tipoAttivita;
     }
     
     /**
@@ -171,6 +177,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * La tipologia di attività corrisponde al parametro tipoAttivita.
      */
     public void setTipoAttivita(TipoAttivita tipoAttivita) {
+        this.tipoAttivita = tipoAttivita;
     }
 
     /**
@@ -178,7 +185,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return La stringa contenente la denominazione dell'attività.
      */
     public String getDenominazione() {
-        return null;
+        return this.denominazione;
     }
 
     /**
@@ -189,14 +196,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * La denominazione della prenotazione corrisponde al parametro denominazione.
      */
-    public void setDenominazione(String denominazione) {}
+    public void setDenominazione(String denominazione) {
+        this.denominazione = denominazione;
+    }
 
     /**
      * @brief Restituisce la data della prenotazione.
      * @return L'oggetto LocalDate relativo al giorno prenotato.
      */
     public LocalDate getData() {
-        return null;
+        return this.data;
     }
 
     /**
@@ -207,14 +216,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * La data della prenotazione corrisponde al parametro data.
      */
-    public void setData(LocalDate data) {}
+    public void setData(LocalDate data) {
+        this.data = data;
+    }
     
     /**
      * @brief Restituisce l'orario di inizio della prenotazione.
      * @return L'oggetto LocalTime corrispondente all'inizio dell'occupazione.
      */
     public LocalTime getOraInizio() {
-        return null;
+        return this.oraInizio;
     }
 
     /**
@@ -225,14 +236,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'orario di inizio corrisponde al parametro oraInizio.
      */
-    public void setOraInizio(LocalTime oraInizio) {}
+    public void setOraInizio(LocalTime oraInizio) {
+        this.oraInizio = oraInizio;
+    }
     
     /**
      * @brief Restituisce l'orario di fine della prenotazione.
      * @return L'oggetto LocalTime corrispondente al termine dell'occupazione.
      */
     public LocalTime getOraFine() {
-        return null;
+        return this.oraFine;
     }
 
     /**
@@ -243,7 +256,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'orario di fine corrisponde al parametro oraFine.
      */
-    public void setOraFine(LocalTime oraFine) {}
+    public void setOraFine(LocalTime oraFine) {
+        this.oraFine = oraFine;
+    }
 
     /**
      * @brief Verifica se la prenotazione fa parte di una serie ricorrente.
