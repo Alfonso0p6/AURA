@@ -11,7 +11,7 @@ import java.util.List;
  *
  * Coordina le operazioni di inserimento, modifica, cancellazione (eventualmente a cascata)
  * e ricerca dei docenti.
- * I controlli formali vengono delega al validatore e e la parsistenza al repository.
+ * I controlli formali vengono delegati al validatore e e la parsistenza al repository.
  */
 public class DocenteService {
 
@@ -57,7 +57,6 @@ public class DocenteService {
      * 
      * @pre email != null && !email.trim().isEmpty()
      * @param[in] email L'e-mail del docente da cancellare.
-     * @param[in] confermaCascata Eventuale flag di conferma per la rimozione delle dipendenze.
      * @return Il numero di elementi correlati eventualmente rimossi (es. prenotazioni associate).
      * @throws EntitaNonTrovataException se il docente non viene trovato.
      * @throws PersistenzaException in caso di errori di I/O.
