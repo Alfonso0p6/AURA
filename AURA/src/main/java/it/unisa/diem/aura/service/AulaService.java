@@ -13,12 +13,11 @@ import java.util.List;
  * @brief Implementa la logica applicativa relativa alla gestione delle aule universitarie.
  *
  * Interagisce con ArchivioDati per la gestione in memoria, ValidatoreDominio per
- * il controllo dei vincoli, TransazioneArchivio per il rollback automatico e
+ * il controllo dei vincoli e
  * ArchivioRepository per il salvataggio permanente.
  *
  * @see Aula
  * @see ValidatoreDominio
- * @see TransazioneArchivio
  * @see ArchivioRepository
  */
 public class AulaService {

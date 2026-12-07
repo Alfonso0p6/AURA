@@ -62,7 +62,7 @@ public class DocenteService {
      * @throws EntitaNonTrovataException se il docente non viene trovato.
      * @throws PersistenzaException in caso di errori di I/O.
      */
-    public int cancellaDocente(String email, boolean confermaCascata) {
+    public int cancellaDocente(String email) {
         return 0;
     }
 
