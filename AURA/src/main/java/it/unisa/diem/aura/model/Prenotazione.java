@@ -315,7 +315,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * si intersecano (vedi #sovrappone), false altrimenti.
      */
     public boolean siSovrapponeA(Prenotazione altra) {
-        return false;
+        return this.sovrappone(altra.data, altra.oraInizio, altra.oraFine);
     }
     
     /**
@@ -330,7 +330,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * intervalli [oraInizio, oraFine) e [inizio, fine) si sovrappongono, false altrimenti.
      */
     public boolean sovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
-        return false;
+        return this.data.equals(data)
+                && this.oraInizio.isBefore(fine)
+                && this.oraFine.isAfter(inizio);
     }
 
 /**
