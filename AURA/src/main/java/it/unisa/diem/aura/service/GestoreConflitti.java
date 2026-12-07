@@ -9,7 +9,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 /**
- * @class Gestore Conflitti
+ * @class GestoreConflitti
  * @brief Componente dedicato al rilevamento delle sovrapposizioni orarie tra prenotazioni.
  * 
  * Isola la logica di controllo dei conflitti temporali, operando esclusivamente sulle collezioni passate in ingresso.
