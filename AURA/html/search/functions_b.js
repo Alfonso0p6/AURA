@@ -1,0 +1,6 @@
+var searchData=
+[
+  ['persistenzaexception_0',['PersistenzaException',['../classit_1_1unisa_1_1diem_1_1aura_1_1exceptions_1_1_persistenza_exception.html#a8115dcd3696ea99015777e97a65d0e48',1,'it.unisa.diem.aura.exceptions.PersistenzaException.PersistenzaException(String message)'],['../classit_1_1unisa_1_1diem_1_1aura_1_1exceptions_1_1_persistenza_exception.html#a71590cad98833cbae505cc50f0403432',1,'it.unisa.diem.aura.exceptions.PersistenzaException.PersistenzaException(String message, Throwable cause)']]],
+  ['prenotazione_1',['Prenotazione',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a3b0e07b4fd5983d60649336b547e0998',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['prenotazioneservice_2',['PrenotazioneService',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#a5f3f40add8e700b0235741e19b6ed9bc',1,'it.unisa.diem.aura.service.PrenotazioneService.PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc)'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#aa98c66aa1821b80f911a836b3b2b1994',1,'it.unisa.diem.aura.service.PrenotazioneService.PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc, Clock clock)']]]
+];

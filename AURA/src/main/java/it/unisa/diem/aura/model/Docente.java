@@ -1,6 +1,7 @@
 package it.unisa.diem.aura.model;
 
 import java.util.Objects;
+import it.unisa.diem.aura.exceptions.ValidazioneException;
 
 /**
  * @class Docente

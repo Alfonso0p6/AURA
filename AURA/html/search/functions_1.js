@@ -1,0 +1,16 @@
+var searchData=
+[
+  ['cancellaaula_0',['cancellaAula',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_aula_service.html#a0784f1fc296b2a30b05e9bd2810bcea1',1,'it::unisa::diem::aura::service::AulaService']]],
+  ['cancelladocente_1',['cancellaDocente',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_docente_service.html#afc1e75f6b4020a008aead5f265773962',1,'it::unisa::diem::aura::service::DocenteService']]],
+  ['cancellaprenotazionesingola_2',['cancellaPrenotazioneSingola',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#ab05ad6403ce67ee10eda9acfa149268c',1,'it::unisa::diem::aura::service::PrenotazioneService']]],
+  ['cancellaprenotazionifutureserie_3',['cancellaPrenotazioniFutureSerie',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#a42ab4ecb277909bd0d034cadc4f2f8fd',1,'it::unisa::diem::aura::service::PrenotazioneService']]],
+  ['caricaarchivio_4',['caricaArchivio',['../interfaceit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_archivio_repository.html#afa84eaf30f5bdd400c8a2486321c501a',1,'it.unisa.diem.aura.persistence.ArchivioRepository.caricaArchivio()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_file_archivio_repository.html#ac0284996f663b3ec0d0bbe7536887b47',1,'it.unisa.diem.aura.persistence.FileArchivioRepository.caricaArchivio()']]],
+  ['caricaaule_5',['caricaAule',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_aule_controller.html#af9a1b745dfd6fbc16e0b140672acbce9',1,'it::unisa::diem::aura::controller::AuleController']]],
+  ['caricadocenti_6',['caricaDocenti',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_docente_controller.html#ab575229085a9aac26bbf23e87a28ca68',1,'it::unisa::diem::aura::controller::DocenteController']]],
+  ['caricaprenotazioni_7',['caricaPrenotazioni',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_prenotazione_controller.html#a83b8fe5ebde0f697be73d28dab97dcac',1,'it::unisa::diem::aura::controller::PrenotazioneController']]],
+  ['cercaaule_8',['cercaAule',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_aula_service.html#a6890ad591d6a109d6393bc9a6b58c609',1,'it::unisa::diem::aura::service::AulaService']]],
+  ['cercaauledisponibili_9',['cercaAuleDisponibili',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#aa87c3e610e39c0dd01f84b3234ad2242',1,'it::unisa::diem::aura::service::PrenotazioneService']]],
+  ['cercadocenti_10',['cercaDocenti',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_docente_service.html#a05dfba4b1b7736a04e42afef5bc0d266',1,'it::unisa::diem::aura::service::DocenteService']]],
+  ['compareto_11',['compareTo',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_docente.html#a670278d8b04d16ef4d822f554625dd88',1,'it.unisa.diem.aura.model.Docente.compareTo()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#aa5233a8dbbab80365084137b7e027add',1,'it.unisa.diem.aura.model.Prenotazione.compareTo()']]],
+  ['conflittoprenotazioneexception_12',['ConflittoPrenotazioneException',['../classit_1_1unisa_1_1diem_1_1aura_1_1exceptions_1_1_conflitto_prenotazione_exception.html#a8a7936829e192deeea4bfafe8afb2a97',1,'it::unisa::diem::aura::exceptions::ConflittoPrenotazioneException']]]
+];

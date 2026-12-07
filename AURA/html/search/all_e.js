@@ -1,0 +1,28 @@
+var searchData=
+[
+  ['salvaarchivio_0',['salvaArchivio',['../interfaceit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_archivio_repository.html#a18117cdce62fbc4e8b6b7b866c34cb5e',1,'it.unisa.diem.aura.persistence.ArchivioRepository.salvaArchivio()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_file_archivio_repository.html#af7da7e5792175f69e486bc6ee7ab1b91',1,'it.unisa.diem.aura.persistence.FileArchivioRepository.salvaArchivio()']]],
+  ['seminario_1',['SEMINARIO',['../enumit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_tipo_attivita.html#a95bd0d75aa8767d8b829f8bf8800f56b',1,'it::unisa::diem::aura::model::TipoAttivita']]],
+  ['setaula_2',['setAula',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a1f4587a6212c85ffd76107b8911bb5b6',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['setcapienza_3',['setCapienza',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_aula.html#a312f62ea4a97f131ab573c356feca664',1,'it::unisa::diem::aura::model::Aula']]],
+  ['setcognome_4',['setCognome',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_docente.html#ab8f2258dcee6fb7bdc088d8e4077641e',1,'it::unisa::diem::aura::model::Docente']]],
+  ['setdata_5',['setData',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a09488deda0491d75275fdc4cd460cd92',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['setdenominazione_6',['setDenominazione',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a4c332127dd95f3dedbe73008127097ab',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['setdocente_7',['setDocente',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a154231ad322c5ed0d7361b7a7c90ed09',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['setedificio_8',['setEdificio',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_aula.html#aedaa4ae58ec8bd710502ac68e1bdc8f4',1,'it::unisa::diem::aura::model::Aula']]],
+  ['setidserie_9',['setIdSerie',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#ad34a5c80aac54caa1dca2e9a7327363f',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['setmaincontroller_10',['setMainController',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_aule_controller.html#aff85f50f7f2b7736ec10dc6ae3e45a5b',1,'it.unisa.diem.aura.controller.AuleController.setMainController()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_docente_controller.html#a0e01a41dfc9b9aba7361338d4a83318d',1,'it.unisa.diem.aura.controller.DocenteController.setMainController()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_prenotazione_controller.html#ab38b17ab7f2a8a865c7e0926933dacf2',1,'it.unisa.diem.aura.controller.PrenotazioneController.setMainController()']]],
+  ['setnome_11',['setNome',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_aula.html#a4d20ec8aba33d37132effa1da20c4b9c',1,'it.unisa.diem.aura.model.Aula.setNome()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_docente.html#a3245f56cb0320d801a229196da0bbccd',1,'it.unisa.diem.aura.model.Docente.setNome()']]],
+  ['setorafine_12',['setOraFine',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a09070755bf1f7a41d5649c74727d28a1',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['setorainizio_13',['setOraInizio',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a96016ad9af7177f7f7c918d79a529826',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['setpiano_14',['setPiano',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_aula.html#a0366b5dc0a76712723aa9185f727638d',1,'it::unisa::diem::aura::model::Aula']]],
+  ['setprenotazioneservice_15',['setPrenotazioneService',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_docente_controller.html#a954b3b026b6325c9c5c49347160081d1',1,'it::unisa::diem::aura::controller::DocenteController']]],
+  ['setprenotazioni_16',['setPrenotazioni',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html#a66cefd4ef8ff5ba2bd0f2cfb80c96d95',1,'it::unisa::diem::aura::model::ArchivioDati']]],
+  ['settipoattivita_17',['setTipoAttivita',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#adba5aa8e234ac64178676cca462072a2',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['singleinstanceguard_18',['SingleInstanceGuard',['../classit_1_1unisa_1_1diem_1_1aura_1_1app_1_1_single_instance_guard.html',1,'it.unisa.diem.aura.app.SingleInstanceGuard'],['../classit_1_1unisa_1_1diem_1_1aura_1_1app_1_1_single_instance_guard.html#a4a1ba8787049e565f133d83c19b632c4',1,'it.unisa.diem.aura.app.SingleInstanceGuard.SingleInstanceGuard()']]],
+  ['singleinstanceguard_19',['singleInstanceGuard',['../classit_1_1unisa_1_1diem_1_1aura_1_1app_1_1_main_app.html#a22cbad30cd993f404ceb3d4bfcc7f35d',1,'it::unisa::diem::aura::app::MainApp']]],
+  ['singleinstanceguard_2ejava_20',['SingleInstanceGuard.java',['../_single_instance_guard_8java.html',1,'']]],
+  ['sisovrapponea_21',['siSovrapponeA',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a84d27af0267b35287108149293d2003e',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['sovrappone_22',['sovrappone',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a27aaeabb07d5e76e06503cb4c3694c85',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['start_23',['start',['../classit_1_1unisa_1_1diem_1_1aura_1_1app_1_1_main_app.html#ae617694a473123dd1e927eeae9ba3fca',1,'it::unisa::diem::aura::app::MainApp']]],
+  ['stop_24',['stop',['../classit_1_1unisa_1_1diem_1_1aura_1_1app_1_1_main_app.html#acf2e3bceb136f4e39992063022482120',1,'it::unisa::diem::aura::app::MainApp']]]
+];

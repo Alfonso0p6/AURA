@@ -1,0 +1,10 @@
+var searchData=
+[
+  ['altro_0',['ALTRO',['../enumit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_tipo_attivita.html#aa6f2c354e035887d40b578dda015c130',1,'it::unisa::diem::aura::model::TipoAttivita']]],
+  ['archivio_1',['archivio',['../classit_1_1unisa_1_1diem_1_1aura_1_1app_1_1_main_app.html#a48943dc5fab0555c5faf43a9ca856d20',1,'it.unisa.diem.aura.app.MainApp.archivio'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_aula_service.html#a24dd4c1f588bc20582a5adfb3f12748f',1,'it.unisa.diem.aura.service.AulaService.archivio'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_docente_service.html#a7e12ff34508475a9d5fe34115f2c21b0',1,'it.unisa.diem.aura.service.DocenteService.archivio'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#a81cb886407577600d93e1eb2c770b6ee',1,'it.unisa.diem.aura.service.PrenotazioneService.archivio']]],
+  ['aula_2',['aula',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a53c5e440f396e4703752c0fc2c37eb59',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['aulaservice_3',['aulaService',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_aule_controller.html#a07541660b6f2a83e0bed848aab8b6c42',1,'it.unisa.diem.aura.controller.AuleController.aulaService'],['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_prenotazione_controller.html#a39c92f0e1ff63481205bef258dd9ef8d',1,'it.unisa.diem.aura.controller.PrenotazioneController.aulaService']]],
+  ['aule_4',['aule',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html#a8726c703cc8050e1ab55ceaf0d77d49f',1,'it::unisa::diem::aura::model::ArchivioDati']]],
+  ['aulecontroller_5',['auleController',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_main_controller.html#a7af205857b706852093f53c7b0d9655c',1,'it::unisa::diem::aura::controller::MainController']]],
+  ['auleosservabili_6',['auleOsservabili',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_aule_controller.html#afa8dcce13eff504aad0384b3869b48dd',1,'it::unisa::diem::aura::controller::AuleController']]]
+];

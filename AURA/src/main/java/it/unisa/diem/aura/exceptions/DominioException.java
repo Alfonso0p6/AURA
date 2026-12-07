@@ -5,7 +5,7 @@ package it.unisa.diem.aura.exceptions;
  * @brief Eccezione base non controllata per gli errori della logica di dominio.
  * 
  * Funge da radice della gerarchia delle eccezioni applicative, raggruppando errori di validazione,
- * conflitti di prenotazion, entità non trovate e problemi di persistenza.
+ * conflitti di prenotazione, entità non trovate e problemi di persistenza.
  */
 public class DominioException extends RuntimeException{
     /**

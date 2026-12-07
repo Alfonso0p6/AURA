@@ -1,0 +1,22 @@
+var searchData=
+[
+  ['id_0',['id',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#ab898f85f1f7b719ed67001fdf79cfa0d',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['idserie_1',['idSerie',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a187a00731b423d03b9524661c550f847',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['initialize_2',['initialize',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_docente_controller.html#a16966b5419f01c658239d38c9fb91f2b',1,'it.unisa.diem.aura.controller.DocenteController.initialize()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_prenotazione_controller.html#aaeb26fe3c6e29a9e0afb713eb1dfeef9',1,'it.unisa.diem.aura.controller.PrenotazioneController.initialize()']]],
+  ['inizializzaschede_3',['inizializzaSchede',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_main_controller.html#a78f3e2215e94d80f48056bb7e7503e5d',1,'it::unisa::diem::aura::controller::MainController']]],
+  ['inserisciprenotazionericorrente_4',['inserisciPrenotazioneRicorrente',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#ab6846df5b6f4d2388995974f4163e0ea',1,'it::unisa::diem::aura::service::PrenotazioneService']]],
+  ['inserisciprenotazionesingola_5',['inserisciPrenotazioneSingola',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#ac8b341d18c108206ca324059995c5298',1,'it::unisa::diem::aura::service::PrenotazioneService']]],
+  ['instancelockmanager_6',['InstanceLockManager',['../classit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_instance_lock_manager.html',1,'it.unisa.diem.aura.persistence.InstanceLockManager'],['../classit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_instance_lock_manager.html#ad419918fc59e5af1a6a4044c2a05e1c9',1,'it.unisa.diem.aura.persistence.InstanceLockManager.InstanceLockManager()']]],
+  ['instancelockmanager_2ejava_7',['InstanceLockManager.java',['../_instance_lock_manager_8java.html',1,'']]],
+  ['isauladisponibile_8',['isAulaDisponibile',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_gestore_conflitti.html#a895e7b1d4ce273cb26547b0618dec2f8',1,'it::unisa::diem::aura::service::GestoreConflitti']]],
+  ['isconclusa_9',['isConclusa',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a7087e7ce55cae29c183ece0cb461209c',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['isincorso_10',['isInCorso',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a2b9e3529a76ce9ea91cdaa883d9c54ff',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['isricorrente_11',['isRicorrente',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a75acff55daf801a5f96e0c803d916f29',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['issingola_12',['isSingola',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#ae6b7fcb4ad13d99ffabdb2505de3aebb',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['it_3a_3aunisa_3a_3adiem_3a_3aaura_3a_3aapp_13',['app',['../namespaceit_1_1unisa_1_1diem_1_1aura_1_1app.html',1,'it::unisa::diem::aura']]],
+  ['it_3a_3aunisa_3a_3adiem_3a_3aaura_3a_3acontroller_14',['controller',['../namespaceit_1_1unisa_1_1diem_1_1aura_1_1controller.html',1,'it::unisa::diem::aura']]],
+  ['it_3a_3aunisa_3a_3adiem_3a_3aaura_3a_3aexceptions_15',['exceptions',['../namespaceit_1_1unisa_1_1diem_1_1aura_1_1exceptions.html',1,'it::unisa::diem::aura']]],
+  ['it_3a_3aunisa_3a_3adiem_3a_3aaura_3a_3amodel_16',['model',['../namespaceit_1_1unisa_1_1diem_1_1aura_1_1model.html',1,'it::unisa::diem::aura']]],
+  ['it_3a_3aunisa_3a_3adiem_3a_3aaura_3a_3apersistence_17',['persistence',['../namespaceit_1_1unisa_1_1diem_1_1aura_1_1persistence.html',1,'it::unisa::diem::aura']]],
+  ['it_3a_3aunisa_3a_3adiem_3a_3aaura_3a_3aservice_18',['service',['../namespaceit_1_1unisa_1_1diem_1_1aura_1_1service.html',1,'it::unisa::diem::aura']]]
+];

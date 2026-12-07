@@ -1,0 +1,28 @@
+var searchData=
+[
+  ['acquisiscilock_0',['acquisisciLock',['../classit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_instance_lock_manager.html#a2369b37c1fc505be77909a06257c872d',1,'it::unisa::diem::aura::persistence::InstanceLockManager']]],
+  ['aggiungiaula_1',['aggiungiAula',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html#a11224902d8124d78527d7156e6c0469d',1,'it.unisa.diem.aura.model.ArchivioDati.aggiungiAula()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_aula_service.html#a745c7f23b6318b73de34d4cad5462442',1,'it.unisa.diem.aura.service.AulaService.aggiungiAula()']]],
+  ['aggiungidocente_2',['aggiungiDocente',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html#a2a262bf508f01ab73e8a6f94b7df359a',1,'it.unisa.diem.aura.model.ArchivioDati.aggiungiDocente()'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_docente_service.html#a35eaa9d5eda6271fbddc0b16337599ea',1,'it.unisa.diem.aura.service.DocenteService.aggiungiDocente()']]],
+  ['aggiungiprenotazioni_3',['aggiungiPrenotazioni',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html#aa120b879c4a05458ba29c73730e0ed2d',1,'it::unisa::diem::aura::model::ArchivioDati']]],
+  ['altro_4',['ALTRO',['../enumit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_tipo_attivita.html#aa6f2c354e035887d40b578dda015c130',1,'it::unisa::diem::aura::model::TipoAttivita']]],
+  ['apppaths_5',['AppPaths',['../classit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_app_paths.html',1,'it.unisa.diem.aura.persistence.AppPaths'],['../classit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_app_paths.html#abe54a38d4e0c1edac8c179769dd54a47',1,'it.unisa.diem.aura.persistence.AppPaths.AppPaths()']]],
+  ['apppaths_2ejava_6',['AppPaths.java',['../_app_paths_8java.html',1,'']]],
+  ['archivio_7',['archivio',['../classit_1_1unisa_1_1diem_1_1aura_1_1app_1_1_main_app.html#a48943dc5fab0555c5faf43a9ca856d20',1,'it.unisa.diem.aura.app.MainApp.archivio'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_aula_service.html#a24dd4c1f588bc20582a5adfb3f12748f',1,'it.unisa.diem.aura.service.AulaService.archivio'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_docente_service.html#a7e12ff34508475a9d5fe34115f2c21b0',1,'it.unisa.diem.aura.service.DocenteService.archivio'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_prenotazione_service.html#a81cb886407577600d93e1eb2c770b6ee',1,'it.unisa.diem.aura.service.PrenotazioneService.archivio']]],
+  ['archiviodati_8',['ArchivioDati',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html',1,'it.unisa.diem.aura.model.ArchivioDati'],['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html#afe952f0f1b008a79d9a21501254caf1b',1,'it.unisa.diem.aura.model.ArchivioDati.ArchivioDati()']]],
+  ['archiviodati_2ejava_9',['ArchivioDati.java',['../_archivio_dati_8java.html',1,'']]],
+  ['archiviorepository_10',['ArchivioRepository',['../interfaceit_1_1unisa_1_1diem_1_1aura_1_1persistence_1_1_archivio_repository.html',1,'it::unisa::diem::aura::persistence']]],
+  ['archiviorepository_2ejava_11',['ArchivioRepository.java',['../_archivio_repository_8java.html',1,'']]],
+  ['aula_12',['Aula',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_aula.html',1,'it.unisa.diem.aura.model.Aula'],['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_aula.html#a22eddacd815e80f70b7f790ebf76415a',1,'it.unisa.diem.aura.model.Aula.Aula()']]],
+  ['aula_13',['aula',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_prenotazione.html#a53c5e440f396e4703752c0fc2c37eb59',1,'it::unisa::diem::aura::model::Prenotazione']]],
+  ['aula_2ejava_14',['Aula.java',['../_aula_8java.html',1,'']]],
+  ['aulaservice_15',['AulaService',['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_aula_service.html',1,'it.unisa.diem.aura.service.AulaService'],['../classit_1_1unisa_1_1diem_1_1aura_1_1service_1_1_aula_service.html#afdb8efca08a4dc0b14bee1f2d5292c72',1,'it.unisa.diem.aura.service.AulaService.AulaService()']]],
+  ['aulaservice_16',['aulaService',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_aule_controller.html#a07541660b6f2a83e0bed848aab8b6c42',1,'it.unisa.diem.aura.controller.AuleController.aulaService'],['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_prenotazione_controller.html#a39c92f0e1ff63481205bef258dd9ef8d',1,'it.unisa.diem.aura.controller.PrenotazioneController.aulaService']]],
+  ['aulaservice_2ejava_17',['AulaService.java',['../_aula_service_8java.html',1,'']]],
+  ['aule_18',['aule',['../classit_1_1unisa_1_1diem_1_1aura_1_1model_1_1_archivio_dati.html#a8726c703cc8050e1ab55ceaf0d77d49f',1,'it::unisa::diem::aura::model::ArchivioDati']]],
+  ['aulecontroller_19',['AuleController',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_aule_controller.html',1,'it::unisa::diem::aura::controller']]],
+  ['aulecontroller_20',['auleController',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_main_controller.html#a7af205857b706852093f53c7b0d9655c',1,'it::unisa::diem::aura::controller::MainController']]],
+  ['aulecontroller_2ejava_21',['AuleController.java',['../_aule_controller_8java.html',1,'']]],
+  ['auleosservabili_22',['auleOsservabili',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_aule_controller.html#afa8dcce13eff504aad0384b3869b48dd',1,'it::unisa::diem::aura::controller::AuleController']]],
+  ['aura_23',['Documentazione AURA',['../index.html',1,'']]],
+  ['avviaprenotazionedadisponibilita_24',['avviaPrenotazioneDaDisponibilita',['../classit_1_1unisa_1_1diem_1_1aura_1_1controller_1_1_main_controller.html#ac0111d3e56a846a5682a516d8f415f07',1,'it::unisa::diem::aura::controller::MainController']]]
+];
