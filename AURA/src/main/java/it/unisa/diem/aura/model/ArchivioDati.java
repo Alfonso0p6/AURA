@@ -83,7 +83,9 @@ public class ArchivioDati {
      *
      * @param[in] aula Oggetto Aula da inserire in archivio.
      */
-    public void aggiungiAula(Aula aula) {  }
+    public void aggiungiAula(Aula aula) {
+        this.aule.put(aula.getCodice(), aula);
+    }
 
     /**
      * @brief Rimuove un'aula dall'archivio tramite il suo codice identificativo.
@@ -94,7 +96,7 @@ public class ArchivioDati {
      * @return L'oggetto Aula rimosso, oppure null se non presente.
      */
     public Aula rimuoviAula(String codice) {
-        return null;
+        return this.aule.remove(codice);
     }
 
     /**
