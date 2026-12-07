@@ -64,7 +64,7 @@ public class PrenotazioneService {
  * @brief Inserisce una nuova prenotazione singola nell'archivio.
  * 
  * Valida i dati della prenotazione, verifica l'assenza di conflitti orari rispetto alle prenotazioni esistenti
- * e salva l'aggiornamento in memoria e su file tramite TransazioneArchivio.
+ * e salva l'aggiornamento in memoria e su file.
  * 
  * @pre p!= null
  * @post archivio.getPrenotazioni().contains(p)
@@ -171,7 +171,7 @@ public int cancellaPrenotazioniFutureSerie(String idPrenotazione){
  * @brief Modifica una singola occorrenza di prenotazione esistente.
  * 
  * Valida i nuovi dati, verifica l'assenza di conflitti orari escludendo la prenotazione stessa dal confronto
- * e aggiorna l'archivio su file tramite TransazioneArchivio.
+ * e aggiorna l'archivio su file.
  * 
  * @pre p !=  null
  * 
