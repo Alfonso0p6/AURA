@@ -265,7 +265,11 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se idSerie non è nullo (e non vuoto), false altrimenti.
      */
     public boolean isRicorrente() {
-        return false;
+        if (this.idSerie != null && !this.idSerie.trim().isEmpty()) {
+            return true;
+        } else {
+            return false;
+        }
     }
     
     /**
@@ -273,7 +277,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se la prenotazione non appartiene ad alcuna serie (vedi #isRicorrente), false altrimenti.
      */
     public boolean isSingola() {
-        return false;
+        return !isRicorrente();
     }
 
     /**
