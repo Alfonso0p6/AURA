@@ -76,7 +76,7 @@ public class AulaService {
      * una singola transazione atomica sia tutte le prenotazioni collegate all'aula
      * sia l'aula stessa, e persiste il nuovo stato su disco.
      *
-     * @pre codice != null && !codice.isBlank()
+     * @pre codice != null && !codice.trim().isEmpty()
      * @post L'aula e tutte le prenotazioni associate sono rimosse dall'archivio e dal file persistito.
      *
      * @param[in] codice Codice identificativo dell'aula da eliminare.

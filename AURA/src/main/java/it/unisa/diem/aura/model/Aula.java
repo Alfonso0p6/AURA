@@ -8,9 +8,9 @@ package it.unisa.diem.aura.model;
  * garantendo che il codice identificativo sia sempre normalizzato in caratteri
  * maiuscoli e privo di spazi superflui.
  *
- * @invariant codice != null && !codice.isBlank() && codice.equals(codice.trim().toUpperCase())
- * @invariant nome != null && !nome.isBlank()
- * @invariant edificio != null && !edificio.isBlank()
+ * @invariant codice != null && !codice.trim().isEmpty() && codice.equals(codice.trim().toUpperCase())
+ * @invariant nome != null && !nome.trim().isEmpty()
+ * @invariant edificio != null && !edificio.trim().isEmpty()
  * @invariant capienza > 0
  */
 public class Aula {
@@ -27,9 +27,9 @@ public class Aula {
      * Inizializza una nuova istanza di Aula applicando la normalizzazione
      * al codice identificativo fornito.
      *
-     * @pre codice != null && !codice.isBlank()
-     * @pre nome != null && !nome.isBlank()
-     * @pre edificio != null && !edificio.isBlank()
+     * @pre codice != null && !codice.trim().isEmpty()
+     * @pre nome != null && !nome.trim().isEmpty()
+     * @pre edificio != null && !edificio.trim().isEmpty()
      * @pre capienza > 0
      * @post getCodice().equals(normalizzaCodice(codice))
      *
@@ -47,7 +47,7 @@ public class Aula {
      * Rimuove gli eventuali spazi iniziali e finali e converte tutti i caratteri
      * in maiuscolo per garantire confronti coerenti e case-insensitive.
      * 
-     * @pre codice != null && !codice.isBlank()
+     * @pre codice != null && !codice.trim().isEmpty()
      * 
      * @param[in] codice Stringa rappresentante il codice da normalizzare.
      * @return Il codice normalizzato in maiuscolo senza spazi ai bordi.
@@ -74,7 +74,7 @@ public class Aula {
 
     /**
      * @brief Aggiorna il nome dell'aula.
-     * @pre nome != null && !nome.isBlank()
+     * @pre nome != null && !nome.trim().isEmpty()
      * @param[in] nome Nuovo nome da assegnare all'aula.
      */
     public void setNome(String nome) { }
@@ -89,7 +89,7 @@ public class Aula {
 
     /**
      * @brief Aggiorna l'edificio in cui è situata l'aula.
-     * @pre edificio != null && !edificio.isBlank()
+     * @pre edificio != null && !edificio.trim().isEmpty()
      * @param[in] edificio Nuovo edificio da assegnare all'aula.
      */
     public void setEdificio(String edificio) { }

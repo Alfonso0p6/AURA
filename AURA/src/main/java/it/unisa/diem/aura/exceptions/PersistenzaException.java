@@ -12,7 +12,7 @@ public class PersistenzaException extends DominioException {
     /**
      * @brief Costruttore con messaggio descrittivo dell'errore.
      *
-     * @pre message != null && !message.isBlank()
+     * @pre message != null && !message.trim().isEmpty()
      * @post getMessage().equals(message)
      *
      * @param[in] message Descrizione dettagliata dell'errore di persistenza.
@@ -24,7 +24,7 @@ public class PersistenzaException extends DominioException {
     /**
      * @brief Costruttore con messaggio descrittivo ed eccezione originaria.
      *
-     * @pre message != null && !message.isBlank()
+     * @pre message != null && !message.trim().isEmpty()
      * @post getMessage().equals(message)
      * @post getCause() == cause
      *

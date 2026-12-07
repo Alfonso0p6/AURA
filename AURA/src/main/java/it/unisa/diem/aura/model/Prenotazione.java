@@ -13,12 +13,12 @@ import java.time.LocalTime;
  * fornisce le operazioni per verificare lo stato temporale e le sovrapposizioni
  * con altri impegni.
  *
- * @invariant id != null && !id.isBlank()
- * @invariant idSerie == null || !idSerie.isBlank()
+ * @invariant id != null && !id.trim().isEmpty()
+ * @invariant idSerie == null || !idSerie.trim().isEmpty()
  * @invariant aula != null
  * @invariant docente != null
  * @invariant tipoAttivita != null
- * @invariant denominazione != null && !denominazione.isBlank()
+ * @invariant denominazione != null && !denominazione.trim().isEmpty()
  * @invariant data != null
  * @invariant oraInizio != null && oraFine != null && oraInizio.isBefore(oraFine)
  */
@@ -50,11 +50,11 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @param[in] oraInizio L'orario di inizio dell'occupazione.
      * @param[in] oraFine L'orario di fine dell'occupazione.
      * @pre
-     * id != null && !id.isBlank()
+     * id != null && !id.trim().isEmpty()
      * @pre
      * aula != null && docente != null && tipoAttivita != null
      * @pre
-     * denominazione != null && !denominazione.isBlank()
+     * denominazione != null && !denominazione.trim().isEmpty()
      * @pre
      * data != null && oraInizio != null && oraFine != null && oraInizio.isBefore(oraFine)
      * @post
@@ -175,7 +175,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @brief Modifica la denominazione dell'attività prenotata.
      * @param[in] denominazione La nuova denominazione dell'attività.
      * @pre
-     * denominazione != null && !denominazione.isBlank()
+     * denominazione != null && !denominazione.trim().isEmpty()
      * @post
      * La denominazione della prenotazione corrisponde al parametro denominazione.
      */

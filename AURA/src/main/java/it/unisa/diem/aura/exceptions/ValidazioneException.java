@@ -16,7 +16,7 @@ public class ValidazioneException extends DominioException {
     /**
      * @brief Costruisce una nuova ValidazioneException con il messaggio di errore specificato.
      *
-     * @pre message != null && !message.isBlank()
+     * @pre message != null && !message.trim().isEmpty()
      * 
      * @param[in] message Descrizione dettagliata del vincolo di validazione violato, 
      *                    destinata al feedback visivo verso l'operatore.

@@ -10,9 +10,9 @@ import java.util.Objects;
  * garantendo che l'indirizzo di posta elettronica sia sempre normalizzato
  * in caratteri minuscoli e privo di spazi superflui.
  *
- * @invariant nome != null && !nome.isBlank()
- * @invariant cognome != null && !cognome.isBlank()
- * @invariant email != null && !email.isBlank()
+ * @invariant nome != null && !nome.trim().isEmpty()
+ * @invariant cognome != null && !cognome.trim().isEmpty()
+ * @invariant email != null && !email.trim().isEmpty()
  */
 public class Docente implements Comparable<Docente>{
     
@@ -52,7 +52,7 @@ public class Docente implements Comparable<Docente>{
 
     /**
      * @brief Imposta o aggiorna il nome del docente.
-     * @pre nome != null && !nome.isBlank()
+     * @pre nome != null && !nome.trim().isEmpty()
      * @param[in] nome Nuovo nome del docente.
      */
     public void setNome(String nome) {}
@@ -67,7 +67,7 @@ public class Docente implements Comparable<Docente>{
 
     /**
      * @brief Imposta o aggiorna il cognome del docente.
-     * @pre cognome != null && !cognome.isBlank()
+     * @pre cognome != null && !cognome.trim().isEmpty()
      * @param[in] cognome Nuovo cognome del docente.
      */
     public void setCognome(String cognome){}

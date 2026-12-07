@@ -37,7 +37,7 @@ public class MainController {
      * Seleziona la scheda Prenotazioni e popola automaticamente i campi del modulo
      * di inserimento con l'aula, la data e la fascia oraria individuate.
      *
-     * @pre codiceAula != null && !codiceAula.isBlank()
+     * @pre codiceAula != null && !codiceAula.trim().isEmpty()
      * @pre data != null
      * @pre oraInizio != null && oraFine != null && oraInizio.isBefore(oraFine)
      *

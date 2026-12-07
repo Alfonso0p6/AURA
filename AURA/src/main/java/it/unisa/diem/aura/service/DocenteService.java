@@ -55,7 +55,7 @@ public class DocenteService {
     /**
      * @brief Cancella un docente dall'archivio in base alla sua e-mail.
      * 
-     * @pre email != null && !email.isBlank()
+     * @pre email != null && !email.trim().isEmpty()
      * @param[in] email L'e-mail del docente da cancellare.
      * @param[in] confermaCascata Eventuale flag di conferma per la rimozione delle dipendenze.
      * @return Il numero di elementi correlati eventualmente rimossi (es. prenotazioni associate).
