@@ -162,7 +162,15 @@ public class ArchivioDati {
      * @return Lista delle prenotazioni rimosse dall'archivio.
      */
     public List<Prenotazione> rimuoviPrenotazioniDiAula(String codiceAula) {
-        return null;
+        List<Prenotazione> rimosse = new ArrayList<>();
+
+        for (Prenotazione p : this.prenotazioni) {
+            if (p.getAula().getCodice().equals(codiceAula)) {
+                rimosse.add(p);
+            }
+        }
+        this.prenotazioni.removeAll(rimosse);
+        return rimosse;
     }
 
     /**
@@ -176,7 +184,15 @@ public class ArchivioDati {
      * @return Lista delle prenotazioni rimosse dall'archivio.
      */
     public List<Prenotazione> rimuoviPrenotazioniDiDocente(String emailDocente) {
-        return null;
+        List<Prenotazione> rimosse = new ArrayList<>();
+
+        for (Prenotazione p : this.prenotazioni) {
+            if (p.getDocente().getEmail().equals(emailDocente)) {
+                rimosse.add(p);
+            }
+        }
+        this.prenotazioni.removeAll(rimosse);
+        return rimosse;
     }
 
     /**
