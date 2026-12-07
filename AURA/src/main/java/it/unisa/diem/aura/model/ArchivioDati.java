@@ -45,7 +45,7 @@ public class ArchivioDati {
      * @return Mappa associativa tra codice aula normalizzato e oggetto Aula.
      */
     public Map<String, Aula> getAule() {
-        return null;
+        return this.aule;
     }
 
     /**
@@ -53,7 +53,7 @@ public class ArchivioDati {
      * @return Mappa associativa tra e-mail normalizzata e oggetto Docente.
      */
     public Map<String, Docente> getDocenti() {
-        return null;
+        return this.docenti;
     }
 
     /**
@@ -61,7 +61,7 @@ public class ArchivioDati {
      * @return Lista contenente gli oggetti Prenotazione.
      */
     public List<Prenotazione> getPrenotazioni() {
-        return null;
+        return this.prenotazioni;
     }
 
     /**
@@ -72,7 +72,9 @@ public class ArchivioDati {
      *
      * @param[in] prenotazioni Nuova lista di prenotazioni da associare all'archivio.
      */
-    public void setPrenotazioni(List<Prenotazione> prenotazioni) {  }
+    public void setPrenotazioni(List<Prenotazione> prenotazioni) {
+        this.prenotazioni = prenotazioni;
+    }
 
     /**
      * @brief Aggiunge un'aula alla mappa dell'archivio.
