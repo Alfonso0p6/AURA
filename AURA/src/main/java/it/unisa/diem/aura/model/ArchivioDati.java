@@ -106,7 +106,9 @@ public class ArchivioDati {
      *
      * @param[in] docente Oggetto Docente da inserire in archivio.
      */
-    public void aggiungiDocente(Docente docente) {  }
+    public void aggiungiDocente(Docente docente) {
+        this.docenti.put(docente.getEmail(), docente);
+    }
 
     /**
      * @brief Rimuove un docente dall'archivio tramite il suo indirizzo e-mail.
@@ -117,7 +119,7 @@ public class ArchivioDati {
      * @return L'oggetto Docente rimosso, oppure null se non presente.
      */
     public Docente rimuoviDocente(String email) {
-        return null;
+        return this.docenti.remove(email);
     }
 
     /**
