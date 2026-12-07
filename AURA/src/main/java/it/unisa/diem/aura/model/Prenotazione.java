@@ -302,7 +302,8 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se l'istante di fine (data + oraFine) è precedente o uguale ad adesso, false altrimenti.
      */
     public boolean isConclusa(LocalDateTime adesso) {
-        return false;
+        LocalDateTime fine = this.data.atTime(this.oraFine);
+        return !adesso.isBefore(fine);
     }
 
     /**
