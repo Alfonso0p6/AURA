@@ -14,7 +14,7 @@ public class ConflittoPrenotazioneException extends DominioException {
      * Inizializza una nuova istanza dell'eccezione propagando alla superclasse DominioException
      * il messaggio descrittivo del conflitto rilevato.
      * 
-     * @pre message != null && !message.isBlank()
+     * @pre message != null && !message.trim().isEmpty()
      * @post getMessage().equals(message)
      * 
      * @param[in] message Messaggio che specifica i dettagli del conflitto.

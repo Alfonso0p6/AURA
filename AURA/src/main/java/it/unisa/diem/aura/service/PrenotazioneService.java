@@ -141,7 +141,7 @@ public List<Prenotazione> getPrenotazioniFiltrate(Aula aula, Docente docente){
  * @brief Cancella una singola prenotazione identificata dal suo ID.
  * Individua la prenotazione in archivio, verifica che non sia già in corso
  * o conclusa e procede alla sua rimozione in memoria.
- * @param[in] id != null && !id.isBlank()
+ * @param[in] id != null && !id.trim().isEmpty()
  * @throws EntitaNonTrovataException Se non esiste alcuna prenotazione con l'identificativo specificato.
  * @throws ValidazioneException      Se la prenotazione è in corso o già conclusa e non può essere eliminata.
  * @throws PersistenzaException      Se si verifica un errore di I/O durante il salvataggio su file.
@@ -155,7 +155,7 @@ public void cancellaPrenotazioneSingola(String id){ }
  * appartenenti alla stessa serie con data uguale o successiva e le rimuove in un'unica transazione,
  * preservando le occorrenze passate.
  * 
- * @pre idPrenotazione != null && !idPrenotazione.isBlank()
+ * @pre idPrenotazione != null && !idPrenotazione.trim().isEmpty()
  * 
  * @param[in] idPrenotazione Identificatore dell'occorenza da cui avviare la cancellazione futura.
  * @return Numero complessivo di prenotazioni eliminate dalla serie.

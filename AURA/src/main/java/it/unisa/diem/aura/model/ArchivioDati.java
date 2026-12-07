@@ -80,7 +80,7 @@ public class ArchivioDati {
     /**
      * @brief Rimuove un'aula dall'archivio tramite il suo codice identificativo.
      *
-     * @pre codice != null && !codice.isBlank()
+     * @pre codice != null && !codice.trim().trim().isEmpty()
      *
      * @param[in] codice Codice identificativo dell'aula da rimuovere.
      * @return L'oggetto Aula rimosso, oppure null se non presente.
@@ -101,7 +101,7 @@ public class ArchivioDati {
     /**
      * @brief Rimuove un docente dall'archivio tramite il suo indirizzo e-mail.
      *
-     * @pre email != null && !email.isBlank()
+     * @pre email != null && !email.trim().isEmpty()
      *
      * @param[in] email Indirizzo e-mail del docente da rimuovere.
      * @return L'oggetto Docente rimosso, oppure null se non presente.
@@ -140,7 +140,7 @@ public class ArchivioDati {
      * Utilizzato durante la cancellazione a cascata di un'aula; le prenotazioni
      * restituite possono essere reintegrate in caso di fallimento del salvataggio.
      *
-     * @pre codiceAula != null && !codiceAula.isBlank()
+     * @pre codiceAula != null && !codiceAula.trim().isEmpty()
      *
      * @param[in] codiceAula Codice identificativo dell'aula di cui rimuovere le prenotazioni.
      * @return Lista delle prenotazioni rimosse dall'archivio.
@@ -155,8 +155,7 @@ public class ArchivioDati {
      * Utilizzato durante la cancellazione a cascata di un docente; le prenotazioni
      * restituite possono essere reintegrate in caso di fallimento del salvataggio.
      *
-     * @pre emailDocente != null && !emailDocente.isBlank()
-     *
+     * @pre emailDocente != null && !emailDocente.trim().isEmpty()
      * @param[in] emailDocente Indirizzo e-mail del docente di cui rimuovere le prenotazioni.
      * @return Lista delle prenotazioni rimosse dall'archivio.
      */
