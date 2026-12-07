@@ -132,7 +132,9 @@ public class ArchivioDati {
      *
      * @param[in] nuovePrenotazioni Lista delle prenotazioni da aggiungere.
      */
-    public void aggiungiPrenotazioni(List<Prenotazione> nuovePrenotazioni) {  }
+    public void aggiungiPrenotazioni(List<Prenotazione> nuovePrenotazioni) { 
+        this.prenotazioni.addAll(nuovePrenotazioni);
+    }
 
     /**
      * @brief Rimuove dall'archivio tutte le prenotazioni contenute nella lista fornita.
@@ -144,7 +146,9 @@ public class ArchivioDati {
      *
      * @param[in] daRimuovere Lista delle prenotazioni da eliminare dall'archivio.
      */
-    public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere) {  }
+    public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere) { 
+        this.prenotazioni.removeAll(daRimuovere);
+    }
 
     /**
      * @brief Rimuove e restituisce tutte le prenotazioni associate a una specifica aula.
