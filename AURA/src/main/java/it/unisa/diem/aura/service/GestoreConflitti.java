@@ -71,6 +71,11 @@ public class GestoreConflitti {
      * specificato, false altrimenti.
      */
     public boolean isAulaDisponibile(List<Prenotazione> prenotazioni, Aula aula, LocalDate data, LocalTime inizio, LocalTime fine){
-        return false;
+        for (Prenotazione esistente : prenotazioni) {
+            if (esistente.getCodiceAula().equals(aula.getCodice()) && esistente.sovrappone(data, inizio, fine)) {
+                return false;
+            }
+        }
+        return true;
     }
 }
