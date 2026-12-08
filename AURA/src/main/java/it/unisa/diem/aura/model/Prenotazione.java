@@ -63,14 +63,24 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     public Prenotazione(String id, String idSerie, Aula aula, Docente docente,
                         TipoAttivita tipoAttivita, String denominazione,
-                        LocalDate data, LocalTime oraInizio, LocalTime oraFine) {}
+                        LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
+        this.id = id;
+        this.idSerie = idSerie;
+        this.aula = aula;
+        this.docente = docente;
+        this.tipoAttivita = tipoAttivita;
+        this.denominazione = denominazione;
+        this.data = data;
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
+    }
     
     /**
      * @brief Restituisce l'id univoco della prenotazione.
      * @return La stringa identificativa della prenotazione.
      */
     public String getId() {
-        return null;
+        return this.id;
     }
 
     /**
@@ -79,7 +89,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return L'identificativo della serie, oppure null se la prenotazione è singola.
      */
     public String getIdSerie() {
-        return null;
+        return this.idSerie;
     }
     
     /**
@@ -90,14 +100,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'attributo idSerie è aggiornato al valore specificato (vedi #isRicorrente e #isSingola)
      */
-    public void setIdSerie(String idSerie) {}
+    public void setIdSerie(String idSerie) {
+        this.idSerie = idSerie;
+    }
     
     /**
      * @brief Restituisce l'aula associata alla prenotazione.
      * @return L'oggetto Aula prenotato.
      */
     public Aula getAula() {
-        return null;
+        return this.aula;
     }
     
     /**
@@ -108,14 +120,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'aula della prenotazione corrisponde al parametro aula.
      */
-    public void setAula(Aula aula) {}
+    public void setAula(Aula aula) {
+        this.aula = aula;
+    }
     
     /**
      * @brief Restituisce il docente titolare della prenotazione.
      * @return L'oggetto Docente associato.
      */
     public Docente getDocente() {
-        return null;
+        return this.docente;
     }
 
     /**
@@ -126,14 +140,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * Il docente della prenotazione corrisponde al parametro docente.
      */
-    public void setDocente(Docente docente) {}
+    public void setDocente(Docente docente) {
+        this.docente = docente;
+    }
     
     /**
      * @brief Restituisce il codice identificativo dell'aula prenotata.
      * @return Il codice dell'aula associata
      */
     public String getCodiceAula() {
-        return null;
+        return this.aula.getCodice();
     }
 
     /**
@@ -141,7 +157,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return L'e-mail del docente associato
      */
     public String getEmailDocente() {
-        return null;
+        return this.docente.getEmail();
     }
 
     /**
@@ -149,7 +165,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return Il valore dell'enumerazione TipoAttivita associato.
      */
     public TipoAttivita getTipoAttivita() {
-        return null;
+        return this.tipoAttivita;
     }
     
     /**
@@ -161,6 +177,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * La tipologia di attività corrisponde al parametro tipoAttivita.
      */
     public void setTipoAttivita(TipoAttivita tipoAttivita) {
+        this.tipoAttivita = tipoAttivita;
     }
 
     /**
@@ -168,7 +185,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return La stringa contenente la denominazione dell'attività.
      */
     public String getDenominazione() {
-        return null;
+        return this.denominazione;
     }
 
     /**
@@ -179,14 +196,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * La denominazione della prenotazione corrisponde al parametro denominazione.
      */
-    public void setDenominazione(String denominazione) {}
+    public void setDenominazione(String denominazione) {
+        this.denominazione = denominazione;
+    }
 
     /**
      * @brief Restituisce la data della prenotazione.
      * @return L'oggetto LocalDate relativo al giorno prenotato.
      */
     public LocalDate getData() {
-        return null;
+        return this.data;
     }
 
     /**
@@ -197,14 +216,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * La data della prenotazione corrisponde al parametro data.
      */
-    public void setData(LocalDate data) {}
+    public void setData(LocalDate data) {
+        this.data = data;
+    }
     
     /**
      * @brief Restituisce l'orario di inizio della prenotazione.
      * @return L'oggetto LocalTime corrispondente all'inizio dell'occupazione.
      */
     public LocalTime getOraInizio() {
-        return null;
+        return this.oraInizio;
     }
 
     /**
@@ -215,14 +236,16 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'orario di inizio corrisponde al parametro oraInizio.
      */
-    public void setOraInizio(LocalTime oraInizio) {}
+    public void setOraInizio(LocalTime oraInizio) {
+        this.oraInizio = oraInizio;
+    }
     
     /**
      * @brief Restituisce l'orario di fine della prenotazione.
      * @return L'oggetto LocalTime corrispondente al termine dell'occupazione.
      */
     public LocalTime getOraFine() {
-        return null;
+        return this.oraFine;
     }
 
     /**
@@ -233,14 +256,20 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @post
      * L'orario di fine corrisponde al parametro oraFine.
      */
-    public void setOraFine(LocalTime oraFine) {}
+    public void setOraFine(LocalTime oraFine) {
+        this.oraFine = oraFine;
+    }
 
     /**
      * @brief Verifica se la prenotazione fa parte di una serie ricorrente.
      * @return true se idSerie non è nullo (e non vuoto), false altrimenti.
      */
     public boolean isRicorrente() {
-        return false;
+        if (this.idSerie != null && !this.idSerie.trim().isEmpty()) {
+            return true;
+        } else {
+            return false;
+        }
     }
     
     /**
@@ -248,7 +277,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se la prenotazione non appartiene ad alcuna serie (vedi #isRicorrente), false altrimenti.
      */
     public boolean isSingola() {
-        return false;
+        return !isRicorrente();
     }
 
     /**
@@ -259,7 +288,10 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se adesso ricade nella data della prenotazione e nella fascia [oraInizio, oraFine), false altrimenti.
      */
     public boolean isInCorso(LocalDateTime adesso) {
-        return false;
+        LocalDateTime inizio = this.data.atTime(this.oraInizio);
+        LocalDateTime fine = this.data.atTime(this.oraFine);
+
+        return !adesso.isBefore(inizio) && adesso.isBefore(fine);
     }
     
     /**
@@ -270,7 +302,8 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * @return true se l'istante di fine (data + oraFine) è precedente o uguale ad adesso, false altrimenti.
      */
     public boolean isConclusa(LocalDateTime adesso) {
-        return false;
+        LocalDateTime fine = this.data.atTime(this.oraFine);
+        return !adesso.isBefore(fine);
     }
 
     /**
@@ -282,7 +315,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * si intersecano (vedi #sovrappone), false altrimenti.
      */
     public boolean siSovrapponeA(Prenotazione altra) {
-        return false;
+        return this.sovrappone(altra.data, altra.oraInizio, altra.oraFine);
     }
     
     /**
@@ -297,7 +330,9 @@ public class Prenotazione implements Comparable<Prenotazione>{
      * intervalli [oraInizio, oraFine) e [inizio, fine) si sovrappongono, false altrimenti.
      */
     public boolean sovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
-        return false;
+        return this.data.equals(data)
+                && this.oraInizio.isBefore(fine)
+                && this.oraFine.isAfter(inizio);
     }
 
 /**
@@ -313,7 +348,19 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public int compareTo(Prenotazione altra) {
-        return 0;
+        int cmp = this.data.compareTo(altra.data);
+        if (cmp != 0) {
+            return cmp;
+        }
+        cmp = this.oraInizio.compareTo(altra.oraInizio);
+        if (cmp != 0) {
+            return cmp;
+        }
+        cmp = this.aula.getCodice().compareTo(altra.aula.getCodice());
+        if (cmp != 0) {
+            return cmp;
+        }
+        return this.id.compareTo(altra.id);
     }
 
     /**
@@ -325,7 +372,14 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Prenotazione)) {
+            return false;
+        }
+        Prenotazione that = (Prenotazione) o;
+        return java.util.Objects.equals(this.id, that.id);
     }
 
     /**
@@ -334,7 +388,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public int hashCode() {
-        return 0;
+        return java.util.Objects.hashCode(this.id);
     }
 
     /**
@@ -344,6 +398,13 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public String toString() {
-        return null;
+        return String.format("%s [%s - %s] | Aula: %s | Docente: %s | Attività: %s (%s)",
+                data,
+                oraInizio,
+                oraFine,
+                aula.getCodice(),
+                docente,
+                denominazione,
+                tipoAttivita);
     }
 }
