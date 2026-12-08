@@ -173,7 +173,14 @@ public class Aula {
      */
     @Override
     public boolean equals(Object o) { 
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Aula aula = (Aula) o;
+        return Objects.equals(codice, aula.codice);
     }
 
     /**
@@ -182,7 +189,7 @@ public class Aula {
      */
     @Override
     public int hashCode() { 
-        return 0;
+        return Objects.hash(codice);
     }
 
     /**
@@ -191,6 +198,6 @@ public class Aula {
      */
     @Override
     public String toString() { 
-        return null;
+        return codice + " - " + nome + " (" + edificio + ", piano " + piano + ", capienza " + capienza + ")";
     }
 }
