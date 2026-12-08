@@ -13,9 +13,23 @@
 package it.unisa.diem.aura.app;
 
 import it.unisa.diem.aura.controller.MainController;
+import it.unisa.diem.aura.exceptions.PersistenzaException;
 import it.unisa.diem.aura.model.ArchivioDati;
+import it.unisa.diem.aura.persistence.AppPaths;
 import it.unisa.diem.aura.persistence.ArchivioRepository;
+import it.unisa.diem.aura.persistence.FileArchivioRepository;
+import it.unisa.diem.aura.persistence.InstanceLockManager;
+import it.unisa.diem.aura.service.AulaService;
+import it.unisa.diem.aura.service.DocenteService;
+import it.unisa.diem.aura.service.GestoreConflitti;
+import it.unisa.diem.aura.service.PrenotazioneService;
+import it.unisa.diem.aura.service.ValidatoreDominio;
 import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 /**
@@ -33,6 +47,8 @@ public class MainApp extends Application {
     private ArchivioDati archivio;                   ///< Istanza condivisa dell'archivio dati in memoria.
     private MainController mainController;           ///< Controller coordinatore della vista principale a schede.
 
+    private static final String MAIN_VIEW_FXML="it/unisa/diem/aura/view/mainView.fxml";
+    private static final String APP_TITLE="A.U.R.A - Aula University Reservation Application";
     /**
      * @brief Inizializza e avvia il palco principale dell'applicazione JavaFX.
      *
@@ -40,7 +56,47 @@ public class MainApp extends Application {
      * @param[in] primaryStage Finestra principale fornita dal runtime JavaFX.
      */
     @Override
-    public void start(Stage primaryStage) {  }
+    public void start(Stage primaryStage) {
+        if(primaryStage == null){
+            throw new IllegalArgumentException("Lo stage principale non può essere nullo!");
+        }
+        
+        try{
+            InstanceLockManager lockManager= new InstanceLockManager(AppPaths.getLockFilePath());
+            this.singleInstanceGuard = new SingleInstanceGuard(lockManager);
+            this.singleInstanceGuard.verificaEAcquisisci();
+            
+            this.repo= new FileArchivioRepository(AppPaths.getArchivioDirectory());
+            this.archivio=this.repo.caricaArchivio();
+            this.archivio=this.repo.caricaArchivio();
+            
+            ValidatoreDominio validatore=new ValidatoreDominio();
+            GestoreConflitti gestoreConflitti= new GestoreConflitti();
+            
+            AulaService aulaService=new AulaService(this.archivio, this.repo, validatore);
+            DocenteService docenteService= new DocenteService(this.archivio,this.repo,validatore);
+            PrenotazioneService prenotazioneService= new PrenotazioneService(this.archivio,this.repo,
+            validatore, gestoreConflitti);
+            
+            FXMLLoader loader= new FXMLLoader(getClass().getResource(MAIN_VIEW_FXML));
+            Parent root=loader.load();
+            
+            this.mainController=loader.getController();
+            this.mainController.setServices(aulaService,docenteService,prenotazioneService);
+            this.mainController.inizializzaSchede();
+            
+            Scene scene=new Scene(root);
+            primaryStage.setTitle(APP_TITLE);
+            primaryStage.setScene(scene);
+            primaryStage.show();
+        }catch(PersistenzaException e){
+            mostraErroreAvvio("Errore di avvio", e.getMessage());
+            Platform.exit();
+        } catch(Exception e){
+            mostraErroreAvvio("Errore imprevisto", "Impossibile avviare l'applicazione: "+e.getMessage());
+            Platform.exit();
+        }
+    }
 
     /**
      * @brief Esegue le operazioni di pulizia alla chiusura dell'applicazione.
@@ -48,14 +104,20 @@ public class MainApp extends Application {
      * Rilascia il lock esclusivo acquisito all'avvio tramite SingleInstanceGuard.
      */
     @Override
-    public void stop() {  }
+    public void stop() {
+        if(this.singleInstanceGuard != null){
+            this.singleInstanceGuard.rilascia();
+        }
+    }
 
     /**
      * @brief Punto di ingresso standard della JVM.
      *
      * @param[in] args Argomenti passati da riga di comando.
      */
-    public static void main(String[] args) {  }
+    public static void main(String[] args) {
+        launch(args);
+    }
 
     /**
      * @brief Visualizza una finestra di dialogo modale per errori bloccanti in fase di avvio.
@@ -64,5 +126,11 @@ public class MainApp extends Application {
      * @param[in] titolo    Titolo della finestra di segnalazione errore.
      * @param[in] messaggio Descrizione dettagliata del problema riscontrato.
      */
-    private void mostraErroreAvvio(String titolo, String messaggio) {  }
+    private void mostraErroreAvvio(String titolo, String messaggio) {  
+        Alert alert= new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+        alert.showAndWait();
+    }
 }
