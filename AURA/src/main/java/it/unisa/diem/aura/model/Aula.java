@@ -39,9 +39,28 @@ public class Aula {
      * @param[in] piano    Piano dell'edificio in cui si trova l'aula.
      * @param[in] capienza Capienza massima in numero di posti (deve essere > 0).
      */
-    public Aula(String codice, String nome, String edificio, int piano, int capienza) { }
+    public Aula(String codice, String nome, String edificio, int piano, int capienza) { 
+        if (codice == null || codice.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il codice dell'aula non può essere nullo o vuoto.");
+        }
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il nome dell'aula non può essere nullo o vuoto.");
+        }
+        if (edificio == null || edificio.trim().isEmpty()) {
+            throw new IllegalArgumentException("L'edificio dell'aula non può essere nullo o vuoto.");
+        }
+        if (capienza <= 0) {
+            throw new IllegalArgumentException("La capienza dell'aula deve essere strettamente maggiore di zero.");
+        }
+
+        this.codice = normalizzaCodice(codice);
+        this.nome = nome.trim();
+        this.edificio = edificio.trim();
+        this.piano = piano;
+        this.capienza = capienza;
+     }
     
-        /**
+    /**
      * @brief Normalizza il codice identificativo di un'aula.
      *
      * Rimuove gli eventuali spazi iniziali e finali e converte tutti i caratteri
@@ -53,7 +72,10 @@ public class Aula {
      * @return Il codice normalizzato in maiuscolo senza spazi ai bordi.
      */
     public static String normalizzaCodice(String codice) { 
-        return null;
+        if (codice == null || codice.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il codice da normalizzare non può essere nullo o vuoto.");
+        }
+        return codice.trim().toUpperCase();
     }
 
     /**
@@ -61,7 +83,7 @@ public class Aula {
      * @return Codice normalizzato in maiuscolo dell'aula.
      */
     public String getCodice() { 
-        return null;
+        return codice;
     }
 
     /**
@@ -69,7 +91,7 @@ public class Aula {
      * @return Nome dell'aula.
      */
     public String getNome() {
-        return null;
+        return nome;
     }
 
     /**
@@ -77,14 +99,19 @@ public class Aula {
      * @pre nome != null && !nome.trim().isEmpty()
      * @param[in] nome Nuovo nome da assegnare all'aula.
      */
-    public void setNome(String nome) { }
+    public void setNome(String nome) { 
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il nome dell'aula non può essere nullo o vuoto.");
+        }
+        this.nome = nome;
+    }
 
     /**
      * @brief Restituisce l'edificio in cui è situata l'aula.
      * @return Denominazione dell'edificio.
      */
     public String getEdificio() { 
-        return null;
+        return edificio;
     }
 
     /**
@@ -92,28 +119,35 @@ public class Aula {
      * @pre edificio != null && !edificio.trim().isEmpty()
      * @param[in] edificio Nuovo edificio da assegnare all'aula.
      */
-    public void setEdificio(String edificio) { }
+    public void setEdificio(String edificio) {
+        if (edificio == null || edificio.trim().isEmpty()) {
+            throw new IllegalArgumentException("L'edificio dell'aula non può essere nullo o vuoto.");
+        }
+        this.edificio = edificio.trim();
+    }
 
     /**
      * @brief Restituisce il piano dell'edificio in cui si trova l'aula.
      * @return Numero del piano.
      */
     public int getPiano() { 
-        return 0;
+        return piano;
     }
 
     /**
      * @brief Aggiorna il piano dell'edificio in cui si trova l'aula.
      * @param[in] piano Nuovo numero di piano.
      */
-    public void setPiano(int piano) { }
+    public void setPiano(int piano) {
+        this.piano = piano;
+    }
 
     /**
      * @brief Restituisce la capienza massima dell'aula.
      * @return Numero massimo di posti disponibili.
      */
     public int getCapienza() { 
-        return 0;
+        return capienza;
     }
 
     /**
@@ -121,7 +155,12 @@ public class Aula {
      * @pre capienza > 0
      * @param[in] capienza Nuova capienza massima (strettamente positiva).
      */
-    public void setCapienza(int capienza) { }
+    public void setCapienza(int capienza) { 
+        if (capienza <= 0) {
+            throw new IllegalArgumentException("La capienza dell'aula deve essere strettamente maggiore di zero.");
+        }
+        this.capienza = capienza;
+    }
 
     /**
      * @brief Verifica l'uguaglianza logica tra due oggetti Aula.
@@ -134,7 +173,14 @@ public class Aula {
      */
     @Override
     public boolean equals(Object o) { 
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Aula aula = (Aula) o;
+        return Objects.equals(codice, aula.codice);
     }
 
     /**
@@ -143,7 +189,7 @@ public class Aula {
      */
     @Override
     public int hashCode() { 
-        return 0;
+        return Objects.hash(codice);
     }
 
     /**
@@ -152,6 +198,6 @@ public class Aula {
      */
     @Override
     public String toString() { 
-        return null;
+        return codice + " - " + nome + " (" + edificio + ", piano " + piano + ", capienza " + capienza + ")";
     }
 }
