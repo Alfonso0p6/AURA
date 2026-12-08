@@ -1,6 +1,8 @@
 package it.unisa.diem.aura.persistence;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Locale;
 
 /**
  * @class AppPaths
@@ -11,6 +13,11 @@ import java.nio.file.Path;
  * i percorsi standardizzati per la directory dell'archivio CSV e il file di lock.
  */
 public final class AppPaths {
+    
+    private static final String APP_DIR_NAME_UPPER="AURA";
+    private static final String APP_DIR_NAME_LOWER="aura";
+    private static final String ARCHIVIO_DIR_NAME="archivio";
+    private static final String LOCK_FILE_NAME="aura.lock";
 
     /**
      * @brief Costruttore privato per impedire l'istanziazione della classe utility.
@@ -28,7 +35,26 @@ public final class AppPaths {
      * @return Percorso della directory dati dell'applicazione.
      */
     public static Path getAppDataDirectory() {
-        return null;
+        String osName=System.getProperty("os.name","").toLowerCase(Locale.ROOT);
+        String userHome=System.getProperty("user.home",".");
+        
+        if(osName.contains("win")){
+            String appData=System.getenv("APPDATA");
+            if(appData!=null && !appData.trim().isEmpty()){
+                return Paths.get(appData, APP_DIR_NAME_UPPER);
+            }
+            return Paths.get(userHome,"AppData","Roaming",APP_DIR_NAME_UPPER);
+        }
+        
+        if (osName.contains("mac")){
+            return Paths.get(userHome,"Library","Application Support",APP_DIR_NAME_UPPER);
+        }
+        
+        String xdgDataHome=System.getenv("XDG_DATA_HOME");
+        if(xdgDataHome != null && !xdgDataHome.trim().isEmpty()){
+            return Paths.get(xdgDataHome,APP_DIR_NAME_LOWER);
+        }
+        return Paths.get(userHome, ".local","share",APP_DIR_NAME_LOWER);
     }
 
     /**
@@ -38,7 +64,7 @@ public final class AppPaths {
      * @return Percorso della directory dell'archivio CSV.
      */
     public static Path getArchivioDirectory() {
-        return null;
+        return getAppDataDirectory().resolve(ARCHIVIO_DIR_NAME);
     }
 
     /**
@@ -48,6 +74,6 @@ public final class AppPaths {
      * @return Percorso del file di lock su disco.
      */
     public static Path getLockFilePath() {
-        return null;
+        return getAppDataDirectory().resolve(LOCK_FILE_NAME);
     }
 }

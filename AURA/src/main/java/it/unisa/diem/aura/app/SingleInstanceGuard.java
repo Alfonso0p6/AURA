@@ -22,6 +22,9 @@ public class SingleInstanceGuard {
      * @param[in] lockManager Istanza di InstanceLockManager da utilizzare per il controllo.
      */
     public SingleInstanceGuard(InstanceLockManager lockManager) { 
+        if(lockManager == null){
+            throw new IllegalArgumentException("il gestore del lock non può essere nullo!");
+        }
         this.lockManager = lockManager;
     }
 
@@ -31,10 +34,17 @@ public class SingleInstanceGuard {
      * @throws PersistenzaException Se un'altra istanza dell'applicazione è già in esecuzione
      * o se non è possibile acquisire il lock.
      */
-    public void verificaEAcquisisci() {  }
+    public void verificaEAcquisisci() {
+        boolean acquisito= this.lockManager.acquisisciLock();
+        if(!acquisito){
+            throw new PersistenzaException( "Un'altra istanza di A.U.R.A. è già in esecuzione sullo stesso archivio.");
+        }
+    }
 
     /**
      * @brief Rilascia il lock di istanza singola al termine dell'esecuzione.
      */
-    public void rilascia() {  }
+    public void rilascia() {
+        this.lockManager.rilasciaLock();
+    }
 }
