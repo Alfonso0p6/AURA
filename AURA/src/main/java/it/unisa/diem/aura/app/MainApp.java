@@ -82,7 +82,9 @@ public class MainApp extends Application {
             Parent root=loader.load();
             
             this.mainController=loader.getController();
-            this.mainController.setServices(aulaService,docenteService,prenotazioneService);
+            this.mainController.getAulaController().setServices(aulaService, prenotazioneService);
+            this.mainController.getDocenteController().setServices(docenteService, prenotazioneService);
+            this.mainController.getPrenotazioneController().setServices(prenotazioneService, aulaService, docenteService);
             this.mainController.inizializzaSchede();
             
             Scene scene=new Scene(root);

@@ -16,7 +16,7 @@ import javafx.collections.ObservableList;
  * @see AulaService
  * @see PrenotazioneService
  */
-public class AuleController {
+public class AulaController {
 
     private MainController mainController;           ///< Riferimento al controller principale per il coordinamento tra schede.
     private AulaService aulaService;                 ///< Servizio applicativo per la gestione e la ricerca delle aule.
