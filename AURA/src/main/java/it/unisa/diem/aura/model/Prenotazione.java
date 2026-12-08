@@ -3,6 +3,7 @@ package it.unisa.diem.aura.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Objects;
 
 /**
  * @class Prenotazione
@@ -379,7 +380,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
             return false;
         }
         Prenotazione that = (Prenotazione) o;
-        return java.util.Objects.equals(this.id, that.id);
+        return Objects.equals(this.id, that.id);
     }
 
     /**
@@ -388,7 +389,7 @@ public class Prenotazione implements Comparable<Prenotazione>{
      */
     @Override
     public int hashCode() {
-        return java.util.Objects.hashCode(this.id);
+        return Objects.hashCode(this.id);
     }
 
     /**

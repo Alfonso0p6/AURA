@@ -1,8 +1,11 @@
 package it.unisa.diem.aura.model;
 
 import it.unisa.diem.aura.exceptions.DominioException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @class ArchivioDati
@@ -32,14 +35,18 @@ public class ArchivioDati {
      * @post getDocenti() != null && getDocenti().isEmpty()
      * @post getPrenotazioni() != null && getPrenotazioni().isEmpty()
      */
-    public ArchivioDati() {  }
+    public ArchivioDati() {
+        this.aule = new HashMap<>();
+        this.docenti = new HashMap<>();
+        this.prenotazioni = new ArrayList<>();
+    }
 
     /**
      * @brief Restituisce la mappa delle aule censite in archivio.
      * @return Mappa associativa tra codice aula normalizzato e oggetto Aula.
      */
     public Map<String, Aula> getAule() {
-        return null;
+        return this.aule;
     }
 
     /**
@@ -47,7 +54,7 @@ public class ArchivioDati {
      * @return Mappa associativa tra e-mail normalizzata e oggetto Docente.
      */
     public Map<String, Docente> getDocenti() {
-        return null;
+        return this.docenti;
     }
 
     /**
@@ -55,7 +62,7 @@ public class ArchivioDati {
      * @return Lista contenente gli oggetti Prenotazione.
      */
     public List<Prenotazione> getPrenotazioni() {
-        return null;
+        return this.prenotazioni;
     }
 
     /**
@@ -66,7 +73,9 @@ public class ArchivioDati {
      *
      * @param[in] prenotazioni Nuova lista di prenotazioni da associare all'archivio.
      */
-    public void setPrenotazioni(List<Prenotazione> prenotazioni) {  }
+    public void setPrenotazioni(List<Prenotazione> prenotazioni) {
+        this.prenotazioni = prenotazioni;
+    }
 
     /**
      * @brief Aggiunge un'aula alla mappa dell'archivio.
@@ -75,7 +84,9 @@ public class ArchivioDati {
      *
      * @param[in] aula Oggetto Aula da inserire in archivio.
      */
-    public void aggiungiAula(Aula aula) {  }
+    public void aggiungiAula(Aula aula) {
+        this.aule.put(aula.getCodice(), aula);
+    }
 
     /**
      * @brief Rimuove un'aula dall'archivio tramite il suo codice identificativo.
@@ -86,7 +97,7 @@ public class ArchivioDati {
      * @return L'oggetto Aula rimosso, oppure null se non presente.
      */
     public Aula rimuoviAula(String codice) {
-        return null;
+        return this.aule.remove(codice);
     }
 
     /**
@@ -96,7 +107,9 @@ public class ArchivioDati {
      *
      * @param[in] docente Oggetto Docente da inserire in archivio.
      */
-    public void aggiungiDocente(Docente docente) {  }
+    public void aggiungiDocente(Docente docente) {
+        this.docenti.put(docente.getEmail(), docente);
+    }
 
     /**
      * @brief Rimuove un docente dall'archivio tramite il suo indirizzo e-mail.
@@ -107,7 +120,7 @@ public class ArchivioDati {
      * @return L'oggetto Docente rimosso, oppure null se non presente.
      */
     public Docente rimuoviDocente(String email) {
-        return null;
+        return this.docenti.remove(email);
     }
 
     /**
@@ -120,7 +133,9 @@ public class ArchivioDati {
      *
      * @param[in] nuovePrenotazioni Lista delle prenotazioni da aggiungere.
      */
-    public void aggiungiPrenotazioni(List<Prenotazione> nuovePrenotazioni) {  }
+    public void aggiungiPrenotazioni(List<Prenotazione> nuovePrenotazioni) { 
+        this.prenotazioni.addAll(nuovePrenotazioni);
+    }
 
     /**
      * @brief Rimuove dall'archivio tutte le prenotazioni contenute nella lista fornita.
@@ -132,7 +147,9 @@ public class ArchivioDati {
      *
      * @param[in] daRimuovere Lista delle prenotazioni da eliminare dall'archivio.
      */
-    public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere) {  }
+    public void rimuoviPrenotazioni(List<Prenotazione> daRimuovere) { 
+        this.prenotazioni.removeAll(daRimuovere);
+    }
 
     /**
      * @brief Rimuove e restituisce tutte le prenotazioni associate a una specifica aula.
@@ -146,7 +163,15 @@ public class ArchivioDati {
      * @return Lista delle prenotazioni rimosse dall'archivio.
      */
     public List<Prenotazione> rimuoviPrenotazioniDiAula(String codiceAula) {
-        return null;
+        List<Prenotazione> rimosse = new ArrayList<>();
+
+        for (Prenotazione p : this.prenotazioni) {
+            if (p.getAula().getCodice().equals(codiceAula)) {
+                rimosse.add(p);
+            }
+        }
+        this.prenotazioni.removeAll(rimosse);
+        return rimosse;
     }
 
     /**
@@ -160,7 +185,15 @@ public class ArchivioDati {
      * @return Lista delle prenotazioni rimosse dall'archivio.
      */
     public List<Prenotazione> rimuoviPrenotazioniDiDocente(String emailDocente) {
-        return null;
+        List<Prenotazione> rimosse = new ArrayList<>();
+
+        for (Prenotazione p : this.prenotazioni) {
+            if (p.getDocente().getEmail().equals(emailDocente)) {
+                rimosse.add(p);
+            }
+        }
+        this.prenotazioni.removeAll(rimosse);
+        return rimosse;
     }
 
     /**
@@ -171,7 +204,19 @@ public class ArchivioDati {
      *
      * @throws DominioException Se vengono rilevate incongruenze o riferimenti orfani.
      */
-    public void verificaIntegrita() {  }
+    public void verificaIntegrita() throws DominioException { 
+        for (Prenotazione p : this.prenotazioni) {
+            String codiceAula = p.getAula().getCodice();
+            if (!this.aule.containsKey(codiceAula)) {
+                throw new DominioException("Aula non presente in archivio: " + codiceAula);
+            }
+
+            String emailDocente = p.getDocente().getEmail();
+            if (!this.docenti.containsKey(emailDocente)) {
+                throw new DominioException("Docente non presente in archivio: " + emailDocente);
+            }
+        }
+    }
 
     /**
      * @brief Verifica l'uguaglianza logica tra due istanze di ArchivioDati.
@@ -181,7 +226,16 @@ public class ArchivioDati {
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        ArchivioDati that = (ArchivioDati) o;
+        return Objects.equals(this.aule, that.aule)
+                && Objects.equals(this.docenti, that.docenti)
+                && Objects.equals(this.prenotazioni, that.prenotazioni);
     }
 
     /**
@@ -190,6 +244,6 @@ public class ArchivioDati {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hash(this.aule, this.docenti, this.prenotazioni);
     }
 }
