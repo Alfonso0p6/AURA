@@ -32,7 +32,24 @@ public class GestoreConflitti {
      * @param[in] idDaEscludere Identificativo della prenotazione da ignorare nel confronto (opzionale, può essere null).
      * @throws ConflittoPrenotazioneException Se viene rilevata una sovrapposizione oraria sulla medesima aula o per il medesimo docente.
      */
-    public void verificaConflitti(List<Prenotazione> prenotazioni, Prenotazione nuova, String idDaEscludere) { }
+    public void verificaConflitti(List<Prenotazione> prenotazioni, Prenotazione nuova, String idDaEscludere) throws ConflittoPrenotazioneException {
+        for (Prenotazione esistente : prenotazioni) {
+            if (idDaEscludere != null && esistente.getId().equals(idDaEscludere)) {
+                continue;
+            }
+
+            if (esistente.siSovrapponeA(nuova)) {
+                if (esistente.getCodiceAula().equals(nuova.getCodiceAula())) {
+                    throw new ConflittoPrenotazioneException(
+                            "Conflitto aula: l'aula " + nuova.getCodiceAula() + " è già occupata nella fascia oraria richiesta.");
+                }
+                if (esistente.getEmailDocente().equals(nuova.getEmailDocente())) {
+                    throw new ConflittoPrenotazioneException(
+                            "Conflitto docente: il docente " + nuova.getEmailDocente() + " ha già un'attività nella fascia oraria richiesta.");
+                }
+            }
+        }
+    }
     
     /**
      * @brief Verifica se un'aula è libera in una specifica data e fascia oraria
@@ -54,6 +71,11 @@ public class GestoreConflitti {
      * specificato, false altrimenti.
      */
     public boolean isAulaDisponibile(List<Prenotazione> prenotazioni, Aula aula, LocalDate data, LocalTime inizio, LocalTime fine){
-        return false;
+        for (Prenotazione esistente : prenotazioni) {
+            if (esistente.getCodiceAula().equals(aula.getCodice()) && esistente.sovrappone(data, inizio, fine)) {
+                return false;
+            }
+        }
+        return true;
     }
 }
