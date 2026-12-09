@@ -46,7 +46,9 @@ public class PrenotazioneService {
      * @param[in] vd       Validatore dei vincoli di dominio.
      * @param[in] gc       Gestore per la verifica delle sovrapposizioni temporali.
      */
-    public PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc) { }
+    public PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc) {
+        this(repo, archivio, vd, gc, Clock.systemDefaultZone());
+    }
 
     /**
      * @brief Costruttore del servizio PrenotazioneService con sorgente temporale iniettabile.
@@ -58,7 +60,13 @@ public class PrenotazioneService {
      * @param[in] gc       Gestore per la verifica delle sovrapposizioni temporali.
      * @param[in] clock    Sorgente temporale per i controlli su data e ora corrente.
      */
-    public PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc, Clock clock) { }
+    public PrenotazioneService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio vd, GestoreConflitti gc, Clock clock) {
+        this.repo = repo;
+        this.archivio = archivio;
+        this.validatore = vd;
+        this.gestoreConflitti = gc;
+        this.clock = clock;
+    }
 
 /**
  * @brief Inserisce una nuova prenotazione singola nell'archivio.
