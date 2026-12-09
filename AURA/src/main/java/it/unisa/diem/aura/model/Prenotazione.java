@@ -76,8 +76,6 @@ public class Prenotazione implements Comparable<Prenotazione>{
         this.data = data;
         this.oraInizio = oraInizio;
         this.oraFine = oraFine;
-
-        new ValidatoreDominio().validaPrenotazione(this); //validatore del dominio, attenzione in fase di test
     }
     
     /**
