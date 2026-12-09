@@ -1,5 +1,7 @@
 package it.unisa.diem.aura.model;
 
+import it.unisa.diem.aura.exceptions.ValidazioneException; 
+import it.unisa.diem.aura.service.ValidatoreDominio;
 import java.util.Objects;
 
 /**
@@ -31,7 +33,9 @@ public class Docente implements Comparable<Docente>{
     *@throws ValidazioneException se i parametri non rispettano le precondizioni.
     *
     */
-    public Docente(String nome, String cognome, String email){}
+    public Docente(String nome, String cognome, String email){
+        new ValidatoreDominio().validaDocente(this); //anto dopo che hai implementato il costruttore cancella questo commento ma non la riga che ho scritto
+    }
     /**
      * @brief Normalizza l'indirizzo e-mail rimuovendo gli spazi superflui e convertendolo in minuscolo.
      *

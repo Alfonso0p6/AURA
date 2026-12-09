@@ -1,5 +1,9 @@
 package it.unisa.diem.aura.model;
 
+import it.unisa.diem.aura.exceptions.ValidazioneException;
+import it.unisa.diem.aura.service.ValidatoreDominio;
+import java.util.Objects;
+
 /**
  * @class Aula
  * @brief Modella un'aula universitaria gestita dall'applicazione.
@@ -38,26 +42,17 @@ public class Aula {
      * @param[in] edificio Edificio in cui si trova l'aula.
      * @param[in] piano    Piano dell'edificio in cui si trova l'aula.
      * @param[in] capienza Capienza massima in numero di posti (deve essere > 0).
+     *   
+     * @throws ValidazioneException se uno o più vincoli di dominio non sono rispettati.
      */
-    public Aula(String codice, String nome, String edificio, int piano, int capienza) { 
-        if (codice == null || codice.trim().isEmpty()) {
-            throw new IllegalArgumentException("Il codice dell'aula non può essere nullo o vuoto.");
-        }
-        if (nome == null || nome.trim().isEmpty()) {
-            throw new IllegalArgumentException("Il nome dell'aula non può essere nullo o vuoto.");
-        }
-        if (edificio == null || edificio.trim().isEmpty()) {
-            throw new IllegalArgumentException("L'edificio dell'aula non può essere nullo o vuoto.");
-        }
-        if (capienza <= 0) {
-            throw new IllegalArgumentException("La capienza dell'aula deve essere strettamente maggiore di zero.");
-        }
-
-        this.codice = normalizzaCodice(codice);
-        this.nome = nome.trim();
-        this.edificio = edificio.trim();
+    public Aula(String codice, String nome, String edificio, int piano, int capienza)throws ValidazioneException { 
+        this.codice = (codice == null) ? null : codice.trim().toUpperCase();
+        this.nome = (nome == null) ? null : nome.trim();
+        this.edificio = (edificio == null) ? null : edificio.trim();
         this.piano = piano;
         this.capienza = capienza;
+
+        new ValidatoreDominio().validaAula(this);
      }
     
     /**

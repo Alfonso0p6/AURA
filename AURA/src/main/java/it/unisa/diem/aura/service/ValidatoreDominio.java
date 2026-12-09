@@ -5,6 +5,10 @@ import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
 import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.regex.Pattern;
 
 /**
  * @class ValidatoreDominio
@@ -15,6 +19,9 @@ import java.time.Clock;
  * incoerente possa essere inserito o aggiornato nell'archivio dati.
  */
 public class ValidatoreDominio {
+
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final Clock clock; ///< Sorgente temporale utilizzata per i controlli rispetto alla data/ora corrente.
 
@@ -36,6 +43,15 @@ public class ValidatoreDominio {
     public ValidatoreDominio(Clock clock) {
         this.clock = clock;
     }
+    /* funzione per gestire il clock in caso sia uguale a NULL */ 
+    
+    private Clock effectiveClock() {
+    if (clock != null) {
+        return clock;
+    } else {
+        return Clock.systemDefaultZone();
+    }
+    }
 
     /**
      * @brief Verifica i vincoli formali e di dominio di un'istanza di Aula.
@@ -51,6 +67,33 @@ public class ValidatoreDominio {
      * o più attributi violano gli invarianti di dominio.
      */
     public void validaAula(Aula aula) throws ValidazioneException {
+        if (aula == null) {
+            throw new ValidazioneException("L'aula non può essere nulla.");
+        }
+
+        String codice = aula.getCodice();
+        if (codice == null || codice.trim().isEmpty()) {
+            throw new ValidazioneException("Il codice dell'aula è obbligatorio.");
+        }
+        if (!codice.equals(codice.trim()) || !codice.equals(codice.toUpperCase())) {
+            throw new ValidazioneException(
+                    "Il codice dell'aula deve essere già normalizzato in maiuscolo senza spazi superflui."
+            );
+        }
+
+        String nome = aula.getNome();
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new ValidazioneException("Il nome dell'aula è obbligatorio.");
+        }
+
+        String edificio = aula.getEdificio();
+        if (edificio == null || edificio.trim().isEmpty()) {
+            throw new ValidazioneException("L'edificio dell'aula è obbligatorio.");
+        }
+
+        if (aula.getCapienza() <= 0) {
+            throw new ValidazioneException("La capienza dell'aula deve essere strettamente maggiore di zero.");
+        }
     }
 
     /**
@@ -65,6 +108,29 @@ public class ValidatoreDominio {
      * uno o più attributi violano gli invarianti di dominio.
      */
     public void validaDocente(Docente docente) throws ValidazioneException {
+        if (docente == null) {
+            throw new ValidazioneException("Il docente non può essere nullo.");
+        }
+
+        String nome = docente.getNome();
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new ValidazioneException("Il nome del docente è obbligatorio.");
+        }
+
+        String cognome = docente.getCognome();
+        if (cognome == null || cognome.trim().isEmpty()) {
+            throw new ValidazioneException("Il cognome del docente è obbligatorio.");
+        }
+
+        String email = docente.getEmail();
+        if (email == null || email.trim().isEmpty()) {
+            throw new ValidazioneException("L'e-mail istituzionale del docente è obbligatoria.");
+        }
+
+        String emailTrimmed = email.trim();
+        if (!email.equals(emailTrimmed) || !EMAIL_PATTERN.matcher(emailTrimmed).matches()) {
+            throw new ValidazioneException("L'indirizzo e-mail del docente non ha un formato valido.");
+        }
     }
 
     /**
@@ -84,5 +150,58 @@ public class ValidatoreDominio {
      * oppure uno o più attributi violano gli invarianti di dominio.
      */
     public void validaPrenotazione(Prenotazione prenotazione) throws ValidazioneException {
+        if (prenotazione == null) {
+            throw new ValidazioneException("La prenotazione non può essere nulla.");
+        }
+
+        String id = prenotazione.getId();
+        if (id == null || id.trim().isEmpty()) {
+            throw new ValidazioneException("L'identificativo della prenotazione è obbligatorio.");
+        }
+
+        String idSerie = prenotazione.getIdSerie();
+        if (idSerie != null && idSerie.trim().isEmpty()) {
+            throw new ValidazioneException("L'identificativo di serie non può essere composto da soli spazi.");
+        }
+
+        validaAula(prenotazione.getAula());
+        validaDocente(prenotazione.getDocente());
+
+        if (prenotazione.getTipoAttivita() == null) {
+            throw new ValidazioneException("Il tipo di attività è obbligatorio.");
+        }
+
+        String denominazione = prenotazione.getDenominazione();
+        if (denominazione == null || denominazione.trim().isEmpty()) {
+            throw new ValidazioneException("La denominazione dell'attività è obbligatoria.");
+        }
+
+        LocalDate data = prenotazione.getData();
+        LocalTime oraInizio = prenotazione.getOraInizio();
+        LocalTime oraFine = prenotazione.getOraFine();
+
+        if (data == null) {
+            throw new ValidazioneException("La data della prenotazione è obbligatoria.");
+        }
+        if (oraInizio == null) {
+            throw new ValidazioneException("L'ora di inizio è obbligatoria.");
+        }
+        if (oraFine == null) {
+            throw new ValidazioneException("L'ora di fine è obbligatoria.");
+        }
+        if (!oraInizio.isBefore(oraFine)) {
+            throw new ValidazioneException("L'ora di inizio deve essere precedente all'ora di fine.");
+        }
+
+        Clock clk = effectiveClock();
+        LocalDate oggi = LocalDate.now(clk);
+        LocalDateTime adesso = LocalDateTime.now(clk);
+
+        if (data.isBefore(oggi)) {
+            throw new ValidazioneException("La data della prenotazione non può essere nel passato.");
+        }
+        if (data.isEqual(oggi) && LocalDateTime.of(data, oraInizio).isBefore(adesso)) {
+            throw new ValidazioneException("L'ora di inizio non può essere già trascorsa.");
+        }
     }
 }

@@ -1,5 +1,7 @@
 package it.unisa.diem.aura.model;
 
+import it.unisa.diem.aura.exceptions.ValidazioneException; 
+import it.unisa.diem.aura.service.ValidatoreDominio;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -74,6 +76,8 @@ public class Prenotazione implements Comparable<Prenotazione>{
         this.data = data;
         this.oraInizio = oraInizio;
         this.oraFine = oraFine;
+
+        new ValidatoreDominio().validaPrenotazione(this); //validatore del dominio, attenzione in fase di test
     }
     
     /**
