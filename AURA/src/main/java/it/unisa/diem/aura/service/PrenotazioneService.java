@@ -295,8 +295,50 @@ throws EntitaNonTrovataException, ValidazioneException, PersistenzaException {
  * @throws ValidazioneException      Se la prenotazione non appartiene a una serie o è già in corso/conclusa.
  * @throws PersistenzaException      Se si verifica un errore di I/O durante il salvataggio su file.
  */
-public int cancellaPrenotazioniFutureSerie(String idPrenotazione){
-    return 0;
+public int cancellaPrenotazioniFutureSerie(String idPrenotazione)
+throws EntitaNonTrovataException, ValidazioneException, PersistenzaException {
+    Prenotazione riferimento = null;
+    for (Prenotazione p : archivio.getPrenotazioni()) {
+        if (p.getId().equals(idPrenotazione)) {
+            riferimento = p;
+            break;
+        }
+    }
+    if (riferimento == null) {
+        throw new EntitaNonTrovataException("Prenotazione non trovata con ID: " + idPrenotazione);
+    }
+    if (riferimento.isSingola()) {
+        throw new ValidazioneException("La prenotazione selezionata non appartiene a una serie ricorrente.");
+    }
+
+    LocalDateTime adesso = LocalDateTime.now(clock);
+    if (riferimento.isInCorso(adesso) || riferimento.isConclusa(adesso)) {
+        throw new ValidazioneException("Non è possibile cancellare un'occorrenza già in corso o conclusa.");
+    }
+
+    String idSerie = riferimento.getIdSerie();
+    LocalDate dataPartenza = riferimento.getData();
+    List<Prenotazione> daRimuovere = new ArrayList<>();
+
+    for (Prenotazione p : archivio.getPrenotazioni()) {
+        if (idSerie.equals(p.getIdSerie()) && !p.getData().isBefore(dataPartenza)) {
+            if (p.isInCorso(adesso) || p.isConclusa(adesso)) {
+                throw new ValidazioneException("Una delle occorrenze da eliminare è già in corso o conclusa.");
+            }
+            daRimuovere.add(p);
+        }
+    }
+
+    archivio.rimuoviPrenotazioni(daRimuovere);
+
+    try {
+        repo.salvaArchivio(archivio);
+    } catch (PersistenzaException e) {
+        archivio.aggiungiPrenotazioni(daRimuovere);
+        throw e;
+    }
+
+    return daRimuovere.size();
 }
 
 /**
