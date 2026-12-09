@@ -13,7 +13,9 @@ import it.unisa.diem.aura.persistence.ArchivioRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * @class PrenotazioneService
@@ -82,7 +84,21 @@ public class PrenotazioneService {
  * @throws ConflittoPrenotazioneException       Se l'aula risulta già occupata nella fascia oraria richiesta.
  * @throws PersistenzaException                 Se si verifica un errore di I/O durante il salvataggio su file.
  */
-public void inserisciPrenotazioneSingola(Prenotazione p){ }
+public void inserisciPrenotazioneSingola(Prenotazione p)
+        throws ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
+    validatore.validaPrenotazione(p);
+    gestoreConflitti.verificaConflitti(archivio.getPrenotazioni(), p, null);
+
+    List<Prenotazione> daAggiungere = new ArrayList<>();
+    daAggiungere.add(p);
+    archivio.aggiungiPrenotazioni(daAggiungere);
+    try {
+         repo.salvaArchivio(archivio);
+    } catch (PersistenzaException e) {
+        archivio.rimuoviPrenotazioni(daAggiungere);
+        throw e;
+    }
+}
 
 /**
  * @brief Inserisce una serie di prenotazioni ricorrenti con cadenza settimanale.
@@ -102,8 +118,45 @@ public void inserisciPrenotazioneSingola(Prenotazione p){ }
  * @throws PersistenzaException             Se si verifica un errore di I/O durante il salvataggio su file.
  */
  
-public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataFineSerie){
-    return null;
+public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataFineSerie)
+        throws ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
+    if (dataFineSerie == null || dataFineSerie.isBefore(base.getData())) {
+            throw new ValidazioneException("La data di fine serie non può essere precedente alla data iniziale.");
+        }
+    
+    String idSerie = UUID.randomUUID().toString();
+        List<Prenotazione> occorrenze = new ArrayList<>();
+        LocalDate dataCorrente = base.getData();
+
+        while (!dataCorrente.isAfter(dataFineSerie)) {
+            Prenotazione occorrenza = new Prenotazione(
+                    UUID.randomUUID().toString(),
+                    idSerie,
+                    base.getAula(),
+                    base.getDocente(),
+                    base.getTipoAttivita(),
+                    base.getDenominazione(),
+                    dataCorrente,
+                    base.getOraInizio(),
+                    base.getOraFine()
+            );
+            validatore.validaPrenotazione(occorrenza);
+            gestoreConflitti.verificaConflitti(archivio.getPrenotazioni(), occorrenza, null);
+            occorrenze.add(occorrenza);
+
+            dataCorrente = dataCorrente.plusWeeks(1);
+        }
+
+        archivio.aggiungiPrenotazioni(occorrenze);
+
+        try {
+            repo.salvaArchivio(archivio);
+        } catch (PersistenzaException e) {
+            archivio.rimuoviPrenotazioni(occorrenze);
+            throw e;
+        }
+
+        return idSerie;
 }
 
 
