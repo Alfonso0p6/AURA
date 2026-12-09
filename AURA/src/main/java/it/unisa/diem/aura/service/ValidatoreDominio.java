@@ -5,6 +5,10 @@ import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
 import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.regex.Pattern;
 
 /**
  * @class ValidatoreDominio
@@ -15,6 +19,9 @@ import java.time.Clock;
  * incoerente possa essere inserito o aggiornato nell'archivio dati.
  */
 public class ValidatoreDominio {
+
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final Clock clock; ///< Sorgente temporale utilizzata per i controlli rispetto alla data/ora corrente.
 
@@ -51,6 +58,33 @@ public class ValidatoreDominio {
      * o più attributi violano gli invarianti di dominio.
      */
     public void validaAula(Aula aula) throws ValidazioneException {
+        if (aula == null) {
+            throw new ValidazioneException("L'aula non può essere nulla.");
+        }
+
+        String codice = aula.getCodice();
+        if (codice == null || codice.trim().isEmpty()) {
+            throw new ValidazioneException("Il codice dell'aula è obbligatorio.");
+        }
+        if (!codice.equals(codice.trim()) || !codice.equals(codice.toUpperCase())) {
+            throw new ValidazioneException(
+                    "Il codice dell'aula deve essere già normalizzato in maiuscolo senza spazi superflui."
+            );
+        }
+
+        String nome = aula.getNome();
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new ValidazioneException("Il nome dell'aula è obbligatorio.");
+        }
+
+        String edificio = aula.getEdificio();
+        if (edificio == null || edificio.trim().isEmpty()) {
+            throw new ValidazioneException("L'edificio dell'aula è obbligatorio.");
+        }
+
+        if (aula.getCapienza() <= 0) {
+            throw new ValidazioneException("La capienza dell'aula deve essere maggiore di zero.");
+        }
     }
 
     /**
