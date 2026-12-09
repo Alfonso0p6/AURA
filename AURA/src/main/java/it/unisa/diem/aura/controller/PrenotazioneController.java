@@ -217,56 +217,11 @@ public class PrenotazioneController {
 
         if (selezionata == null) {
             onInserisciPrenotazione();
-            return;
-        }
-        
-        if(selezionata.isSingola()){
-            onModificaPrenotazioneSingola();
         }else{
-            int scelta=chiediAmbitoSerie("Modifica prenotazione ricorrente, La prenotazione selezionata appartiene a una serie settimanale."
-                    + "\nCome vuoi applicare le modifiche?");
-            if(scelta == 1){
-                onModificaPrenotazioneSingola();
-            } else if (scelta == 2){
-                onModificaPrenotazioniFuture();
-            }
+            onModificaPrenotazione();
         }
     }
     
-    /**
-     * @brief Gestisce il clic sul pulsante "Elimina" distinguendo tra prenotazione singola e ricorrente.
-     *
-     * Richiede conferma all'operatore prima di procedere con la cancellazione della singola
-     * prenotazione oppure chiede se eliminare solo l'occorrenza selezionata o anche le future.
-     */
-    @FXML
-    public void onEliminaPrenotazione() {
-        Prenotazione selezionata=this.tblPrenotazioni.getSelectionModel().getSelectedItem();
-        if(selezionata == null){
-            mostraErrore("Nessuna selezione","Seleziona prima una prenotazione da eliminare dalla tabella.");
-            return;
-        }
-        if (selezionata.isSingola()) {
-            Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
-            conferma.setTitle("Conferma eliminazione");
-            conferma.setHeaderText(null);
-            conferma.setContentText("Vuoi eliminare definitivamente la prenotazione selezionata?");
-            Optional<ButtonType> esito = conferma.showAndWait();
-            if (esito.isPresent() && esito.get() == ButtonType.OK) {
-                onEliminaPrenotazioneSingola();
-            }
-        } else {
-            int scelta = chiediAmbitoSerie(
-                    "Eliminazione prenotazione ricorrente",
-                    "La prenotazione selezionata appartiene a una serie settimanale.\nQuali occorrenze vuoi eliminare?"
-            );
-            if (scelta == 1) {
-                onEliminaPrenotazioneSingola();
-            } else if (scelta == 2) {
-                onEliminaPrenotazioniFuture();
-            }
-        }
-    }
     /**
      * @brief Gestisce l'inserimento di una nuova prenotazione singola o ricorrente.
      *
@@ -276,7 +231,10 @@ public class PrenotazioneController {
         try {
             String nuovoId = UUID.randomUUID().toString();
             Prenotazione nuova = costruisciPrenotazioneDaForm(nuovoId, null);
-
+            if (nuova == null) {
+                return;
+            }
+            
             if (this.chkRicorrenza.isSelected()) {
                 LocalDate dataFineSerie = this.dpFineSerie.getValue();
                 this.prenotazioneService.inserisciPrenotazioneRicorrente(nuova, dataFineSerie);
@@ -299,21 +257,47 @@ public class PrenotazioneController {
     }
 
     /**
-     * @brief Gestisce la modifica della sola occorrenza selezionata di una prenotazione.
+     * @brief Gestisce la modifica della prenotazione selezionata (singola oppure ricorrente).
      *
+     * Se la prenotazione appartiene a una serie settimanale, chiede all'operatore se applicare
+     * le modifiche alla sola occorrenza selezionata o anche alle occorrenze future.
+     * 
      * @pre prenotazioneService != null
      */
-    public void onModificaPrenotazioneSingola() {
+    public void onModificaPrenotazione() {
         Prenotazione selezionata = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
         if (selezionata == null) {
             mostraErrore("Nessuna selezione", "Seleziona una prenotazione dalla tabella.");
             return;
         }
 
+        boolean modificaFuture = false;
+        if (selezionata.isRicorrente()) {
+            int scelta = chiediAmbitoSerie(
+                    "Modifica prenotazione ricorrente",
+                    "La prenotazione selezionata appartiene a una serie settimanale.\nCome vuoi applicare le modifiche?"
+            );
+            if (scelta == 0) {
+                return;
+            }
+            modificaFuture = (scelta == 2);
+        }
+
         try {
             Prenotazione modificata = costruisciPrenotazioneDaForm(selezionata.getId(), selezionata.getIdSerie());
-            this.prenotazioneService.modificaPrenotazioneSingola(modificata);
-            mostraInfo("Modifica completata", "Prenotazione aggiornata con successo.");
+            if (modificata == null) {
+                return;
+            }
+
+            if (modificaFuture) {
+                LocalDate dataFineNuova = this.dpFineSerie.getValue();
+                this.prenotazioneService.modificaPrenotazioniFutureSerie(modificata, dataFineNuova);
+                mostraInfo("Modifica serie completata", "Occorrenza selezionata e occorrenze future aggiornate con successo.");
+            } else {
+                this.prenotazioneService.modificaPrenotazioneSingola(modificata);
+                mostraInfo("Modifica completata", "Prenotazione aggiornata con successo.");
+            }
+
             aggiornaVistaDopoOperazione();
         } catch (EntitaNonTrovataException e) {
             mostraErrore("Prenotazione non trovata", e.getMessage());
@@ -329,61 +313,94 @@ public class PrenotazioneController {
     }
 
     /**
-     * @brief Gestisce la modifica dell'occorrenza selezionata e di tutte le occorrenze future della serie.
+     * @brief Gestisce il clic sul pulsante "Elimina" distinguendo tra prenotazione singola e ricorrente.
      *
-     * @pre prenotazioneService != null
+     * Richiede conferma all'operatore prima di procedere con la cancellazione della singola
+     * prenotazione oppure chiede se eliminare solo l'occorrenza selezionata o anche le future.
      */
-    public void onModificaPrenotazioniFuture() { 
+    @FXML
+    public void onEliminaPrenotazione() {
         Prenotazione selezionata = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
         if (selezionata == null) {
-            mostraErrore("Nessuna selezione", "Seleziona una prenotazione dalla tabella.");
+            mostraErrore("Nessuna selezione", "Seleziona prima una prenotazione da eliminare dalla tabella.");
             return;
         }
 
+        boolean eliminaFuture = false;
+
+        if (selezionata.isSingola()) {
+            Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
+            conferma.setTitle("Conferma eliminazione");
+            conferma.setHeaderText(null);
+            conferma.setContentText("Vuoi eliminare definitivamente la prenotazione selezionata?");
+            Optional<ButtonType> esito = conferma.showAndWait();
+            if (!esito.isPresent() || esito.get() != ButtonType.OK) {
+                return;
+            }
+        } else {
+            int scelta = chiediAmbitoSerie(
+                    "Eliminazione prenotazione ricorrente",
+                    "La prenotazione selezionata appartiene a una serie settimanale.\nQuali occorrenze vuoi eliminare?"
+            );
+            if (scelta == 0) {
+                return;
+            }
+            eliminaFuture = (scelta == 2);
+        }
+
         try {
-            LocalDate dataFineNuova = this.dpFineSerie.getValue();
-            Prenotazione modificata = costruisciPrenotazioneDaForm(selezionata.getId(), selezionata.getIdSerie());
-            this.prenotazioneService.modificaPrenotazioniFutureSerie(modificata, dataFineNuova);
-            mostraInfo("Modifica serie completata", "Occorrenza selezionata e occorrenze future aggiornate con successo.");
+            if (eliminaFuture) {
+                int rimosse = this.prenotazioneService.cancellaPrenotazioniFutureSerie(selezionata.getId());
+                mostraInfo("Eliminazione serie completata", "Sono state eliminate " + rimosse + " occorrenze dalla serie.");
+            } else {
+                this.prenotazioneService.cancellaPrenotazioneSingola(selezionata.getId());
+                mostraInfo("Eliminazione completata", "Prenotazione eliminata con successo.");
+            }
             aggiornaVistaDopoOperazione();
         } catch (EntitaNonTrovataException e) {
             mostraErrore("Prenotazione non trovata", e.getMessage());
         } catch (ValidazioneException e) {
-            mostraErrore("Dati non validi", e.getMessage());
-        } catch (ConflittoPrenotazioneException e) {
-            mostraErrore("Conflitto di prenotazione", e.getMessage());
+            mostraErrore("Operazione non consentita", e.getMessage());
         } catch (PersistenzaException e) {
             mostraErrore("Errore di salvataggio", e.getMessage());
         } catch (DominioException e) {
             mostraErrore("Errore", e.getMessage());
         }
     }
-
-    /**
-     * @brief Gestisce la cancellazione di una prenotazione singola o della sola occorrenza selezionata.
-     *
-     * @pre prenotazioneService != null
-     */
-    public void onEliminaPrenotazioneSingola() { }
-
-    /**
-     * @brief Gestisce la cancellazione dell'occorrenza selezionata e di tutte le occorrenze future della serie.
-     *
-     * @pre prenotazioneService != null
-     */
-    public void onEliminaPrenotazioniFuture() { }
-
+    
+    
     /**
      * @brief Filtra le prenotazioni visualizzate in base ai criteri selezionati.
      *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
-    public void onFiltraPrenotazioni() { }
+    public void onFiltraPrenotazioni() {
+        if (this.prenotazioneService == null || this.prenotazioniOsservabili == null) {
+            return;
+        }
+
+        String queryTesto = this.txtCercaPrenotazione.getText();
+        String queryAula = this.txtFiltroAula.getText();
+        String queryDocente = this.txtFiltroDocente.getText();
+
+        List<Prenotazione> filtrate = this.prenotazioneService.getPrenotazioniFiltrate(
+                queryTesto, queryAula, queryDocente);
+        this.prenotazioniOsservabili.setAll(filtrate);
+    }
 
     /**
      * @brief Ripristina i filtri di ricerca e visualizza tutte le prenotazioni.
      *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
-    public void onAzzeraFiltri() { }
+    public void onAzzeraFiltri() {
+        this.txtCercaPrenotazione.clear();
+        this.txtFiltroAula.clear();
+        this.txtFiltroDocente.clear();
+        this.tblPrenotazioni.getSelectionModel().clearSelection();
+        pulisciForm();
+        caricaPrenotazioni();
+    }
+    
+    
 }
