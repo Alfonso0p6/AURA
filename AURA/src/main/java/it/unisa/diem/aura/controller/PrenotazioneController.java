@@ -13,7 +13,9 @@ import it.unisa.diem.aura.service.AulaService;
 import it.unisa.diem.aura.service.DocenteService;
 import it.unisa.diem.aura.service.PrenotazioneService;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -402,5 +404,243 @@ public class PrenotazioneController {
         caricaPrenotazioni();
     }
     
+    /**
+     * @brief Aggiorna dinamicamente la lista osservabile delle aule disponibili in base ai parametri del form.
+     */
+    @FXML
+    public void onAggiornaAuleDisponibili() {
+        boolean ricorrente = this.chkRicorrenza.isSelected();
+        this.dpFineSerie.setDisable(!ricorrente);
+
+        if (this.prenotazioneService == null || this.suggerimentiAuleOsservabili == null) {
+            return;
+        }
+
+        LocalDate data = this.dpData.getValue();
+        LocalTime oraInizio = parseOra(this.txtOraInizio.getText());
+        LocalTime oraFine = parseOra(this.txtOraFine.getText());
+
+        if (data == null || oraInizio == null || oraFine == null || !oraInizio.isBefore(oraFine)) {
+            this.suggerimentiAuleOsservabili.clear();
+            return;
+        }
+
+        Integer capienzaMin = null;
+        String testoCapienza = (this.txtCapienza.getText() != null) ? this.txtCapienza.getText().trim() : "";
+        if (!testoCapienza.isEmpty()) {
+            try {
+                capienzaMin = Integer.valueOf(testoCapienza);
+            } catch (NumberFormatException e) {
+                this.suggerimentiAuleOsservabili.clear();
+                return;
+            }
+        }
+
+        try {
+            List<Aula> disponibili = this.prenotazioneService.cercaAuleDisponibili(
+                    data, oraInizio, oraFine, null, null, capienzaMin);
+
+            
+            //Se si sta modificando una prenotazione nella stessa data e fascia oraria, include tra le disponibili anche l'aula già assegnata a quella prenotazione
+            Prenotazione selezionata = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
+            if (selezionata != null && selezionata.getData().equals(data)
+                    && selezionata.getOraInizio().equals(oraInizio) && selezionata.getOraFine().equals(oraFine)) {
+                Aula aulaCorrente = selezionata.getAula();
+                boolean capienzaOk = (capienzaMin == null || aulaCorrente.getCapienza() >= capienzaMin);
+                if (capienzaOk && !disponibili.contains(aulaCorrente)) {
+                    disponibili.add(aulaCorrente);
+                }
+            }
+
+            // Se la prenotazione è ricorrente e la data fine serie è impostata, mantiene solo le aule libere in tutte le settimane dell'intervallo
+            LocalDate dataFineSerie = this.dpFineSerie.getValue();
+            if (ricorrente && dataFineSerie != null && !dataFineSerie.isBefore(data)) {
+                LocalDate settimana = data.plusWeeks(1);
+                while (!settimana.isAfter(dataFineSerie)) {
+                    List<Aula> libereSettimana = this.prenotazioneService.cercaAuleDisponibili(
+                            settimana, oraInizio, oraFine, null, null, capienzaMin);
+                    disponibili.retainAll(libereSettimana);
+                    settimana = settimana.plusWeeks(1);
+                }
+            }
+
+            String testoAula = (this.txtAula.getText() != null) ? this.txtAula.getText().trim() : "";
+            String filtroLower = testoAula.toLowerCase(Locale.ROOT);
+            List<Aula> suggerimentiFiltrati = new ArrayList<>();
+
+            for (Aula aula : disponibili) {
+                boolean matchCodice = aula.getCodice().toLowerCase(Locale.ROOT).contains(filtroLower);
+                boolean matchNome = aula.getNome().toLowerCase(Locale.ROOT).contains(filtroLower);
+                if (filtroLower.isEmpty() || matchCodice || matchNome) {
+                    suggerimentiFiltrati.add(aula);
+                }
+            }
+
+            this.suggerimentiAuleOsservabili.setAll(suggerimentiFiltrati);
+        } catch (ValidazioneException e) {
+            this.suggerimentiAuleOsservabili.clear();
+        }
+    }
     
+    /**
+     * @brief Seleziona l'aula cliccata nella ListView dei suggerimenti e la riporta nel campo di testo Aula.
+     */
+    @FXML
+    public void onSelezionaAulaSuggerita() {
+        Aula scelta = this.lstSuggerimentiAule.getSelectionModel().getSelectedItem();
+        if (scelta != null) {
+            this.txtAula.setText(scelta.getCodice());
+        }
+    }
+    
+    /**
+     * @brief Legge i campi del pannello laterale e costruisce l'oggetto Prenotazione.
+     *
+     * Mostra un avviso grafico e restituisce null se i campi inseriti non sono convertibili;
+     * delega invece al costruttore di Prenotazione e ai servizi le validazioni di dominio.
+     *
+     * @param[in] id      Identificativo univoco della prenotazione.
+     * @param[in] idSerie Identificativo della serie ricorrente (null se singola).
+     * @return Istanza di Prenotazione oppure null se la conversione degli input UI fallisce.
+     */
+    private Prenotazione costruisciPrenotazioneDaForm(String id, String idSerie) {
+        LocalDate data = this.dpData.getValue();
+        if (data == null) {
+            mostraErrore("Dati mancanti", "La data della prenotazione è obbligatoria.");
+            return null;
+        }
+
+        LocalTime oraInizio = parseOra(this.txtOraInizio.getText());
+        if (oraInizio == null) {
+            mostraErrore("Ora di inizio non valida", "Inserisci un'ora di inizio nel formato HH:mm (es. 09:00).");
+            return null;
+        }
+
+        LocalTime oraFine = parseOra(this.txtOraFine.getText());
+        if (oraFine == null) {
+            mostraErrore("Ora di fine non valida", "Inserisci un'ora di fine nel formato HH:mm (es. 11:00)");
+            return null;
+        }
+
+        Aula aula = risolviAulaDaInput(this.txtAula.getText());
+        if (aula == null) {
+            return null;
+        }
+
+        Docente docente = risolviDocenteDaInput(this.txtDocente.getText());
+        if (docente == null) {
+            return null;
+        }
+
+        TipoAttivita tipoAttivita = this.cmbTipoAttivita.getValue();
+        if (tipoAttivita == null) {
+            mostraErrore("Dati mancanti", "Seleziona una tipologia di attività.");
+            return null;
+        }
+
+        String denominazione = (this.txtDenominazione.getText() != null)
+                ? this.txtDenominazione.getText().trim() : "";
+
+        return new Prenotazione(id, idSerie, aula, docente, tipoAttivita, denominazione, data, oraInizio, oraFine);
+    }
+    
+    /**
+     * @brief Risolve l'oggetto Aula corrispondente al codice o nome inserito nel campo di testo.
+     */
+    private Aula risolviAulaDaInput(String testoAula) {
+        if (testoAula == null || testoAula.trim().isEmpty()) {
+            mostraErrore("Dati mancanti", "L'aula è obbligatoria.");
+            return null;
+        }
+        String codicePulito = testoAula.trim();
+
+        if (this.aulaService != null) {
+            List<Aula> tutte = this.aulaService.getTutteAule();
+            if (tutte != null) {
+                for (Aula a : tutte) {
+                    if (a.getCodice().equalsIgnoreCase(codicePulito) || a.getNome().equalsIgnoreCase(codicePulito)) {
+                        return a;
+                    }
+                }
+            }
+        }
+
+        mostraErrore("Aula non trovata", "Nessuna aula trovata in archivio con riferimento: " + codicePulito);
+        return null;
+    }
+    
+    /**
+     * @brief Risolve l'oggetto Docente corrispondente all'e-mail o al nominativo inserito nel form.
+     */
+    private Docente risolviDocenteDaInput(String testoDocente) {
+        if (testoDocente == null || testoDocente.trim().isEmpty()) {
+            mostraErrore("Dati mancanti", "Il docente è obbligatorio.");
+            return null;
+        }
+        String input = testoDocente.trim();
+
+        if (this.docenteService != null) {
+            List<Docente> tutti = this.docenteService.getTuttiDocentiOrdinati();
+            if (tutti != null) {
+                for (Docente d : tutti) {
+                    if (d.getEmail().equalsIgnoreCase(input)) {
+                        return d;
+                    }
+                }
+            }
+
+            List<Docente> trovati = this.docenteService.cercaDocenti(input);
+            if (trovati != null) {
+                if (trovati.size() == 1) {
+                    return trovati.get(0);
+                } else if (trovati.size() > 1) {
+                    mostraErrore("Docente ambiguo",
+                            "Più docenti corrispondono a '" + input + "'. Inserisci l'indirizzo e-mail completo.");
+                    return null;
+                }
+            }
+        }
+
+        mostraErrore("Docente non trovato", "Nessun docente trovato in archivio con riferimento: " + input);
+        return null;
+    }
+    
+    /**
+     * @brief Converte una stringa oraria (HH:mm) in LocalTime senza mostrare messaggi in caso di formato incompleto.
+     */
+    private LocalTime parseOra(String testo) {
+        if (testo == null || testo.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(testo.trim(), FORMATO_ORA);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+    
+    /**
+     * @brief Popola i campi del pannello laterale con i dati della prenotazione selezionata in tabella.
+     */
+    private void popolaFormDaPrenotazione(Prenotazione p) {
+        this.dpData.setValue(p.getData());
+        this.txtOraInizio.setText(p.getOraInizio().format(FORMATO_ORA));
+        this.txtOraFine.setText(p.getOraFine().format(FORMATO_ORA));
+        this.txtAula.setText(p.getCodiceAula());
+        this.txtDocente.setText(p.getEmailDocente());
+        this.cmbTipoAttivita.setValue(p.getTipoAttivita());
+        this.txtDenominazione.setText(p.getDenominazione());
+
+        boolean ricorrente = p.isRicorrente();
+        this.chkRicorrenza.setSelected(ricorrente);
+        this.chkRicorrenza.setDisable(true);
+        this.dpFineSerie.setDisable(!ricorrente);
+
+        if (ricorrente && this.prenotazioneService != null) {
+            LocalDate ultimaData = trovaDataFineSerie(p.getIdSerie(), p.getData());
+            this.dpFineSerie.setValue(ultimaData);
+        } else {
+            this.dpFineSerie.setValue(null);
+        }
+    }
 }
