@@ -1,5 +1,10 @@
 package it.unisa.diem.aura.controller;
 
+import it.unisa.diem.aura.exceptions.ConflittoPrenotazioneException;
+import it.unisa.diem.aura.exceptions.DominioException;
+import it.unisa.diem.aura.exceptions.EntitaNonTrovataException;
+import it.unisa.diem.aura.exceptions.PersistenzaException;
+import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
@@ -7,13 +12,19 @@ import it.unisa.diem.aura.model.TipoAttivita;
 import it.unisa.diem.aura.service.AulaService;
 import it.unisa.diem.aura.service.DocenteService;
 import it.unisa.diem.aura.service.PrenotazioneService;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -176,35 +187,177 @@ public class PrenotazioneController {
      * @pre mainController != null
      * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
      */
-    public void setMainController(MainController mainController) { }
+    public void setMainController(MainController mainController) {
+        this.mainController = mainController;
+    }
 
     /**
      * @brief Carica e aggiorna l'elenco delle prenotazioni nella vista.
      *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
-    public void caricaPrenotazioni() { }
+    public void caricaPrenotazioni() {
+        if (this.prenotazioneService == null || this.prenotazioniOsservabili == null) {
+            return;
+        }
+        List<Prenotazione> tutte = this.prenotazioneService.getPrenotazioniFiltrate(null, null, null);
+        this.prenotazioniOsservabili.setAll(tutte);
+    }
 
+    /**
+     * @brief Gestisce il clic sul pulsante "Salva" distinguendo tra nuovo inserimento e modifica.
+     * 
+     * Se nessuna riga della tabella è selezionata, avvia l'inserimento di una nuova prenotazione. 
+     * Se è selezionata una prenotazione esistente, avvia la modifica singola oppure chiede 
+     * all'operatore se applicare le modifiche alla sola occorrenza o anche alle future della serie.
+     */
+    @FXML
+    public void onSalvaPrenotazione() {
+        Prenotazione selezionata = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
+
+        if (selezionata == null) {
+            onInserisciPrenotazione();
+            return;
+        }
+        
+        if(selezionata.isSingola()){
+            onModificaPrenotazioneSingola();
+        }else{
+            int scelta=chiediAmbitoSerie("Modifica prenotazione ricorrente, La prenotazione selezionata appartiene a una serie settimanale."
+                    + "\nCome vuoi applicare le modifiche?");
+            if(scelta == 1){
+                onModificaPrenotazioneSingola();
+            } else if (scelta == 2){
+                onModificaPrenotazioniFuture();
+            }
+        }
+    }
+    
+    /**
+     * @brief Gestisce il clic sul pulsante "Elimina" distinguendo tra prenotazione singola e ricorrente.
+     *
+     * Richiede conferma all'operatore prima di procedere con la cancellazione della singola
+     * prenotazione oppure chiede se eliminare solo l'occorrenza selezionata o anche le future.
+     */
+    @FXML
+    public void onEliminaPrenotazione() {
+        Prenotazione selezionata=this.tblPrenotazioni.getSelectionModel().getSelectedItem();
+        if(selezionata == null){
+            mostraErrore("Nessuna selezione","Seleziona prima una prenotazione da eliminare dalla tabella.");
+            return;
+        }
+        if (selezionata.isSingola()) {
+            Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
+            conferma.setTitle("Conferma eliminazione");
+            conferma.setHeaderText(null);
+            conferma.setContentText("Vuoi eliminare definitivamente la prenotazione selezionata?");
+            Optional<ButtonType> esito = conferma.showAndWait();
+            if (esito.isPresent() && esito.get() == ButtonType.OK) {
+                onEliminaPrenotazioneSingola();
+            }
+        } else {
+            int scelta = chiediAmbitoSerie(
+                    "Eliminazione prenotazione ricorrente",
+                    "La prenotazione selezionata appartiene a una serie settimanale.\nQuali occorrenze vuoi eliminare?"
+            );
+            if (scelta == 1) {
+                onEliminaPrenotazioneSingola();
+            } else if (scelta == 2) {
+                onEliminaPrenotazioniFuture();
+            }
+        }
+    }
     /**
      * @brief Gestisce l'inserimento di una nuova prenotazione singola o ricorrente.
      *
      * @pre prenotazioneService != null
      */
-    public void onInserisciPrenotazione() { }
+    public void onInserisciPrenotazione() {
+        try {
+            String nuovoId = UUID.randomUUID().toString();
+            Prenotazione nuova = costruisciPrenotazioneDaForm(nuovoId, null);
+
+            if (this.chkRicorrenza.isSelected()) {
+                LocalDate dataFineSerie = this.dpFineSerie.getValue();
+                this.prenotazioneService.inserisciPrenotazioneRicorrente(nuova, dataFineSerie);
+                mostraInfo("Inserimento completato", "Serie di prenotazioni ricorrenti inserita con successo.");
+            } else {
+                this.prenotazioneService.inserisciPrenotazioneSingola(nuova);
+                mostraInfo("Inserimento completato", "Prenotazione inserita con successo.");
+            }
+
+            aggiornaVistaDopoOperazione();
+        } catch (ValidazioneException e) {
+            mostraErrore("Dati non validi", e.getMessage());
+        } catch (ConflittoPrenotazioneException e) {
+            mostraErrore("Conflitto di prenotazione", e.getMessage());
+        } catch (PersistenzaException e) {
+            mostraErrore("Errore di salvataggio", e.getMessage());
+        } catch (DominioException e) {
+            mostraErrore("Errore", e.getMessage());
+        }
+    }
 
     /**
      * @brief Gestisce la modifica della sola occorrenza selezionata di una prenotazione.
      *
      * @pre prenotazioneService != null
      */
-    public void onModificaPrenotazioneSingola() { }
+    public void onModificaPrenotazioneSingola() {
+        Prenotazione selezionata = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
+        if (selezionata == null) {
+            mostraErrore("Nessuna selezione", "Seleziona una prenotazione dalla tabella.");
+            return;
+        }
+
+        try {
+            Prenotazione modificata = costruisciPrenotazioneDaForm(selezionata.getId(), selezionata.getIdSerie());
+            this.prenotazioneService.modificaPrenotazioneSingola(modificata);
+            mostraInfo("Modifica completata", "Prenotazione aggiornata con successo.");
+            aggiornaVistaDopoOperazione();
+        } catch (EntitaNonTrovataException e) {
+            mostraErrore("Prenotazione non trovata", e.getMessage());
+        } catch (ValidazioneException e) {
+            mostraErrore("Dati non validi", e.getMessage());
+        } catch (ConflittoPrenotazioneException e) {
+            mostraErrore("Conflitto di prenotazione", e.getMessage());
+        } catch (PersistenzaException e) {
+            mostraErrore("Errore di salvataggio", e.getMessage());
+        } catch (DominioException e) {
+            mostraErrore("Errore", e.getMessage());
+        }
+    }
 
     /**
      * @brief Gestisce la modifica dell'occorrenza selezionata e di tutte le occorrenze future della serie.
      *
      * @pre prenotazioneService != null
      */
-    public void onModificaPrenotazioniFuture() { }
+    public void onModificaPrenotazioniFuture() { 
+        Prenotazione selezionata = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
+        if (selezionata == null) {
+            mostraErrore("Nessuna selezione", "Seleziona una prenotazione dalla tabella.");
+            return;
+        }
+
+        try {
+            LocalDate dataFineNuova = this.dpFineSerie.getValue();
+            Prenotazione modificata = costruisciPrenotazioneDaForm(selezionata.getId(), selezionata.getIdSerie());
+            this.prenotazioneService.modificaPrenotazioniFutureSerie(modificata, dataFineNuova);
+            mostraInfo("Modifica serie completata", "Occorrenza selezionata e occorrenze future aggiornate con successo.");
+            aggiornaVistaDopoOperazione();
+        } catch (EntitaNonTrovataException e) {
+            mostraErrore("Prenotazione non trovata", e.getMessage());
+        } catch (ValidazioneException e) {
+            mostraErrore("Dati non validi", e.getMessage());
+        } catch (ConflittoPrenotazioneException e) {
+            mostraErrore("Conflitto di prenotazione", e.getMessage());
+        } catch (PersistenzaException e) {
+            mostraErrore("Errore di salvataggio", e.getMessage());
+        } catch (DominioException e) {
+            mostraErrore("Errore", e.getMessage());
+        }
+    }
 
     /**
      * @brief Gestisce la cancellazione di una prenotazione singola o della sola occorrenza selezionata.
