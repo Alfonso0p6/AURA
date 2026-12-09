@@ -230,29 +230,63 @@ public class PrenotazioneService {
     }
 
     /**
-     * @brief Restituisce le prenotazioni filtrate per aula e/o docente.
+     * @brief Restituisce le prenotazioni filtrate per testo libero, aula e/o
+     * docente.
      *
-     * Permette di restringere l'elenco delle prenotazioni dell'archivio in base
-     * all'aula e/o al docente specificati; se entrambi i parametri sono null,
-     * restituisce tutte le prenotazioni ordinate cronologicamente.
+     * I parametri null o vuoti vengono ignorati; i filtri vengono valutati in
+     * modalità case-insensitive come sottostringa. Se tutti i parametri sono
+     * null o vuoti, restituisce tutte le prenotazioni ordinate
+     * cronologicamente.
      *
-     * @param[in] aula Aula su cui filtrare le prenotazioni (opzionale, può
-     * essere null).
-     * @param[in] docente Docente su cui filtrare le prenotazioni (opzionale,
-     * può essere null).
+     * @param[in] testoQuery Sottostringa da cercare nella denominazione o nel
+     * tipo di attività (opzionale).
+     * @param[in] filtroAula Sottostringa da cercare nel codice o nel nome
+     * dell'aula (opzionale).
+     * @param[in] filtroDocente Sottostringa da cercare in email, cognome o nome
+     * del docente (opzionale).
      * @return Lista ordinata delle prenotazioni corrispondenti ai criteri
      * impostati.
      */
-    public List<Prenotazione> getPrenotazioniFiltrate(Aula aula, Docente docente) {
+    public List<Prenotazione> getPrenotazioniFiltrate(String testoQuery, String filtroAula, String filtroDocente) {
+        String queryTesto = (testoQuery != null && !testoQuery.trim().isEmpty())
+                ? testoQuery.trim().toLowerCase(Locale.ROOT) : null;
+        String queryAula = (filtroAula != null && !filtroAula.trim().isEmpty())
+                ? filtroAula.trim().toLowerCase(Locale.ROOT) : null;
+        String queryDocente = (filtroDocente != null && !filtroDocente.trim().isEmpty())
+                ? filtroDocente.trim().toLowerCase(Locale.ROOT) : null;
+
         List<Prenotazione> risultato = new ArrayList<>();
 
         for (Prenotazione p : archivio.getPrenotazioni()) {
-            boolean matchAula = (aula == null) || p.getCodiceAula().equals(aula.getCodice());
-            boolean matchDocente = (docente == null) || p.getEmailDocente().equals(docente.getEmail());
-
-            if (matchAula && matchDocente) {
-                risultato.add(p);
+            if (queryTesto != null) {
+                boolean matchDenom = p.getDenominazione().toLowerCase(Locale.ROOT).contains(queryTesto);
+                boolean matchTipo = p.getTipoAttivita().name().toLowerCase(Locale.ROOT).contains(queryTesto);
+                if (!matchDenom && !matchTipo) {
+                    continue;
+                }
             }
+
+            if (queryAula != null) {
+                boolean matchCod = p.getCodiceAula().toLowerCase(Locale.ROOT).contains(queryAula);
+                boolean matchNomeAula = p.getAula().getNome().toLowerCase(Locale.ROOT).contains(queryAula);
+                if (!matchCod && !matchNomeAula) {
+                    continue;
+                }
+            }
+
+            if (queryDocente != null) {
+                String cognome = (p.getDocente().getCognome() != null)
+                        ? p.getDocente().getCognome().toLowerCase(Locale.ROOT) : "";
+                String nome = (p.getDocente().getNome() != null)
+                        ? p.getDocente().getNome().toLowerCase(Locale.ROOT) : "";
+                boolean matchEmail = p.getEmailDocente().toLowerCase(Locale.ROOT).contains(queryDocente);
+
+                if (!matchEmail && !cognome.contains(queryDocente) && !nome.contains(queryDocente)) {
+                    continue;
+                }
+            }
+
+            risultato.add(p);
         }
 
         Collections.sort(risultato);
