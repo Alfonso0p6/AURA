@@ -1,10 +1,28 @@
 package it.unisa.diem.aura.controller;
 
+import it.unisa.diem.aura.model.Aula;
+import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
+import it.unisa.diem.aura.model.TipoAttivita;
 import it.unisa.diem.aura.service.AulaService;
 import it.unisa.diem.aura.service.DocenteService;
 import it.unisa.diem.aura.service.PrenotazioneService;
+import java.time.format.DateTimeFormatter;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.util.Callback;
 
 /**
  * @class PrenotazioneController
@@ -16,17 +34,142 @@ import javafx.collections.ObservableList;
  */
 public class PrenotazioneController {
 
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
+    
     private MainController mainController;                       ///< Riferimento al controller principale per il coordinamento tra schede.
     private PrenotazioneService prenotazioneService;             ///< Servizio applicativo per la gestione delle prenotazioni.
     private AulaService aulaService;                             ///< Servizio applicativo per il recupero delle aule disponibili.
     private DocenteService docenteService;                       ///< Servizio applicativo per il recupero dei docenti registrati.
     private ObservableList<Prenotazione> prenotazioniOsservabili; ///< Lista osservabile delle prenotazioni visualizzate nella TableView.
+    private ObservableList<Aula> suggerimentiAuleOsservabili;
+    
+    @FXML
+    private TextField txtCercaPrenotazione;
+    @FXML
+    private TextField txtFiltroAula;
+    @FXML
+    private TextField txtFiltroDocente;
+    @FXML
+    private Button btnAzzeraFiltri;
+    @FXML
+    private TableView<Prenotazione> tblPrenotazioni;
+    @FXML
+    private TableColumn<Prenotazione, String> colData;
+    @FXML
+    private TableColumn<Prenotazione, String> colOrario;
+    @FXML
+    private TableColumn<Prenotazione, String> colAula;
+    @FXML
+    private TableColumn<Prenotazione, String> colDocente;
+    @FXML
+    private TableColumn<Prenotazione, String> colAttivita;
+    @FXML
+    private TableColumn<Prenotazione, String> colSerie;
+    
+    @FXML
+    private DatePicker dpData;
+    @FXML
+    private TextField txtOraInizio;
+    @FXML
+    private TextField txtOraFine;
+    @FXML
+    private TextField txtCapienza;
+    @FXML
+    private TextField txtAula;
+    @FXML
+    private ListView<Aula> lstSuggerimentiAule;
+    @FXML
+    private TextField txtDocente;
+    @FXML
+    private ComboBox<TipoAttivita> cmbTipoAttivita;
+    @FXML
+    private TextField txtDenominazione;
+    @FXML
+    private CheckBox chkRicorrenza;
+    @FXML
+    private DatePicker dpFineSerie;
+    @FXML
+    private Button btnSalva;
+    @FXML
+    private Button btnElimina;
 
     /**
      * @brief Inizializza la vista e configura i binding JavaFX per la verifica in tempo reale dei vincoli e dei conflitti.
      */
-    public void initialize() { }
+    @FXML
+    public void initialize() {
+        this.prenotazioniOsservabili=FXCollections.observableArrayList();
+        this.tblPrenotazioni.setItems(this.prenotazioniOsservabili);
+        this.tblPrenotazioni.setPlaceholder(new Label("Nessun contenuto nella tabella"));
+        
+        this.suggerimentiAuleOsservabili=FXCollections.observableArrayList();
+        this.lstSuggerimentiAule.setItems(this.suggerimentiAuleOsservabili);
+        configuraColonneTabella();
+        
+        this.cmbTipoAttivita.setItems(FXCollections.observableArrayList(TipoAttivita.values()));
+        this.dpFineSerie.setDisable(true);
+        
+        this.tblPrenotazioni.getSelectionModel().selectedItemProperty().addListener(
+                (observable, vecchiaSelezione, nuovaSelezione) -> {
+                    if (nuovaSelezione != null) {
+                        popolaFormDaPrenotazione(nuovaSelezione);
+                    }
+                });
+    }
+    
+    /**
+     * @brief Configura il binding tra gli attributi della prenotazione e le colonne della TableView.
+     */
+    private void configuraColonneTabella(){
+        this.colData.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getData().format(FORMATO_DATA)));
 
+        this.colOrario.setCellValueFactory(cellData -> {
+            Prenotazione p = cellData.getValue();
+            String orario = p.getOraInizio().format(FORMATO_ORA) + " - " + p.getOraFine().format(FORMATO_ORA);
+            return new SimpleStringProperty(orario);
+        });
+
+        this.colAula.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getCodiceAula()));
+
+        this.colDocente.setCellValueFactory(cellData -> {
+            Docente d = cellData.getValue().getDocente();
+            String testoDocente;
+            if (d.getCognome() != null && d.getNome() != null) {
+                testoDocente = d.getCognome() + " " + d.getNome();
+            } else {
+                testoDocente = d.getEmail();
+            }
+            return new SimpleStringProperty(testoDocente);
+        });
+
+        this.colAttivita.setCellValueFactory(cellData -> {
+            Prenotazione p = cellData.getValue();
+            String attivita = p.getDenominazione() + " (" + p.getTipoAttivita().name() + ")";
+            return new SimpleStringProperty(attivita);
+        });
+
+        this.colSerie.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().isRicorrente() ? "Settimanale" : "Singola"));
+    }
+    
+    /**
+     * @brief Inietta i servizi applicativi necessari al funzionamento del controller.
+     * @pre prenotazioneService != null && aulaService != null && docenteService != null
+     * @param[in] prenotazioneService
+     * @param[in] aulaService
+     * @param[in] docenteService 
+     */
+    
+    public void setServices(PrenotazioneService prenotazioneService, AulaService aulaService, DocenteService  docenteService){
+        this.prenotazioneService=prenotazioneService;
+        this.aulaService=aulaService;
+        this.docenteService=docenteService;
+    }
+    
+    
     /**
      * @brief Imposta il riferimento al controller principale dell'applicazione.
      *

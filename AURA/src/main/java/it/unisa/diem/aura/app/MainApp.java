@@ -68,14 +68,13 @@ public class MainApp extends Application {
             
             this.repo= new FileArchivioRepository(AppPaths.getArchivioDirectory());
             this.archivio=this.repo.caricaArchivio();
-            this.archivio=this.repo.caricaArchivio();
             
             ValidatoreDominio validatore=new ValidatoreDominio();
             GestoreConflitti gestoreConflitti= new GestoreConflitti();
             
-            AulaService aulaService=new AulaService(this.archivio, this.repo, validatore);
-            DocenteService docenteService= new DocenteService(this.archivio,this.repo,validatore);
-            PrenotazioneService prenotazioneService= new PrenotazioneService(this.archivio,this.repo,
+            AulaService aulaService=new AulaService(this.repo, this.archivio, validatore);
+            DocenteService docenteService= new DocenteService(this.repo,this.archivio,validatore);
+            PrenotazioneService prenotazioneService= new PrenotazioneService(this.repo,this.archivio,
             validatore, gestoreConflitti);
             
             FXMLLoader loader= new FXMLLoader(getClass().getResource(MAIN_VIEW_FXML));
