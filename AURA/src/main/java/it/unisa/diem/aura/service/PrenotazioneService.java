@@ -12,6 +12,7 @@ import it.unisa.diem.aura.persistence.ArchivioRepository;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -249,7 +250,35 @@ public List<Prenotazione> getPrenotazioniFiltrate(Aula aula, Docente docente){
  * @throws ValidazioneException      Se la prenotazione è in corso o già conclusa e non può essere eliminata.
  * @throws PersistenzaException      Se si verifica un errore di I/O durante il salvataggio su file.
  */
-public void cancellaPrenotazioneSingola(String id){ }
+public void cancellaPrenotazioneSingola(String id)
+throws EntitaNonTrovataException, ValidazioneException, PersistenzaException {
+    Prenotazione target = null;
+    for (Prenotazione p : archivio.getPrenotazioni()) {
+        if (p.getId().equals(id)) {
+            target = p;
+            break;
+        }
+    }
+    if (target == null) {
+        throw new EntitaNonTrovataException("Prenotazione non trovata con ID: " + id);
+    }
+
+    LocalDateTime adesso = LocalDateTime.now(clock);
+    if (target.isInCorso(adesso) || target.isConclusa(adesso)) {
+        throw new ValidazioneException("Non è possibile cancellare una prenotazione già in corso o conclusa.");
+    }
+
+    List<Prenotazione> daRimuovere = new ArrayList<>();
+    daRimuovere.add(target);
+    archivio.rimuoviPrenotazioni(daRimuovere);
+
+    try {
+        repo.salvaArchivio(archivio);
+    } catch (PersistenzaException e) {
+        archivio.aggiungiPrenotazioni(daRimuovere);
+        throw e;
+    }
+}
 
 /**
  * @brief Cancella l'occorrenza selezionata e tutte le occorrenze future della medesima serie.
