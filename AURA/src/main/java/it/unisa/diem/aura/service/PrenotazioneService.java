@@ -14,7 +14,9 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -119,7 +121,7 @@ public void inserisciPrenotazioneSingola(Prenotazione p)
  */
  
 public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataFineSerie)
-        throws ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
+throws ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
     if (dataFineSerie == null || dataFineSerie.isBefore(base.getData())) {
             throw new ValidazioneException("La data di fine serie non può essere precedente alla data iniziale.");
         }
@@ -178,8 +180,36 @@ public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataF
  * @return Lista delle aule libere che soddisfano i criteri specificati.
  * @throws ValidazioneException Se i parametri temporali o i criteri di filtro non sono validi.
  */
-public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine, String nome, String codice, Integer capienzaMin){
-    return null;
+public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine, String nome, String codice, Integer capienzaMin)
+throws ValidazioneException{
+        if (data == null || inizio == null || fine == null || !inizio.isBefore(fine)) {
+            throw new ValidazioneException("Intervallo temporale non valido per la ricerca.");
+        }
+        if (capienzaMin != null && capienzaMin < 0) {
+            throw new ValidazioneException("La capienza minima non può essere negativa.");
+        }
+
+        String filtroNome = (nome != null && !nome.trim().isEmpty()) ? nome.trim().toLowerCase(Locale.ROOT) : null;
+        String filtroCodice = (codice != null && !codice.trim().isEmpty()) ? codice.trim().toUpperCase(Locale.ROOT) : null;
+
+        List<Aula> disponibili = new ArrayList<>();
+
+        for (Aula aula : archivio.getAule().values()) {
+            if (filtroNome != null && !aula.getNome().toLowerCase(Locale.ROOT).contains(filtroNome)) {
+                continue;
+            }
+            if (filtroCodice != null && !aula.getCodice().toUpperCase(Locale.ROOT).contains(filtroCodice)) {
+                continue;
+            }
+            if (capienzaMin != null && aula.getCapienza() < capienzaMin) {
+                continue;
+            }
+            if (gestoreConflitti.isAulaDisponibile(archivio.getPrenotazioni(), aula, data, inizio, fine)) {
+                disponibili.add(aula);
+            }
+        }
+
+        return disponibili;
 }
 
 /**
@@ -195,7 +225,19 @@ public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTi
  */
 
 public List<Prenotazione> getPrenotazioniFiltrate(Aula aula, Docente docente){
-    return null;
+    List<Prenotazione> risultato = new ArrayList<>();
+
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            boolean matchAula = (aula == null) || p.getCodiceAula().equals(aula.getCodice());
+            boolean matchDocente = (docente == null) || p.getEmailDocente().equals(docente.getEmail());
+
+            if (matchAula && matchDocente) {
+                risultato.add(p);
+            }
+        }
+
+        Collections.sort(risultato);
+        return risultato;
 }
 
 /**
