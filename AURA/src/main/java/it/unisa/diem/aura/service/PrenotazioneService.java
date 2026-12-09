@@ -355,7 +355,43 @@ throws EntitaNonTrovataException, ValidazioneException, PersistenzaException {
  * @throws ConflittoPrenotazioneException   Se i nuovi parametri temporali causano un conflitto d'orario.
  * @throws PersistenzaException             Se si verifica un errore di I/O durante il salvataggio su file.
  */
-public void modificaPrenotazioneSingola(Prenotazione p){ }
+public void modificaPrenotazioneSingola(Prenotazione p)
+throws EntitaNonTrovataException, ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
+    Prenotazione esistente = null;
+    for (Prenotazione corr : archivio.getPrenotazioni()) {
+        if (corr.getId().equals(p.getId())) {
+            esistente = corr;
+            break;
+        }
+    }
+    if (esistente == null) {
+        throw new EntitaNonTrovataException("Prenotazione da modificare non trovata con ID: " + p.getId());
+    }
+
+    LocalDateTime adesso = LocalDateTime.now(clock);
+    if (esistente.isInCorso(adesso) || esistente.isConclusa(adesso)) {
+        throw new ValidazioneException("Non è possibile modificare una prenotazione già in corso o conclusa.");
+    }
+
+    validatore.validaPrenotazione(p);
+    gestoreConflitti.verificaConflitti(archivio.getPrenotazioni(), p, p.getId());
+
+    List<Prenotazione> vecchia = new ArrayList<>();
+    vecchia.add(esistente);
+    List<Prenotazione> nuova = new ArrayList<>();
+    nuova.add(p);
+
+    archivio.rimuoviPrenotazioni(vecchia);
+    archivio.aggiungiPrenotazioni(nuova);
+
+    try {
+        repo.salvaArchivio(archivio);
+    } catch (PersistenzaException e) {
+        archivio.rimuoviPrenotazioni(nuova);
+        archivio.aggiungiPrenotazioni(vecchia);
+        throw e;
+    }
+}
 /**
  * @brief Modifica l'occorrenza selezionata e tutte le occorrenze future di una serie ricorrente.
  * 
