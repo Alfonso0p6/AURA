@@ -51,8 +51,6 @@ public class Aula {
         this.edificio = (edificio == null) ? null : edificio.trim();
         this.piano = piano;
         this.capienza = capienza;
-
-        new ValidatoreDominio().validaAula(this);
      }
     
     /**
@@ -66,7 +64,7 @@ public class Aula {
      * @param[in] codice Stringa rappresentante il codice da normalizzare.
      * @return Il codice normalizzato in maiuscolo senza spazi ai bordi.
      */
-    public static String normalizzaCodice(String codice) { 
+    public static String normalizzaCodice(String codice){ 
         if (codice == null || codice.trim().isEmpty()) {
             throw new IllegalArgumentException("Il codice da normalizzare non può essere nullo o vuoto.");
         }
@@ -78,7 +76,7 @@ public class Aula {
      * @return Codice normalizzato in maiuscolo dell'aula.
      */
     public String getCodice() { 
-        return codice;
+        return this.codice;
     }
 
     /**
@@ -86,7 +84,7 @@ public class Aula {
      * @return Nome dell'aula.
      */
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
     /**
@@ -106,7 +104,7 @@ public class Aula {
      * @return Denominazione dell'edificio.
      */
     public String getEdificio() { 
-        return edificio;
+        return this.edificio;
     }
 
     /**
@@ -115,9 +113,6 @@ public class Aula {
      * @param[in] edificio Nuovo edificio da assegnare all'aula.
      */
     public void setEdificio(String edificio) {
-        if (edificio == null || edificio.trim().isEmpty()) {
-            throw new IllegalArgumentException("L'edificio dell'aula non può essere nullo o vuoto.");
-        }
         this.edificio = edificio.trim();
     }
 
@@ -126,7 +121,7 @@ public class Aula {
      * @return Numero del piano.
      */
     public int getPiano() { 
-        return piano;
+        return this.piano;
     }
 
     /**
@@ -142,7 +137,7 @@ public class Aula {
      * @return Numero massimo di posti disponibili.
      */
     public int getCapienza() { 
-        return capienza;
+        return this.capienza;
     }
 
     /**
@@ -151,9 +146,6 @@ public class Aula {
      * @param[in] capienza Nuova capienza massima (strettamente positiva).
      */
     public void setCapienza(int capienza) { 
-        if (capienza <= 0) {
-            throw new IllegalArgumentException("La capienza dell'aula deve essere strettamente maggiore di zero.");
-        }
         this.capienza = capienza;
     }
 
@@ -175,7 +167,7 @@ public class Aula {
             return false;
         }
         Aula aula = (Aula) o;
-        return Objects.equals(codice, aula.codice);
+        return Objects.equals(this.codice, aula.codice);
     }
 
     /**
@@ -184,7 +176,7 @@ public class Aula {
      */
     @Override
     public int hashCode() { 
-        return Objects.hash(codice);
+        return Objects.hashCode(codice);
     }
 
     /**
