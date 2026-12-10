@@ -159,64 +159,113 @@ public class AulaController {
         }
     }
 
-    /**
-     * @brief Gestisce l'evento di inserimento di una nuova aula dal form laterale.
+/**
+     * @brief Gestisce l'inserimento di una nuova aula dal form laterale.
      *
-     * Legge i valori dai campi di input, costruisce l'oggetto Aula, invoca
-     * AulaService.aggiungiAula() e traduce eventuali DominioException in
-     * messaggi di errore visivi per l'operatore.
+     * @pre aulaService != null
      */
     public void onInserisciAula() {
-        if (!verificaServizio()) {
-            return;
-        }
         try {
             Aula nuova = costruisciAulaDaForm(null);
+            if (nuova == null) {
+                return;
+            }
+
             this.aulaService.aggiungiAula(nuova);
+            mostraInfo("Inserimento completato", "Aula inserita con successo.");
             aggiornaVistaDopoOperazione();
+        } catch (ValidazioneException e) {
+            mostraErrore("Dati non validi", e.getMessage());
         } catch (PersistenzaException e) {
-            mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
-        } catch (DominioException | IllegalArgumentException e) {
-            mostraAvviso(Alert.AlertType.ERROR, "Errore di validazione", e.getMessage());
+            mostraErrore("Errore di salvataggio", e.getMessage());
+        } catch (DominioException e) {
+            mostraErrore("Errore", e.getMessage());
         }
     }
 
-    /**
-     * @brief Gestisce l'evento di modifica dei dati dell'aula selezionata.
+/**
+     * @brief Gestisce la modifica dei dati dell'aula selezionata.
      *
-     * Acquisisce i campi aggiornati dal pannello dettagli, invoca
-     * AulaService.modificaAula() e aggiorna la tabella o mostra un avviso
-     * in caso di errore di validazione, entità non trovata o errore di I/O.
+     * @pre aulaService != null
      */
     public void onModificaAula() {
-        if (!verificaServizio()) {
-            return;
-        }
-        Aula selezionata = (this.tblAule != null) ? this.tblAule.getSelectionModel().getSelectedItem() : null;
+        Aula selezionata = this.tblAule.getSelectionModel().getSelectedItem();
         if (selezionata == null) {
-            mostraAvviso(Alert.AlertType.WARNING, "Nessuna selezione", "Seleziona un'aula da modificare.");
+            mostraErrore("Nessuna selezione", "Seleziona un'aula dalla tabella.");
             return;
         }
+
         try {
-            Aula aggiornata = costruisciAulaDaForm(selezionata.getCodice());
-            this.aulaService.modificaAula(aggiornata);
+            Aula modificata = costruisciAulaDaForm(selezionata.getCodice());
+            if (modificata == null) {
+                return;
+            }
+
+            this.aulaService.modificaAula(modificata);
+            mostraInfo("Modifica completata", "Aula aggiornata con successo.");
             aggiornaVistaDopoOperazione();
+        } catch (EntitaNonTrovataException e) {
+            mostraErrore("Aula non trovata", e.getMessage());
+        } catch (ValidazioneException e) {
+            mostraErrore("Dati non validi", e.getMessage());
         } catch (PersistenzaException e) {
-            mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
-        } catch (DominioException | IllegalArgumentException e) {
-            mostraAvviso(Alert.AlertType.ERROR, "Errore di validazione", e.getMessage());
+            mostraErrore("Errore di salvataggio", e.getMessage());
+        } catch (DominioException e) {
+            mostraErrore("Errore", e.getMessage());
         }
     }
 
     /**
-     * @brief Gestisce l'evento di eliminazione dell'aula selezionata nella tabella.
+     * @brief Gestisce il clic sul pulsante "Elimina" richiedendo conferma prima di cancellare l'aula.
      *
-     * Verifica preventivamente tramite PrenotazioneService.getPrenotazioniFiltrate()
-     * la presenza di prenotazioni collegate; se presenti, richiede conferma
-     * esplicita dell'eliminazione a cascata tramite finestra di dialogo prima di
-     * invocare AulaService.cancellaAula().
+     * Verifica preventivamente tramite PrenotazioneService la presenza di prenotazioni
+     * associate all'aula e avvisa l'operatore dell'eventuale rimozione a cascata.
      */
-    public void onEliminaAula() { }
+    @FXML
+    public void onEliminaAula() {
+        Aula selezionata = this.tblAule.getSelectionModel().getSelectedItem();
+        if (selezionata == null) {
+            mostraErrore("Nessuna selezione", "Seleziona prima un'aula da eliminare dalla tabella.");
+            return;
+        }
+
+        String codiceNorm = Aula.normalizzaCodice(selezionata.getCodice());
+        int collegate = contaPrenotazioniAssociate(codiceNorm);
+
+        Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
+        conferma.setTitle("Conferma eliminazione");
+        conferma.setHeaderText(null);
+        if (collegate > 0) {
+            conferma.setContentText("L'aula " + codiceNorm + " ha " + collegate
+                    + " prenotazione/i associata/e che verranno eliminate a cascata.\nVuoi procedere comunque?");
+        } else {
+            conferma.setContentText("Vuoi eliminare definitivamente l'aula " + codiceNorm + "?");
+        }
+
+        Optional<ButtonType> esito = conferma.showAndWait();
+        if (!esito.isPresent() || esito.get() != ButtonType.OK) {
+            return;
+        }
+
+        try {
+            int rimosse = this.aulaService.cancellaAula(codiceNorm);
+            if (rimosse > 0) {
+                mostraInfo("Eliminazione completata",
+                        "Aula eliminata insieme a " + rimosse + " prenotazione/i associata/e.");
+            } else {
+                mostraInfo("Eliminazione completata", "Aula eliminata con successo.");
+            }
+            aggiornaVistaDopoOperazione();
+        } catch (EntitaNonTrovataException e) {
+            mostraErrore("Aula non trovata", e.getMessage());
+        } catch (ValidazioneException e) {
+            mostraErrore("Operazione non consentita", e.getMessage());
+        } catch (PersistenzaException e) {
+            mostraErrore("Errore di salvataggio", e.getMessage());
+        } catch (DominioException e) {
+            mostraErrore("Errore", e.getMessage());
+        }
+    }
 
     /**
      * @brief Filtra le aule visualizzate nella tabella in base ai criteri inseriti nella barra di ricerca.
