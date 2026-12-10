@@ -26,8 +26,6 @@
                         <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
                      </padding>
                   </TextField>
-                  <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnCerca" mnemonicParsing="false" onAction="#onFiltraDocenti" text="Cerca" />
                   <Button fx:id="btnAzzeraFiltri" mnemonicParsing="false" onAction="#onAzzeraFiltri" text="Azzera Filtri" />
                </children>
             </HBox>

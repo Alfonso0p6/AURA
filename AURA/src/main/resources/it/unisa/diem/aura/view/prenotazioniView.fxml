@@ -12,7 +12,6 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
@@ -40,7 +39,6 @@
                         <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
                      </padding>
                   </TextField>
-                  <Region HBox.hgrow="ALWAYS" />
                   <Button fx:id="btnAzzeraFiltri" mnemonicParsing="false" onAction="#onAzzeraFiltri" text="Azzera Filtri" />
                </children>
             </HBox>
@@ -132,11 +130,11 @@
                <children>
                   <HBox spacing="10.0">
                      <children>
-                        <Button fx:id="btnSalva" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSalvaPrenotazione" prefWidth="100.0" styleClass="btn-save" text="Salva" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnAnnulla" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onAnnulla" prefWidth="100.0" text="Annulla" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnSalva" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSalvaPrenotazione" styleClass="btn-save" text="Salva" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnAnnulla" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onAnnulla" text="Annulla" HBox.hgrow="ALWAYS" />
                      </children>
                   </HBox>
-                  <Button fx:id="btnElimina" disable="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onEliminaPrenotazione" styleClass="btn-delete" text="Elimina" />
+                  <Button fx:id="btnElimina" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onEliminaPrenotazione" styleClass="btn-delete" text="Elimina" />
                </children>
             </VBox>
          </children>
