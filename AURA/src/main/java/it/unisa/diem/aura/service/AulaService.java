@@ -213,4 +213,30 @@ public class AulaService {
         tutte.sort(Comparator.comparing(Aula::getCodice));
         return tutte;
     }
+
+    /**
+     * @brief Cerca un'aula tramite codice oppure nome esatto, senza distinzione
+     * tra maiuscole e minuscole.
+     *
+     * @param[in] riferimento Codice o nome dell'aula.
+     * @return L'aula corrispondente oppure null se non esiste.
+     */
+    public Aula cercaAulaPerRiferimentoEsatto(String riferimento) {
+        if (riferimento == null || riferimento.trim().isEmpty()) {
+            return null;
+        }
+
+        String input = riferimento.trim();
+        Aula perCodice = archivio.getAule().get(Aula.normalizzaCodice(input));
+        if (perCodice != null) {
+            return perCodice;
+        }
+
+        for (Aula aula : getTutteAule()) {
+            if (aula.getNome().equalsIgnoreCase(input)) {
+                return aula;
+            }
+        }
+        return null;
+    }
 }

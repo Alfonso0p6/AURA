@@ -191,5 +191,19 @@ public class DocenteService {
         Collections.sort(tutti);
         return tutti;
     }
+
+    /**
+     * @brief Cerca un docente tramite indirizzo e-mail esatto, ignorando
+     * maiuscole e spazi esterni.
+     *
+     * @param[in] email Indirizzo e-mail da cercare.
+     * @return Il docente corrispondente oppure null se non esiste.
+     */
+    public Docente cercaDocentePerEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return null;
+        }
+        return this.archivio.getDocenti().get(Docente.normalizzaEmail(email));
+    }
 }
 

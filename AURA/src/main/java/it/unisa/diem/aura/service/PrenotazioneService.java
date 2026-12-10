@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -94,6 +95,7 @@ public class PrenotazioneService {
     public void inserisciPrenotazioneSingola(Prenotazione p)
             throws ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
         validatore.validaPrenotazione(p);
+        verificaRiferimentiInArchivio(p);
         gestoreConflitti.verificaConflitti(archivio.getPrenotazioni(), p, null);
 
         List<Prenotazione> daAggiungere = new ArrayList<>();
@@ -120,7 +122,7 @@ public class PrenotazioneService {
      * @pre dataFineSerie != null && !dataFineSerie.isBefore(base.getData())
      *
      * @param[in] base Prenotazione modello da cui ricavare aula, docente,
-     * attivitò e fascia oraria.
+     * attività e fascia oraria.
      * @param[in] dataFineSerie Data limite entro cui generare le occorrenze
      * settimanali.
      * @return Identificativo univoco (idSerie) assegnato a tutte le occorrenze
@@ -134,6 +136,16 @@ public class PrenotazioneService {
      */
     public String inserisciPrenotazioneRicorrente(Prenotazione base, LocalDate dataFineSerie)
             throws ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
+        if (base == null) {
+            throw new ValidazioneException("La prenotazione di base non può essere nulla.");
+        }
+        validatore.validaAula(base.getAula());
+        validatore.validaDocente(base.getDocente());
+        verificaRiferimentiInArchivio(base);
+        if (base.getData() == null) {
+            throw new ValidazioneException("La data della prenotazione è obbligatoria.");
+        }
+
         if (dataFineSerie == null || dataFineSerie.isBefore(base.getData())) {
             throw new ValidazioneException("La data di fine serie non può essere precedente alla data iniziale.");
         }
@@ -199,15 +211,68 @@ public class PrenotazioneService {
      */
     public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine, String nome, String codice, Integer capienzaMin)
             throws ValidazioneException {
+        return cercaAuleDisponibili(data, inizio, fine, nome, codice, capienzaMin, null, null, null);
+    }
+
+    /**
+     * @brief Cerca aule disponibili per una data o per tutte le occorrenze
+     * settimanali fino alla fine specificata, applicando un filtro testuale
+     * opzionale e ignorando la prenotazione modificata e la sua serie futura.
+     *
+     * @param[in] data Data iniziale della ricerca.
+     * @param[in] inizio Orario di inizio dell'intervallo.
+     * @param[in] fine Orario di fine dell'intervallo.
+     * @param[in] nome Filtro parziale sul nome dell'aula.
+     * @param[in] codice Filtro parziale sul codice dell'aula.
+     * @param[in] capienzaMin Capienza minima richiesta.
+     * @param[in] dataFineSerie Data limite inclusiva per la ricerca settimanale,
+     * oppure null per una singola data.
+     * @param[in] testoFiltro Filtro parziale su codice o nome dell'aula.
+     * @param[in] prenotazioneModificata Prenotazione selezionata in modifica,
+     * oppure null durante un inserimento.
+     * @return Aule libere in tutte le date richieste e corrispondenti ai filtri.
+     * @throws ValidazioneException Se l'intervallo, la capienza o la data finale
+     * non sono validi.
+     */
+    public List<Aula> cercaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine,
+            String nome, String codice, Integer capienzaMin, LocalDate dataFineSerie,
+            String testoFiltro, Prenotazione prenotazioneModificata)
+            throws ValidazioneException {
         if (data == null || inizio == null || fine == null || !inizio.isBefore(fine)) {
             throw new ValidazioneException("Intervallo temporale non valido per la ricerca.");
         }
-        if (capienzaMin != null && capienzaMin < 0) {
-            throw new ValidazioneException("La capienza minima non può essere negativa.");
+        if (dataFineSerie != null && dataFineSerie.isBefore(data)) {
+            throw new ValidazioneException("La data di fine serie non può precedere la data iniziale.");
+        }
+        LocalDateTime adesso = LocalDateTime.now(clock);
+        LocalDate oggi = adesso.toLocalDate();
+        if (data.isBefore(oggi) || (data.isEqual(oggi)
+                && LocalDateTime.of(data, inizio).isBefore(adesso))) {
+            throw new ValidazioneException("La data o l'ora di inizio della ricerca non possono essere nel passato.");
+        }
+        if (capienzaMin != null && capienzaMin <= 0) {
+            throw new ValidazioneException("La capienza minima deve essere strettamente maggiore di zero.");
         }
 
         String filtroNome = (nome != null && !nome.trim().isEmpty()) ? nome.trim().toLowerCase(Locale.ROOT) : null;
         String filtroCodice = (codice != null && !codice.trim().isEmpty()) ? codice.trim().toUpperCase(Locale.ROOT) : null;
+        String filtroTesto = (testoFiltro != null && !testoFiltro.trim().isEmpty())
+                ? testoFiltro.trim().toLowerCase(Locale.ROOT) : null;
+
+        List<Prenotazione> prenotazioniDaControllare = new ArrayList<>();
+        for (Prenotazione esistente : archivio.getPrenotazioni()) {
+            boolean daEscludere = prenotazioneModificata != null
+                    && Objects.equals(esistente.getId(), prenotazioneModificata.getId());
+            if (!daEscludere && dataFineSerie != null && prenotazioneModificata != null
+                    && prenotazioneModificata.isRicorrente()
+                    && Objects.equals(esistente.getIdSerie(), prenotazioneModificata.getIdSerie())
+                    && !esistente.getData().isBefore(prenotazioneModificata.getData())) {
+                daEscludere = true;
+            }
+            if (!daEscludere) {
+                prenotazioniDaControllare.add(esistente);
+            }
+        }
 
         List<Aula> disponibili = new ArrayList<>();
 
@@ -218,10 +283,30 @@ public class PrenotazioneService {
             if (filtroCodice != null && !aula.getCodice().toUpperCase(Locale.ROOT).contains(filtroCodice)) {
                 continue;
             }
+            if (filtroTesto != null
+                    && !aula.getCodice().toLowerCase(Locale.ROOT).contains(filtroTesto)
+                    && !aula.getNome().toLowerCase(Locale.ROOT).contains(filtroTesto)) {
+                continue;
+            }
             if (capienzaMin != null && aula.getCapienza() < capienzaMin) {
                 continue;
             }
-            if (gestoreConflitti.isAulaDisponibile(archivio.getPrenotazioni(), aula, data, inizio, fine)) {
+
+            boolean disponibileInTutteLeDate = true;
+            LocalDate dataCorrente = data;
+            while (true) {
+                if (!gestoreConflitti.isAulaDisponibile(
+                        prenotazioniDaControllare, aula, dataCorrente, inizio, fine)) {
+                    disponibileInTutteLeDate = false;
+                    break;
+                }
+                if (dataFineSerie == null || dataCorrente.plusWeeks(1).isAfter(dataFineSerie)) {
+                    break;
+                }
+                dataCorrente = dataCorrente.plusWeeks(1);
+            }
+
+            if (disponibileInTutteLeDate) {
                 disponibili.add(aula);
             }
         }
@@ -307,6 +392,10 @@ public class PrenotazioneService {
      */
     public void cancellaPrenotazioneSingola(String id)
             throws EntitaNonTrovataException, ValidazioneException, PersistenzaException {
+        if (id == null || id.trim().isEmpty()) {
+            throw new ValidazioneException("L'identificativo della prenotazione è obbligatorio.");
+        }
+
         Prenotazione target = null;
         for (Prenotazione p : archivio.getPrenotazioni()) {
             if (p.getId().equals(id)) {
@@ -358,6 +447,10 @@ public class PrenotazioneService {
      */
     public int cancellaPrenotazioniFutureSerie(String idPrenotazione)
             throws EntitaNonTrovataException, ValidazioneException, PersistenzaException {
+        if (idPrenotazione == null || idPrenotazione.trim().isEmpty()) {
+            throw new ValidazioneException("L'identificativo della prenotazione è obbligatorio.");
+        }
+
         Prenotazione riferimento = null;
         for (Prenotazione p : archivio.getPrenotazioni()) {
             if (p.getId().equals(idPrenotazione)) {
@@ -414,8 +507,8 @@ public class PrenotazioneService {
      * dell'occorrenza da modificare.
      * @throws EntitaNonTrovataException Se la prenotazione da modificare non
      * esiste in archivio.
-     * @throws ValidazioneException Se i nuovi dati non sono validi o l'evento è
-     * in corso/concluso.
+     * @throws ValidazioneException Se i nuovi dati non sono validi, l'evento è
+     * concluso o si modificano i parametri temporali mentre è in corso.
      * @throws ConflittoPrenotazioneException Se i nuovi parametri temporali
      * causano un conflitto d'orario.
      * @throws PersistenzaException Se si verifica un errore di I/O durante il
@@ -423,6 +516,10 @@ public class PrenotazioneService {
      */
     public void modificaPrenotazioneSingola(Prenotazione p)
             throws EntitaNonTrovataException, ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
+        if (p == null) {
+            throw new ValidazioneException("La prenotazione da modificare non può essere nulla.");
+        }
+
         Prenotazione esistente = null;
         for (Prenotazione corr : archivio.getPrenotazioni()) {
             if (corr.getId().equals(p.getId())) {
@@ -435,12 +532,25 @@ public class PrenotazioneService {
         }
 
         LocalDateTime adesso = LocalDateTime.now(clock);
-        if (esistente.isInCorso(adesso) || esistente.isConclusa(adesso)) {
-            throw new ValidazioneException("Non è possibile modificare una prenotazione già in corso o conclusa.");
+        if (esistente.isConclusa(adesso)) {
+            throw new ValidazioneException("Non è possibile modificare una prenotazione già conclusa.");
+        }
+        boolean inCorso = esistente.isInCorso(adesso);
+        if (inCorso && (!Objects.equals(esistente.getData(), p.getData())
+                || !Objects.equals(esistente.getOraInizio(), p.getOraInizio())
+                || !Objects.equals(esistente.getOraFine(), p.getOraFine()))) {
+            throw new ValidazioneException(
+                    "Per una prenotazione in corso non è possibile modificare data e orari.");
         }
 
-        validatore.validaPrenotazione(p);
+        if (inCorso) {
+            validatore.validaPrenotazioneInCorso(p);
+        } else {
+            validatore.validaPrenotazione(p);
+        }
+        verificaRiferimentiInArchivio(p);
         gestoreConflitti.verificaConflitti(archivio.getPrenotazioni(), p, p.getId());
+        p.setIdSerie(null);
 
         List<Prenotazione> vecchia = new ArrayList<>();
         vecchia.add(esistente);
@@ -479,7 +589,8 @@ public class PrenotazioneService {
      * @throws EntitaNonTrovataException Se la prenotazione di riferimento non
      * esiste in archivio.
      * @throws ValidazioneException Se i dati aggiornati o la nuova data di fine
-     * non sono validi.
+     * non sono validi, oppure si modificano i parametri temporali di
+     * un'occorrenza in corso.
      * @throws ConflittoPrenotazioneException Se almeno una nuova occorrenza
      * genera conflitti orari.
      * @throws PersistenzaException Se si verifica un errore di I/O durante il
@@ -487,8 +598,8 @@ public class PrenotazioneService {
      */
     public void modificaPrenotazioniFutureSerie(Prenotazione pModificata, LocalDate dataFineNuova)
             throws EntitaNonTrovataException, ValidazioneException, ConflittoPrenotazioneException, PersistenzaException {
-        if (dataFineNuova == null || dataFineNuova.isBefore(pModificata.getData())) {
-            throw new ValidazioneException("La nuova data di fine serie non può essere precedente alla data di partenza.");
+        if (pModificata == null) {
+            throw new ValidazioneException("La prenotazione da modificare non può essere nulla.");
         }
 
         Prenotazione riferimento = null;
@@ -506,8 +617,26 @@ public class PrenotazioneService {
         }
 
         LocalDateTime adesso = LocalDateTime.now(clock);
-        if (riferimento.isInCorso(adesso) || riferimento.isConclusa(adesso)) {
-            throw new ValidazioneException("Non è possibile modificare un'occorrenza già in corso o conclusa.");
+        if (riferimento.isConclusa(adesso)) {
+            throw new ValidazioneException("Non è possibile modificare un'occorrenza già conclusa.");
+        }
+        boolean riferimentoInCorso = riferimento.isInCorso(adesso);
+        if (riferimentoInCorso && (!Objects.equals(riferimento.getData(), pModificata.getData())
+                || !Objects.equals(riferimento.getOraInizio(), pModificata.getOraInizio())
+                || !Objects.equals(riferimento.getOraFine(), pModificata.getOraFine()))) {
+            throw new ValidazioneException(
+                    "Per un'occorrenza in corso non è possibile modificare data e orari.");
+        }
+        if (riferimentoInCorso) {
+            validatore.validaPrenotazioneInCorso(pModificata);
+        } else {
+            validatore.validaPrenotazione(pModificata);
+        }
+        verificaRiferimentiInArchivio(pModificata);
+
+        if (dataFineNuova == null || pModificata.getData() == null
+                || dataFineNuova.isBefore(pModificata.getData())) {
+            throw new ValidazioneException("La nuova data di fine serie non può essere precedente alla data di partenza.");
         }
 
         String idSerie = riferimento.getIdSerie();
@@ -516,12 +645,13 @@ public class PrenotazioneService {
         List<Prenotazione> vecchieFuture = new ArrayList<>();
         for (Prenotazione p : archivio.getPrenotazioni()) {
             if (idSerie.equals(p.getIdSerie()) && !p.getData().isBefore(dataTaglio)) {
-                if (p.isInCorso(adesso) || p.isConclusa(adesso)) {
-                    throw new ValidazioneException("Una delle occorrenze da modificare è già in corso o conclusa.");
+                if (p.isConclusa(adesso)) {
+                    throw new ValidazioneException("Una delle occorrenze da modificare è già conclusa.");
                 }
                 vecchieFuture.add(p);
             }
         }
+        Collections.sort(vecchieFuture);
 
         List<Prenotazione> prenotazioniResidue = new ArrayList<>(archivio.getPrenotazioni());
         prenotazioniResidue.removeAll(vecchieFuture);
@@ -530,8 +660,11 @@ public class PrenotazioneService {
         LocalDate dataCorrente = pModificata.getData();
 
         while (!dataCorrente.isAfter(dataFineNuova)) {
+            String id = nuoveFuture.size() < vecchieFuture.size()
+                    ? vecchieFuture.get(nuoveFuture.size()).getId()
+                    : UUID.randomUUID().toString();
             Prenotazione nuovaOcc = new Prenotazione(
-                    UUID.randomUUID().toString(),
+                    id,
                     idSerie,
                     pModificata.getAula(),
                     pModificata.getDocente(),
@@ -541,7 +674,11 @@ public class PrenotazioneService {
                     pModificata.getOraInizio(),
                     pModificata.getOraFine()
             );
-            validatore.validaPrenotazione(nuovaOcc);
+            if (riferimentoInCorso && nuovaOcc.isInCorso(adesso)) {
+                validatore.validaPrenotazioneInCorso(nuovaOcc);
+            } else {
+                validatore.validaPrenotazione(nuovaOcc);
+            }
             gestoreConflitti.verificaConflitti(prenotazioniResidue, nuovaOcc, null);
             nuoveFuture.add(nuovaOcc);
 
@@ -557,6 +694,19 @@ public class PrenotazioneService {
             archivio.rimuoviPrenotazioni(nuoveFuture);
             archivio.aggiungiPrenotazioni(vecchieFuture);
             throw e;
+        }
+    }
+
+    private void verificaRiferimentiInArchivio(Prenotazione prenotazione)
+            throws EntitaNonTrovataException {
+        String codiceAula = prenotazione.getAula().getCodice();
+        if (!archivio.getAule().containsKey(codiceAula)) {
+            throw new EntitaNonTrovataException("Aula non presente in archivio: " + codiceAula);
+        }
+
+        String emailDocente = prenotazione.getDocente().getEmail();
+        if (!archivio.getDocenti().containsKey(emailDocente)) {
+            throw new EntitaNonTrovataException("Docente non presente in archivio: " + emailDocente);
         }
     }
 
