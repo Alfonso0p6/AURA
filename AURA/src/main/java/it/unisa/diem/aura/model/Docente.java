@@ -34,10 +34,9 @@ public class Docente implements Comparable<Docente>{
     *
     */
     public Docente(String nome, String cognome, String email){
-        this.nome = nome;
-        this.cognome = cognome;
-        this.email = email;
-        new ValidatoreDominio().validaDocente(this); 
+        this.nome = (nome == null) ? null : nome.trim();
+        this.cognome = (cognome == null) ? null : cognome.trim();
+        this.email = normalizzaEmail(email);
     }
     /**
      * @brief Normalizza l'indirizzo e-mail rimuovendo gli spazi superflui e convertendolo in minuscolo.
@@ -66,7 +65,10 @@ public class Docente implements Comparable<Docente>{
      * @param[in] nome Nuovo nome del docente.
      */
     public void setNome(String nome) {
-        this.nome = nome;
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il nome del docente non può essere nullo o vuoto.");
+        }
+        this.nome = nome.trim();
     }
 
     /**
@@ -83,7 +85,10 @@ public class Docente implements Comparable<Docente>{
      * @param[in] cognome Nuovo cognome del docente.
      */
     public void setCognome(String cognome){
-        this.cognome = cognome;
+        if (cognome == null || cognome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il cognome del docente non può essere nullo o vuoto.");
+        }
+        this.cognome = cognome.trim();
     }
 
     /**
