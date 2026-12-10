@@ -117,7 +117,7 @@ public class DocenteService {
     public int cancellaDocente(String email) throws EntitaNonTrovataException, PersistenzaException{
        
         if (email == null || email.trim().isEmpty()) {
-            throw new IllegalArgumentException("L'e-mail del docente non può essere nulla o vuota.");
+            throw new ValidazioneException("L'e-mail del docente non può essere nulla o vuota.");
         }
 
         String chiave = Docente.normalizzaEmail(email);
@@ -126,30 +126,20 @@ public class DocenteService {
             throw new EntitaNonTrovataException("Docente non trovato con e-mail: " + email);
         }
 
-        List<Prenotazione> prenotazioniAssociate = new ArrayList<>();
-        for (Prenotazione p : this.archivio.getPrenotazioni()) {
-            String emailPrenotazione = Docente.normalizzaEmail(p.getEmailDocente());
-            if (Objects.equals(chiave, emailPrenotazione)) {
-                prenotazioniAssociate.add(p);
-            }
-        }
-
         this.archivio.getDocenti().remove(chiave);
-        if (!prenotazioniAssociate.isEmpty()) {
-            this.archivio.rimuoviPrenotazioni(prenotazioniAssociate);
-        }
+        List<Prenotazione> prenotazioniRimosse = this.archivio.rimuoviPrenotazioniDiDocente(chiave);
 
         try {
             this.repo.salvaArchivio(this.archivio);
         } catch (PersistenzaException e) {
             this.archivio.getDocenti().put(chiave, rimosso);
-            if (!prenotazioniAssociate.isEmpty()) {
-                this.archivio.aggiungiPrenotazioni(prenotazioniAssociate);
+            if (!prenotazioniRimosse.isEmpty()) {
+                this.archivio.aggiungiPrenotazioni(prenotazioniRimosse);
             }
             throw e;
         }
 
-        return prenotazioniAssociate.size();
+        return prenotazioniRimosse.size();
     }
 
     /**
@@ -168,10 +158,17 @@ public class DocenteService {
         List<Docente> risultati = new ArrayList<>();
 
         for (Docente d : this.archivio.getDocenti().values()) {
-            String cognome = (d.getCognome() != null) ? d.getCognome().toLowerCase(Locale.ROOT) : "";
-            String email = (d.getEmail() != null) ? d.getEmail().toLowerCase(Locale.ROOT) : "";
+            String nome = (d.getNome() != null) ? d.getNome().trim().toLowerCase(Locale.ROOT) : "";
+            String cognome = (d.getCognome() != null) ? d.getCognome().trim().toLowerCase(Locale.ROOT) : "";
+            String email = (d.getEmail() != null) ? d.getEmail().trim().toLowerCase(Locale.ROOT) : "";
+            String nomeCognome = (nome + " " + cognome).trim();
+            String cognomeNome = (cognome + " " + nome).trim();
 
-            if (cognome.contains(filtro) || email.contains(filtro)) {
+            if (nome.contains(filtro)
+                    || cognome.contains(filtro)
+                    || email.contains(filtro)
+                    || nomeCognome.contains(filtro)
+                    || cognomeNome.contains(filtro)) {
                 risultati.add(d);
             }
         }
