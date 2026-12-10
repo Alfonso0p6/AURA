@@ -106,7 +106,7 @@
     -fx-border-color: #CBD5E1;
     -fx-border-width: 1px;
     -fx-border-radius: 8px;
-    -fx-padding: 1px;
+    -fx-padding: 0;
 }
 
 .combo-box:hover,
@@ -125,10 +125,36 @@
     -fx-background-color: transparent;
     -fx-border-width: 0;
     -fx-effect: null;
-    -fx-padding: 6px 10px 6px 10px;
+    -fx-padding: 6px 8px 6px 10px;
 }
 
-.date-picker > .arrow-button,
+.date-picker > .arrow-button {
+    -fx-background-color: #F8FAFC;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 7px 7px 0;
+    -fx-border-color: transparent transparent transparent #E2E8F0;
+    -fx-border-width: 0 0 0 1px;
+    -fx-padding: 0 8px 0 8px;
+    -fx-min-width: 30px;
+    -fx-pref-width: 30px;
+    -fx-max-width: 30px;
+    -fx-cursor: hand;
+}
+
+.date-picker > .arrow-button:hover {
+    -fx-background-color: #E2E8F0;
+}
+
+.date-picker > .arrow-button > .arrow {
+    -fx-background-color: #334155;
+    -fx-background-insets: 0;
+    -fx-padding: 5px;
+}
+
+.date-picker > .arrow-button:hover > .arrow {
+    -fx-background-color: #0F172A;
+}
+
 .combo-box > .arrow-button {
     -fx-background-color: transparent;
     -fx-background-radius: 0 7px 7px 0;
@@ -136,12 +162,10 @@
     -fx-cursor: hand;
 }
 
-.date-picker > .arrow-button:hover,
 .combo-box > .arrow-button:hover {
     -fx-background-color: #F1F5F9;
 }
 
-.date-picker > .arrow-button > .arrow,
 .combo-box > .arrow-button > .arrow {
     -fx-background-color: #475569;
 }
@@ -160,7 +184,45 @@
     -fx-effect: dropshadow(three-pass-box, rgba(15, 23, 42, 0.12), 10, 0, 0, 4);
 }
 
-/* DatePicker Calendar Popup */
+/* --------------------------------------------------------------------------
+   Stato di errore per i campi del form (bordo rosso)
+   -------------------------------------------------------------------------- */
+.text-field.input-error,
+.combo-box.input-error,
+.date-picker.input-error {
+    -fx-background-color: #FEF2F2;
+    -fx-border-color: #DC2626;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.text-field.input-error:hover,
+.combo-box.input-error:hover,
+.date-picker.input-error:hover {
+    -fx-border-color: #B91C1C;
+}
+
+.text-field.input-error:focused,
+.combo-box.input-error:focused,
+.date-picker.input-error:focused {
+    -fx-border-color: #DC2626;
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(three-pass-box, rgba(220, 38, 38, 0.25), 6, 0, 0, 0);
+}
+
+.date-picker.input-error > .arrow-button {
+    -fx-background-color: #FEE2E2;
+    -fx-border-color: transparent transparent transparent #FECACA;
+}
+
+.date-picker.input-error > .arrow-button > .arrow {
+    -fx-background-color: #B91C1C;
+}
+
+/* --------------------------------------------------------------------------
+   DatePicker Calendar Popup
+   -------------------------------------------------------------------------- */
 .date-picker-popup {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #CBD5E1;
@@ -172,6 +234,7 @@
 .date-picker-popup > .month-year-pane {
     -fx-background-color: #1E293B;
     -fx-background-radius: 7px 7px 0 0;
+    -fx-padding: 6px 8px 6px 8px;
 }
 
 .date-picker-popup > .month-year-pane .label {
@@ -179,9 +242,27 @@
     -fx-font-weight: bold;
 }
 
+.date-picker-popup > .month-year-pane .spinner .button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px 8px 4px 8px;
+    -fx-effect: null;
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > .month-year-pane .spinner .button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+}
+
+.date-picker-popup > .month-year-pane .spinner .button:pressed {
+    -fx-background-color: rgba(255, 255, 255, 0.24);
+}
+
 .date-picker-popup > .month-year-pane .spinner .button .left-arrow,
 .date-picker-popup > .month-year-pane .spinner .button .right-arrow {
     -fx-background-color: #FFFFFF;
+    -fx-padding: 4px 3px 4px 3px;
 }
 
 .date-picker-popup .day-cell:hover {
