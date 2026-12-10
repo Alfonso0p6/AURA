@@ -107,7 +107,17 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public int compareTo(Docente other) {
-        return 0;
+        int cmpCognome = this.cognome.compareToIgnoreCase(other.cognome);
+        if (cmpCognome != 0) {
+            return cmpCognome;
+        }
+
+        int cmpNome = this.nome.compareToIgnoreCase(other.nome);
+        if (cmpNome != 0) {
+            return cmpNome;
+        }
+
+        return this.email.compareToIgnoreCase(other.email);
     }
 
     /**
@@ -117,7 +127,14 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Docente other = (Docente) o;
+        return Objects.equals(this.email, other.email);
     }
 
     /**
