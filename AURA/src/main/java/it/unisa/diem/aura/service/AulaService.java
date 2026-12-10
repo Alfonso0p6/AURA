@@ -145,7 +145,26 @@ public class AulaService {
      * @throws PersistenzaException      Se si verifica un errore durante la scrittura su disco (con rollback completo).
      */
     public int cancellaAula(String codice) {
-        return 0;
+        if (codice == null || codice.trim().isEmpty()) {
+            throw new ValidazioneException("Il codice dell'aula è obbligatorio.");
+        }
+
+        String codiceNormalizzato = Aula.normalizzaCodice(codice);
+        Aula rimossa = archivio.rimuoviAula(codiceNorm);
+        if (rimossa == null) {
+            throw new EntitaNonTrovataException("Aula non trovata con codice: " + codiceNormalizzato);
+        }
+
+        List<Prenotazione> prenotazioniRimosse = archivio.rimuoviPrenotazioniDiAula(codiceNormalizzato);
+
+        try {
+            repo.salvaArchivio(archivio);
+            return prenotazioniRimosse.size();
+        } catch (PersistenzaException e) {
+            archivio.aggiungiAula(rimossa);
+            archivio.aggiungiPrenotazioni(prenotazioniRimosse);
+            throw e;
+        }
     }
 
     /**
