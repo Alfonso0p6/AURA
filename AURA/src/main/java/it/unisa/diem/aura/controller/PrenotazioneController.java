@@ -76,8 +76,6 @@ public class PrenotazioneController {
     private TableColumn<Prenotazione, String> colDocente;
     @FXML
     private TableColumn<Prenotazione, String> colAttivita;
-    @FXML
-    private TableColumn<Prenotazione, String> colSerie;
     
     @FXML
     private DatePicker dpData;
@@ -168,9 +166,6 @@ public class PrenotazioneController {
             String attivita = p.getDenominazione() + " (" + p.getTipoAttivita().name() + ")";
             return new SimpleStringProperty(attivita);
         });
-
-        this.colSerie.setCellValueFactory(cellData ->
-                new SimpleStringProperty(cellData.getValue().isRicorrente() ? "Settimanale" : "Singola"));
     }
     
     /**
