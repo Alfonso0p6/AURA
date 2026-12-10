@@ -300,9 +300,27 @@ public class AulaController {
     }
 
     /**
-     * @brief Ripulisce tutti i campi della barra dei filtri e ripristina l'elenco completo delle aule.
+     * @brief Ripristina i filtri di ricerca e visualizza tutte le aule.
+     *
+     * @pre aulaService != null && auleOsservabili != null
      */
-    public void onAzzeraFiltri() { }
+    @FXML
+    public void onAzzeraFiltri() {
+        this.txtFiltroNome.clear();
+        this.txtFiltroCodice.clear();
+        this.txtFiltroCapienzaMin.clear();
+        this.tblAule.getSelectionModel().clearSelection();
+        pulisciForm();
+        caricaAule();
+    }
+    /**
+     * @brief Annulla l'operazione corrente di inserimento o modifica, deselezionando la riga e ripulendo il form.
+     */
+    @FXML
+    public void onAnnulla() {
+        this.tblAule.getSelectionModel().clearSelection();
+        pulisciForm();
+    }
 
     /**
      * @brief Avvia la ricerca delle aule disponibili in una data e fascia oraria specificate.
