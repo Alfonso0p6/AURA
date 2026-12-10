@@ -6,7 +6,7 @@ import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.ArchivioDati;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.persistence.ArchivioRepository;
-import it.unisa.diem.aura.persistence.TipoArchivio;
+import it.unisa.diem.aura.model.Prenotazione
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -150,7 +150,7 @@ public class AulaService {
         }
 
         String codiceNormalizzato = Aula.normalizzaCodice(codice);
-        Aula rimossa = archivio.rimuoviAula(codiceNorm);
+        Aula rimossa = archivio.rimuoviAula(codiceNormalizzato);
         if (rimossa == null) {
             throw new EntitaNonTrovataException("Aula non trovata con codice: " + codiceNormalizzato);
         }
