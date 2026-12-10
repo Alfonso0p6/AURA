@@ -107,16 +107,53 @@ public class AulaController {
      * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
      */
     public void setMainController(MainController mainController) {
-        
+        this.mainController = Objects.requireNonNull(mainController, "MainController non può essere nullo.");
     }
 
+    /**
+     * @brief Inietta i servizi applicativi necessari al funzionamento del controller.
+     *
+     * @pre aulaService != null && prenotazioneService != null
+     * @param[in] aulaService         Servizio applicativo per la gestione delle aule.
+     * @param[in] prenotazioneService Servizio applicativo per la verifica delle prenotazioni associate.
+     */
+    public void setServices(AulaService aulaService, PrenotazioneService prenotazioneService) {
+        this.aulaService = Objects.requireNonNull(aulaService, "AulaService non può essere nullo.");
+        this.prenotazioneService = Objects.requireNonNull(prenotazioneService, "PrenotazioneService non può essere nullo.");
+        caricaAule();
+    }
     /**
      * @brief Carica l'elenco completo delle aule dal servizio e aggiorna la TableView.
      *
      * @post auleOsservabili contiene tutte le aule presenti nell'archivio.
      */
-    public void caricaAule() { }
-
+    public void caricaAule() {
+        if (this.aulaService == null || this.auleOsservabili == null) {
+            return;
+        }
+        this.auleOsservabili.setAll(this.aulaService.getTutteAule());
+    }
+    /**
+     * @brief Salva una nuova aula o aggiorna quella attualmente selezionata in tabella.
+     */
+    @FXML
+    public void onSalvaAula() {
+        if (this.tblAule != null && this.tblAule.getSelectionModel().getSelectedItem() != null) {
+            onModificaAula();
+        } else {
+            onInserisciAula();
+        }
+    }
+    /**
+     * @brief Annulla la selezione corrente e riporta il form in modalità nuova aula.
+     */
+    @FXML
+    public void onAnnulla() {
+        if (this.tblAule != null) {
+            this.tblAule.getSelectionModel().clearSelection();
+        }
+        impostaModalitaNuovaAula();
+    }
     /**
      * @brief Gestisce l'evento di inserimento di una nuova aula dal form laterale.
      *
