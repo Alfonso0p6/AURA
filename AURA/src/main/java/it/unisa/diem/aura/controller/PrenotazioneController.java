@@ -22,7 +22,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -38,7 +37,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.util.Callback;
 
 /**
  * @class PrenotazioneController
@@ -132,6 +130,8 @@ public class PrenotazioneController {
                 (observable, vecchiaSelezione, nuovaSelezione) -> {
                     if (nuovaSelezione != null) {
                         popolaFormDaPrenotazione(nuovaSelezione);
+                    } else {
+                        pulisciForm();
                     }
                 });
     }
@@ -205,10 +205,21 @@ public class PrenotazioneController {
      */
     public void caricaPrenotazioni() {
         if (this.prenotazioneService == null || this.prenotazioniOsservabili == null) {
-            return;
+        return;
         }
-        List<Prenotazione> tutte = this.prenotazioneService.getPrenotazioniFiltrate(null, null, null);
-        this.prenotazioniOsservabili.setAll(tutte);
+
+        Prenotazione selezionataPrima = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
+        onFiltraPrenotazioni();
+
+        if (selezionataPrima != null) {
+            if (this.prenotazioniOsservabili.contains(selezionataPrima)) {
+                this.tblPrenotazioni.getSelectionModel().select(selezionataPrima);
+            } else {
+                pulisciForm();
+            }
+        } else {
+            onAggiornaAuleDisponibili();
+        }
     }
 
     /**
@@ -381,6 +392,7 @@ public class PrenotazioneController {
      *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
+    @FXML
     public void onFiltraPrenotazioni() {
         if (this.prenotazioneService == null || this.prenotazioniOsservabili == null) {
             return;
@@ -400,6 +412,7 @@ public class PrenotazioneController {
      *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
+    @FXML
     public void onAzzeraFiltri() {
         this.txtCercaPrenotazione.clear();
         this.txtFiltroAula.clear();
