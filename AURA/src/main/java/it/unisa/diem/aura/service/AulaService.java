@@ -71,7 +71,7 @@ public class AulaService {
 
         archivio.aggiungiAula(aula);
         try {
-            repo.salvaArchivio(archivio, TipoArchivio.AULE);
+            repo.salvaArchivio(archivio);
         } catch (PersistenzaException e) {
             archivio.rimuoviAula(codiceNorm);
             throw e;
@@ -93,7 +93,41 @@ public class AulaService {
      * @throws EntitaNonTrovataException Se non esiste alcuna aula con il codice specificato.
      * @throws PersistenzaException      Se il salvataggio su disco fallisce (con rollback in memoria).
      */
-    public void modificaAula(Aula aula) { }
+    public void modificaAula(Aula aula) {
+        if (aula == null) {
+            throw new ValidazioneException("L'aula non può essere nulla.");
+        }
+        validatore.validaAula(aula);
+
+        String codiceNorm = Aula.normalizzaCodice(aula.getCodice());
+        Aula esistente = archivio.getAule().get(codiceNorm);
+        if (esistente == null) {
+            throw new EntitaNonTrovataException("Aula non trovata con codice: " + codiceNorm);
+        }
+
+        String vecchioNome = esistente.getNome();
+        String vecchioEdificio = esistente.getEdificio();
+        int vecchioPiano = esistente.getPiano();
+        int vecchiaCapienza = esistente.getCapienza();
+
+        String nuovoNome = aula.getNome().trim();
+        String nuovoEdificio = aula.getEdificio().trim();
+
+        esistente.setNome(nuovoNome);
+        esistente.setEdificio(nuovoEdificio);
+        esistente.setPiano(aula.getPiano());
+        esistente.setCapienza(aula.getCapienza());
+
+        try {
+            repo.salvaArchivio(archivio);
+        } catch (PersistenzaException e) {
+            esistente.setNome(vecchioNome);
+            esistente.setEdificio(vecchioEdificio);
+            esistente.setPiano(vecchioPiano);
+            esistente.setCapienza(vecchiaCapienza);
+            throw e;
+        }
+    }
 
     /**
      * @brief Elimina un'aula dall'archivio e cancella a cascata tutte le prenotazioni ad essa associate.
