@@ -405,4 +405,59 @@ public class AulaController {
         this.txtCapienza.clear();
         this.btnElimina.setDisable(true);
     }
+
+    /**
+     * @brief Aggiorna la tabella, rimuove la selezione e ripulisce il form dopo un'operazione riuscita.
+     */
+    private void aggiornaVistaDopoOperazione() {
+        this.tblAule.getSelectionModel().clearSelection();
+        pulisciForm();
+        onFiltraAule();
+    }
+
+    /**
+     * @brief Conta le prenotazioni associate al codice aula specificato.
+     *
+     * @param[in] codiceNorm Codice normalizzato dell'aula.
+     * @return Numero di prenotazioni associate all'aula.
+     */
+    private int contaPrenotazioniAssociate(String codiceNorm) {
+        if (this.prenotazioneService == null) {
+            return 0;
+        }
+        int conteggio = 0;
+        List<Prenotazione> filtrate = this.prenotazioneService.getPrenotazioniFiltrate(null, codiceNorm, null);
+        for (Prenotazione p : filtrate) {
+            if (p.getCodiceAula().equalsIgnoreCase(codiceNorm)) {
+                conteggio++;
+            }
+        }
+        return conteggio;
+    }
+    /**
+     * @brief Visualizza una finestra di errore per l'operatore.
+     *
+     * @param[in] titolo    Titolo della finestra di errore.
+     * @param[in] messaggio Descrizione del problema riscontrato.
+     */
+    private void mostraErrore(String titolo, String messaggio) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+        alert.showAndWait();
+    }
+    /**
+     * @brief Visualizza una finestra informativa per confermare l'esito positivo di un'operazione.
+     *
+     * @param[in] titolo    Titolo della finestra informativa.
+     * @param[in] messaggio Testo di conferma dell'operazione eseguita.
+     */
+    private void mostraInfo(String titolo, String messaggio) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+        alert.showAndWait();
+    }
 }
