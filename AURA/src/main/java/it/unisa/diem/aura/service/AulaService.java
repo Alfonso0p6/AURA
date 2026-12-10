@@ -6,7 +6,11 @@ import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.ArchivioDati;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.persistence.ArchivioRepository;
+import it.unisa.diem.aura.persistence.TipoArchivio;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * @class AulaService
@@ -22,9 +26,9 @@ import java.util.List;
  */
 public class AulaService {
 
-    private ArchivioRepository repo;      ///< Astrazione per la persistenza dell'archivio su supporto permanente.
-    private ArchivioDati archivio;        ///< Contenitore in memoria dello stato corrente dell'applicazione.
-    private ValidatoreDominio validatore; ///< Componente responsabile della validazione formale delle aule.
+    private final ArchivioRepository repo;      ///< Astrazione per la persistenza dell'archivio su supporto permanente.
+    private final ArchivioDati archivio;        ///< Contenitore in memoria dello stato corrente dell'applicazione.
+    private final ValidatoreDominio validatore; ///< Componente responsabile della validazione formale delle aule.
 
     /**
      * @brief Costruttore del servizio di gestione aule.
@@ -34,7 +38,11 @@ public class AulaService {
      * @param[in] archivio   Archivio dati caricato in memoria.
      * @param[in] validatore Validatore dei vincoli di dominio.
      */
-    public AulaService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio validatore) { }
+    public AulaService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio validatore) { 
+        this.repo = repo;
+        this.archivio = archivio;
+        this.validatore = validatore;
+    }
 
     /**
      * @brief Inserisce una nuova aula nell'archivio dopo averne verificato validità e unicità.
@@ -50,7 +58,25 @@ public class AulaService {
      * @throws ValidazioneException Se i dati dell'aula non sono validi o il codice è già presente.
      * @throws PersistenzaException Se si verifica un errore di I/O durante il salvataggio (con rollback in memoria).
      */
-    public void aggiungiAula(Aula aula) { }
+    public void aggiungiAula(Aula aula) { 
+        if (aula == null) {
+            throw new ValidazioneException("L'aula non può essere nulla.");
+        }
+        validatore.validaAula(aula);
+
+        String codiceNorm = Aula.normalizzaCodice(aula.getCodice());
+        if (archivio.getAule().containsKey(codiceNorm)) {
+            throw new ValidazioneException("Esiste già un'aula con codice: " + codiceNorm);
+        }
+
+        archivio.aggiungiAula(aula);
+        try {
+            repo.salvaArchivio(archivio);
+        } catch (PersistenzaException e) {
+            archivio.rimuoviAula(codiceNorm);
+            throw e;
+        }
+    }
 
     /**
      * @brief Aggiorna i dati di un'aula già esistente nell'archivio.
@@ -67,7 +93,41 @@ public class AulaService {
      * @throws EntitaNonTrovataException Se non esiste alcuna aula con il codice specificato.
      * @throws PersistenzaException      Se il salvataggio su disco fallisce (con rollback in memoria).
      */
-    public void modificaAula(Aula aula) { }
+    public void modificaAula(Aula aula) {
+        if (aula == null) {
+            throw new ValidazioneException("L'aula non può essere nulla.");
+        }
+        validatore.validaAula(aula);
+
+        String codiceNorm = Aula.normalizzaCodice(aula.getCodice());
+        Aula esistente = archivio.getAule().get(codiceNorm);
+        if (esistente == null) {
+            throw new EntitaNonTrovataException("Aula non trovata con codice: " + codiceNorm);
+        }
+
+        String vecchioNome = esistente.getNome();
+        String vecchioEdificio = esistente.getEdificio();
+        int vecchioPiano = esistente.getPiano();
+        int vecchiaCapienza = esistente.getCapienza();
+
+        String nuovoNome = aula.getNome().trim();
+        String nuovoEdificio = aula.getEdificio().trim();
+
+        esistente.setNome(nuovoNome);
+        esistente.setEdificio(nuovoEdificio);
+        esistente.setPiano(aula.getPiano());
+        esistente.setCapienza(aula.getCapienza());
+
+        try {
+            repo.salvaArchivio(archivio);
+        } catch (PersistenzaException e) {
+            esistente.setNome(vecchioNome);
+            esistente.setEdificio(vecchioEdificio);
+            esistente.setPiano(vecchioPiano);
+            esistente.setCapienza(vecchiaCapienza);
+            throw e;
+        }
+    }
 
     /**
      * @brief Elimina un'aula dall'archivio e cancella a cascata tutte le prenotazioni ad essa associate.
@@ -85,7 +145,26 @@ public class AulaService {
      * @throws PersistenzaException      Se si verifica un errore durante la scrittura su disco (con rollback completo).
      */
     public int cancellaAula(String codice) {
-        return 0;
+        if (codice == null || codice.trim().isEmpty()) {
+            throw new ValidazioneException("Il codice dell'aula è obbligatorio.");
+        }
+
+        String codiceNormalizzato = Aula.normalizzaCodice(codice);
+        Aula rimossa = archivio.rimuoviAula(codiceNorm);
+        if (rimossa == null) {
+            throw new EntitaNonTrovataException("Aula non trovata con codice: " + codiceNormalizzato);
+        }
+
+        List<Prenotazione> prenotazioniRimosse = archivio.rimuoviPrenotazioniDiAula(codiceNormalizzato);
+
+        try {
+            repo.salvaArchivio(archivio);
+            return prenotazioniRimosse.size();
+        } catch (PersistenzaException e) {
+            archivio.aggiungiAula(rimossa);
+            archivio.aggiungiPrenotazioni(prenotazioniRimosse);
+            throw e;
+        }
     }
 
     /**
@@ -100,7 +179,29 @@ public class AulaService {
      * @return Lista delle aule che soddisfano tutti i criteri specificati (eventualmente vuota).
      */
     public List<Aula> cercaAule(String nome, String codice, Integer capienzaMin) { 
-        return null;
+        if (capienzaMin != null && capienzaMin < 0) {
+            throw new ValidazioneException("La capienza minima non può essere negativa.");
+        }
+
+        String filtroNome = (nome != null && !nome.trim().isEmpty()) ? nome.trim().toLowerCase(Locale.ROOT) : null;
+        String filtroCodice = (codice != null && !codice.trim().isEmpty()) ? Aula.normalizzaCodice(codice).toLowerCase(Locale.ROOT) : null;
+
+        List<Aula> risultato = new ArrayList<>();
+        for (Aula aula : archivio.getAule().values()) {
+            if (filtroNome != null && (aula.getNome() == null || !aula.getNome().toLowerCase(Locale.ROOT).contains(filtroNome))) {
+                continue;
+            }
+            if (filtroCodice != null && (aula.getCodice() == null || !aula.getCodice().toLowerCase(Locale.ROOT).contains(filtroCodice))) {
+                continue;
+            }
+            if (capienzaMin != null && aula.getCapienza() < capienzaMin) {
+                continue;
+            }
+            risultato.add(aula);
+        }
+
+        risultato.sort(Comparator.comparing(Aula::getCodice));
+        return risultato;
     }
 
     /**
@@ -108,6 +209,8 @@ public class AulaService {
      * @return Lista contenente tutte le istanze di Aula presenti in memoria.
      */
     public List<Aula> getTutteAule() {
-        return null;
+        List<Aula> tutte = new ArrayList<>(archivio.getAule().values());
+        tutte.sort(Comparator.comparing(Aula::getCodice));
+        return tutte;
     }
 }
