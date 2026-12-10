@@ -94,7 +94,7 @@
                   </VBox>
                </children>
             </HBox>
-            <VBox spacing="4.0">
+            <VBox spacing="4.0" VBox.vgrow="ALWAYS">
                <children>
                   <HBox spacing="10.0">
                      <children>
@@ -112,7 +112,7 @@
                         </VBox>
                      </children>
                   </HBox>
-                  <ListView fx:id="lstSuggerimentiAule" fixedCellSize="28.0" maxHeight="88.0" minHeight="88.0" onMouseClicked="#onSelezionaAulaSuggerita" prefHeight="88.0" />
+                  <ListView fx:id="lstSuggerimentiAule" fixedCellSize="28.0" maxHeight="1.7976931348623157E308" minHeight="88.0" onMouseClicked="#onSelezionaAulaSuggerita" prefHeight="88.0" VBox.vgrow="ALWAYS" />
                </children>
             </VBox>
             <Label text="Docente *" />
@@ -128,14 +128,17 @@
                   <DatePicker fx:id="dpFineSerie" maxWidth="1.7976931348623157E308" onAction="#onAggiornaAuleDisponibili" HBox.hgrow="ALWAYS" />
                </children>
             </HBox>
-            <Region VBox.vgrow="ALWAYS" />
-            <HBox alignment="BOTTOM_CENTER" spacing="10.0">
+            <VBox spacing="8.0">
                <children>
-                  <Button fx:id="btnSalva" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSalvaPrenotazione" prefWidth="100.0" styleClass="btn-save" text="Salva" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnElimina" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onEliminaPrenotazione" prefWidth="100.0" styleClass="btn-delete" text="Elimina" HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnAnnulla" text="Annulla" onAction="#onAnnulla" />
+                  <HBox spacing="10.0">
+                     <children>
+                        <Button fx:id="btnSalva" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSalvaPrenotazione" prefWidth="100.0" styleClass="btn-save" text="Salva" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnAnnulla" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onAnnulla" prefWidth="100.0" text="Annulla" HBox.hgrow="ALWAYS" />
+                     </children>
+                  </HBox>
+                  <Button fx:id="btnElimina" disable="true" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onEliminaPrenotazione" styleClass="btn-delete" text="Elimina" />
                </children>
-            </HBox>
+            </VBox>
          </children>
       </VBox>
    </right>

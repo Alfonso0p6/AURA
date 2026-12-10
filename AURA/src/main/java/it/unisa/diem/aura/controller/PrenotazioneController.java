@@ -118,6 +118,8 @@ public class PrenotazioneController {
         this.prenotazioniOsservabili=FXCollections.observableArrayList();
         this.tblPrenotazioni.setItems(this.prenotazioniOsservabili);
         this.tblPrenotazioni.setPlaceholder(new Label("Nessun contenuto nella tabella"));
+        btnElimina.disableProperty().bind(
+        tblPrenotazioni.getSelectionModel().selectedItemProperty().isNull());
         
         this.suggerimentiAuleOsservabili=FXCollections.observableArrayList();
         this.lstSuggerimentiAule.setItems(this.suggerimentiAuleOsservabili);
