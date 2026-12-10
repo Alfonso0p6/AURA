@@ -323,11 +323,86 @@ public class AulaController {
     }
 
     /**
-     * @brief Avvia la ricerca delle aule disponibili in una data e fascia oraria specificate.
+     * @brief Legge i campi del pannello laterale e costruisce l'oggetto Aula.
      *
-     * Interroga PrenotazioneService per individuare le aule libere e consente
-     * all'operatore di avviare rapidamente una prenotazione passando i parametri
-     * a MainController.avviaPrenotazioneDaDisponibilita().
+     * Mostra un avviso grafico e restituisce null se i campi obbligatori non sono convertibili;
+     * delega invece ai servizi la validazione formale dei vincoli di dominio.
+     *
+     * @param[in] codiceFisso Codice dell'aula se in modalità modifica, oppure null se nuovo inserimento.
+     * @return Istanza di Aula oppure null se la conversione degli input UI fallisce.
      */
-    public void onCercaDisponibilita() { }
+    private Aula costruisciAulaDaForm(String codiceFisso) {
+        String codice;
+        if (codiceFisso != null) {
+            codice = codiceFisso;
+        } else {
+            String codiceRaw = (this.txtCodice.getText() != null) ? this.txtCodice.getText().trim() : "";
+            if (codiceRaw.isEmpty()) {
+                mostraErrore("Dati mancanti", "Il codice dell'aula è obbligatorio.");
+                return null;
+            }
+            codice = Aula.normalizzaCodice(codiceRaw);
+        }
+
+        String nome = (this.txtNome.getText() != null) ? this.txtNome.getText().trim() : "";
+        String edificio = (this.txtEdificio.getText() != null) ? this.txtEdificio.getText().trim() : "";
+
+        String testoPiano = (this.txtPiano.getText() != null) ? this.txtPiano.getText().trim() : "";
+        if (testoPiano.isEmpty()) {
+            mostraErrore("Dati mancanti", "Il piano dell'aula è obbligatorio.");
+            return null;
+        }
+        int piano;
+        try {
+            piano = Integer.parseInt(testoPiano);
+        } catch (NumberFormatException e) {
+            mostraErrore("Piano non valido", "Inserisci un numero intero valido per il piano (es. 0, 1, -1).");
+            return null;
+        }
+
+        String testoCapienza = (this.txtCapienza.getText() != null) ? this.txtCapienza.getText().trim() : "";
+        if (testoCapienza.isEmpty()) {
+            mostraErrore("Dati mancanti", "La capienza dell'aula è obbligatoria.");
+            return null;
+        }
+        int capienza;
+        try {
+            capienza = Integer.parseInt(testoCapienza);
+        } catch (NumberFormatException e) {
+            mostraErrore("Capienza non valida", "Inserisci un numero intero valido per la capienza (es. 120).");
+            return null;
+        }
+
+        return new Aula(codice, nome, edificio, piano, capienza);
+    }
+
+    /**
+     * @brief Popola i campi del pannello laterale con i dati dell'aula selezionata in tabella.
+     *
+     * @param[in] aula Aula selezionata nella TableView da cui estrarre i dati.
+     */
+    private void popolaFormDaAula(Aula aula) {
+        this.lblTitoloForm.setText("Modifica Aula");
+        this.txtCodice.setText(aula.getCodice());
+        this.txtCodice.setDisable(true);
+        this.txtNome.setText(aula.getNome());
+        this.txtEdificio.setText(aula.getEdificio());
+        this.txtPiano.setText(String.valueOf(aula.getPiano()));
+        this.txtCapienza.setText(String.valueOf(aula.getCapienza()));
+        this.btnElimina.setDisable(false);
+    }
+
+    /**
+     * @brief Ripulisce tutti i campi del modulo laterale riportandolo allo stato di nuovo inserimento.
+     */
+    private void pulisciForm() {
+        this.lblTitoloForm.setText("Nuova Aula");
+        this.txtCodice.clear();
+        this.txtCodice.setDisable(false);
+        this.txtNome.clear();
+        this.txtEdificio.clear();
+        this.txtPiano.clear();
+        this.txtCapienza.clear();
+        this.btnElimina.setDisable(true);
+    }
 }
