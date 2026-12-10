@@ -47,7 +47,7 @@ public class MainApp extends Application {
     private ArchivioDati archivio;                   ///< Istanza condivisa dell'archivio dati in memoria.
     private MainController mainController;           ///< Controller coordinatore della vista principale a schede.
 
-    private static final String MAIN_VIEW_FXML="it/unisa/diem/aura/view/mainView.fxml";
+    private static final String MAIN_VIEW_FXML="/it/unisa/diem/aura/view/mainView.fxml";
     private static final String APP_TITLE="A.U.R.A - Aula University Reservation Application";
     /**
      * @brief Inizializza e avvia il palco principale dell'applicazione JavaFX.

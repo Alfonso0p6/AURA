@@ -6,7 +6,7 @@ import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.ArchivioDati;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.persistence.ArchivioRepository;
-import it.unisa.diem.aura.model.Prenotazione
+import it.unisa.diem.aura.model.Prenotazione;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

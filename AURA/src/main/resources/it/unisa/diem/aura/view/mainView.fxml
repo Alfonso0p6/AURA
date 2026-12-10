@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane fx:id="mainBorderPane" prefHeight="720.0" prefWidth="1280.0" stylesheets="@style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.aura.controller.MainController">
+   <top>
+      <HBox alignment="CENTER_LEFT" prefHeight="60.0" styleClass="top-bar" BorderPane.alignment="CENTER_LEFT">
+         <children>
+            <Button fx:id="btnPrenotazioni" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleSelezioneScheda" styleClass="tab-button" text="Prenotazioni" />
+            <Button fx:id="btnAule" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleSelezioneScheda" styleClass="tab-button" text="Aule" />
+            <Button fx:id="btnDocenti" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleSelezioneScheda" text="Docenti">
+               <styleClass>
+                  <String fx:value="tab-button" />
+                  <String fx:value="tab-button-active" />
+               </styleClass>
+            </Button>
+            <Region HBox.hgrow="ALWAYS" />
+            <Label text="A.U.R.A - Aula University Reservation Application">
+               <font>
+                  <Font size="16.0" />
+               </font>
+               <padding>
+                  <Insets bottom="5.0" left="5.0" right="20.0" top="5.0" />
+               </padding>
+            </Label>
+         </children>
+      </HBox>
+   </top>
+   <center>
+      <StackPane BorderPane.alignment="CENTER">
+         <children>
+            <fx:include fx:id="prenotazione" source="prenotazioniView.fxml" visible="false" />
+            <fx:include fx:id="aula" source="auleView.fxml" visible="true" />
+            <fx:include fx:id="docente" source="docentiView.fxml" visible="false" />
+         </children>
+      </StackPane>
+   </center>
+</BorderPane>
