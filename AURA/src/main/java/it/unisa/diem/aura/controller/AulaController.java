@@ -40,6 +40,7 @@ public class AulaController {
     @FXML private TextField txtFiltroCodice;
     @FXML private TextField txtFiltroCapienzaMin;
     @FXML private Button btnAzzeraFiltri;
+    @FXML private Label lblTitoloForm;
 
     @FXML private TableView<Aula> tblAule;
     @FXML private TableColumn<Aula, String> colCodice;
@@ -142,7 +143,6 @@ public class AulaController {
         }
     }
     /**
-/**
      * @brief Gestisce il clic sul pulsante "Salva" distinguendo tra nuovo inserimento e modifica.
      *
      * Se nessuna riga della tabella è selezionata, avvia l'inserimento di una nuova aula;

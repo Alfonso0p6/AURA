@@ -94,19 +94,10 @@ public class DocenteController {
      * @pre docenteService != null
      * @param[in] docenteService Servizio di logica applicativa per i docenti.
      */
-    public void setDocenteService(DocenteService docenteService) {
+    public void setServices(DocenteService docenteService, PrenotazioneService prenotazioneService) {
         this.docenteService = Objects.requireNonNull(docenteService, "DocenteService non può essere nullo.");
-        caricaDocenti();
-    }
-    
-    /**
-     * @brief Imposta il riferimento al servizio prenotazioni per il controllo delle dipendenze a cascata.
-     *
-     * @pre prenotazioneService != null
-     * @param[in] prenotazioneService Servizio applicativo delle prenotazioni.
-     */
-    public void setPrenotazioneService(PrenotazioneService prenotazioneService) {
         this.prenotazioneService = Objects.requireNonNull(prenotazioneService, "PrenotazioneService non può essere nullo."); 
+        caricaDocenti();
     }
 
     /**

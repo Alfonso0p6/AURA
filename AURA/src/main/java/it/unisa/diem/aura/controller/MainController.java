@@ -108,18 +108,19 @@ public class MainController {
      * 
      * @param[in] event l'evento generato dall'interazione con un pulsante di navigazione.
      */
-    private void handleSelezioneScheda(ActionEvent event){
-        if(event == null){
+    @FXML
+    private void handleSelezioneScheda(ActionEvent event) {
+        if (event == null) {
             return;
         }
         
-        Object sorgente=event.getSource();
-        if(sorgente == this.btnPrenotazioni){
+        Object sorgente = event.getSource();
+        if (sorgente == this.btnPrenotazioni) {
             attivaScheda(this.btnPrenotazioni, this.prenotazione);
-        }else if(sorgente == this.btnAule){
+        } else if (sorgente == this.btnAule) {
             attivaScheda(this.btnAule, this.aula);
-        } else if(sorgente == this.btnDocenti){
-            attivaScheda(this.btnDocenti,this.docente);
+        } else if (sorgente == this.btnDocenti) {
+            attivaScheda(this.btnDocenti, this.docente);
         }
         onCambioScheda();
     }
