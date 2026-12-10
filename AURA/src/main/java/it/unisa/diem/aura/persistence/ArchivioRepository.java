@@ -21,7 +21,7 @@ public interface ArchivioRepository {
      * @return Istanza di ArchivioDati ricostruita dai dati salvati.
      * @throws PersistenzaException Se si verifica un errore di lettura o parsing dei dati.
      */
-    ArchivioDati caricaArchivio();
+    ArchivioDati caricaArchivio() throws PersistenzaException;
 
     /**
      * @brief Salva in modo permanente lo stato corrente dell'archivio dati.
@@ -31,5 +31,5 @@ public interface ArchivioRepository {
      * @param[in] archivio Istanza di ArchivioDati da persistire.
      * @throws PersistenzaException Se si verifica un errore durante la scrittura dei dati.
      */
-    void salvaArchivio(ArchivioDati archivio);
+    void salvaArchivio(ArchivioDati archivio) throws PersistenzaException;
 }

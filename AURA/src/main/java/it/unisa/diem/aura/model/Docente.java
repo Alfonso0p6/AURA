@@ -34,7 +34,10 @@ public class Docente implements Comparable<Docente>{
     *
     */
     public Docente(String nome, String cognome, String email){
-        new ValidatoreDominio().validaDocente(this); //anto dopo che hai implementato il costruttore cancella questo commento ma non la riga che ho scritto
+        this.nome = nome;
+        this.cognome = cognome;
+        this.email = email;
+        new ValidatoreDominio().validaDocente(this); 
     }
     /**
      * @brief Normalizza l'indirizzo e-mail rimuovendo gli spazi superflui e convertendolo in minuscolo.
@@ -43,7 +46,10 @@ public class Docente implements Comparable<Docente>{
      * @return L'indirizzo e-mail normalizzato.
      */
     public static String normalizzaEmail(String email) {
-        return null;
+        if (email == null) {
+            return null;
+        }
+        return email.trim().toLowerCase();
     }
 
     /**
@@ -51,7 +57,7 @@ public class Docente implements Comparable<Docente>{
      * @return Il nome del docente.
      */
     public String getNome(){
-        return null;
+        return this.nome;
     }
 
     /**
@@ -59,14 +65,16 @@ public class Docente implements Comparable<Docente>{
      * @pre nome != null && !nome.trim().isEmpty()
      * @param[in] nome Nuovo nome del docente.
      */
-    public void setNome(String nome) {}
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
 
     /**
      * @brief Restituisce il cognome del docente.
      * @return Il cognome del docente.
      */
     public String getCognome() {
-        return null;
+        return this.cognome;
     }
 
     /**
@@ -74,14 +82,16 @@ public class Docente implements Comparable<Docente>{
      * @pre cognome != null && !cognome.trim().isEmpty()
      * @param[in] cognome Nuovo cognome del docente.
      */
-    public void setCognome(String cognome){}
+    public void setCognome(String cognome){
+        this.cognome = cognome;
+    }
 
     /**
      * @brief Restituisce l'indirizzo e-mail del docente.
      * @return L'e-mail del docente.
      */
     public String getEmail(){
-        return null;
+        return this.email;
     }
 
 /**
@@ -97,7 +107,17 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public int compareTo(Docente other) {
-        return 0;
+        int cmpCognome = this.cognome.compareToIgnoreCase(other.cognome);
+        if (cmpCognome != 0) {
+            return cmpCognome;
+        }
+
+        int cmpNome = this.nome.compareToIgnoreCase(other.nome);
+        if (cmpNome != 0) {
+            return cmpNome;
+        }
+
+        return this.email.compareToIgnoreCase(other.email);
     }
 
     /**
@@ -107,7 +127,14 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Docente other = (Docente) o;
+        return Objects.equals(this.email, other.email);
     }
 
     /**
@@ -116,7 +143,7 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hashCode(email);
     }
 
     /**
@@ -125,6 +152,6 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public String toString() {
-        return null;
+        return cognome + " " + nome + " (" + email + ")";
     }
 }
