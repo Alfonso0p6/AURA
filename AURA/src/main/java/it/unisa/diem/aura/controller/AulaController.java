@@ -1,9 +1,24 @@
 package it.unisa.diem.aura.controller;
 
+import it.unisa.diem.aura.exceptions.PersistenzaException;
 import it.unisa.diem.aura.model.Aula;
+import it.unisa.diem.aura.model.Prenotazione;
 import it.unisa.diem.aura.service.AulaService;
 import it.unisa.diem.aura.service.PrenotazioneService;
+import java.util.List;
+import java.util.Objects;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 
 /**
  * @class AuleController
@@ -18,18 +33,82 @@ import javafx.collections.ObservableList;
  */
 public class AulaController {
 
+    private static final String PLACEHOLDER_VUOTO = "Nessun contenuto nella tabella";
+
+    @FXML private TextField txtFiltroNome;
+    @FXML private TextField txtFiltroCodice;
+    @FXML private TextField txtFiltroCapienzaMin;
+    @FXML private Button btnAzzeraFiltri;
+
+    @FXML private TableView<Aula> tblAule;
+    @FXML private TableColumn<Aula, String> colCodice;
+    @FXML private TableColumn<Aula, String> colNome;
+    @FXML private TableColumn<Aula, String> colEdificio;
+    @FXML private TableColumn<Aula, Integer> colPiano;
+    @FXML private TableColumn<Aula, Integer> colCapienza;
+
+    @FXML private TextField txtCodice;
+    @FXML private TextField txtNome;
+    @FXML private TextField txtEdificio;
+    @FXML private TextField txtPiano;
+    @FXML private TextField txtCapienza;
+
+    @FXML private Button btnSalva;
+    @FXML private Button btnAnnulla;
+    @FXML private Button btnElimina;
+
     private MainController mainController;           ///< Riferimento al controller principale per il coordinamento tra schede.
     private AulaService aulaService;                 ///< Servizio applicativo per la gestione e la ricerca delle aule.
     private PrenotazioneService prenotazioneService; ///< Servizio applicativo interrogato per verificare le prenotazioni associate.
     private ObservableList<Aula> auleOsservabili;    ///< Lista osservabile collegata alla TableView della vista Aule.
 
     /**
+     * @brief Inizializza la vista, configura le colonne della TableView e il listener di selezione riga.
+     */
+    @FXML
+    public void initialize() {
+        this.auleOsservabili = FXCollections.observableArrayList();
+
+        if (this.colCodice != null) {
+            this.colCodice.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodice()));
+        }
+        if (this.colNome != null) {
+            this.colNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNome()));
+        }
+        if (this.colEdificio != null) {
+            this.colEdificio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEdificio()));
+        }
+        if (this.colPiano != null) {
+            this.colPiano.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getPiano()).asObject());
+        }
+        if (this.colCapienza != null) {
+            this.colCapienza.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getCapienza()).asObject());
+        }
+
+        if (this.tblAule != null) {
+            this.tblAule.setPlaceholder(new Label(PLACEHOLDER_VUOTO));
+            this.tblAule.setItems(this.auleOsservabili);
+
+            this.tblAule.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal != null) {
+                    caricaAulaNelForm(newVal);
+                } else {
+                    impostaModalitaNuovaAula();
+                }
+            });
+        }
+
+        impostaModalitaNuovaAula();
+    }
+    /**
      * @brief Imposta il riferimento al controller principale dell'applicazione.
      *
      * @pre mainController != null
      * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
      */
-    public void setMainController(MainController mainController) { }
+    public void setMainController(MainController mainController) {
+        
+    }
 
     /**
      * @brief Carica l'elenco completo delle aule dal servizio e aggiorna la TableView.
