@@ -6,7 +6,11 @@ import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.ArchivioDati;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.persistence.ArchivioRepository;
+import it.unisa.diem.aura.persistence.TipoArchivio;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * @class AulaService
@@ -22,9 +26,9 @@ import java.util.List;
  */
 public class AulaService {
 
-    private ArchivioRepository repo;      ///< Astrazione per la persistenza dell'archivio su supporto permanente.
-    private ArchivioDati archivio;        ///< Contenitore in memoria dello stato corrente dell'applicazione.
-    private ValidatoreDominio validatore; ///< Componente responsabile della validazione formale delle aule.
+    private final ArchivioRepository repo;      ///< Astrazione per la persistenza dell'archivio su supporto permanente.
+    private final ArchivioDati archivio;        ///< Contenitore in memoria dello stato corrente dell'applicazione.
+    private final ValidatoreDominio validatore; ///< Componente responsabile della validazione formale delle aule.
 
     /**
      * @brief Costruttore del servizio di gestione aule.
@@ -34,7 +38,11 @@ public class AulaService {
      * @param[in] archivio   Archivio dati caricato in memoria.
      * @param[in] validatore Validatore dei vincoli di dominio.
      */
-    public AulaService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio validatore) { }
+    public AulaService(ArchivioRepository repo, ArchivioDati archivio, ValidatoreDominio validatore) { 
+        this.repo = repo;
+        this.archivio = archivio;
+        this.validatore = validatore;
+    }
 
     /**
      * @brief Inserisce una nuova aula nell'archivio dopo averne verificato validità e unicità.
@@ -50,7 +58,25 @@ public class AulaService {
      * @throws ValidazioneException Se i dati dell'aula non sono validi o il codice è già presente.
      * @throws PersistenzaException Se si verifica un errore di I/O durante il salvataggio (con rollback in memoria).
      */
-    public void aggiungiAula(Aula aula) { }
+    public void aggiungiAula(Aula aula) { 
+        if (aula == null) {
+            throw new ValidazioneException("L'aula non può essere nulla.");
+        }
+        validatore.validaAula(aula);
+
+        String codiceNorm = Aula.normalizzaCodice(aula.getCodice());
+        if (archivio.getAule().containsKey(codiceNorm)) {
+            throw new ValidazioneException("Esiste già un'aula con codice: " + codiceNorm);
+        }
+
+        archivio.aggiungiAula(aula);
+        try {
+            repo.salvaArchivio(archivio, TipoArchivio.AULE);
+        } catch (PersistenzaException e) {
+            archivio.rimuoviAula(codiceNorm);
+            throw e;
+        }
+    }
 
     /**
      * @brief Aggiorna i dati di un'aula già esistente nell'archivio.
