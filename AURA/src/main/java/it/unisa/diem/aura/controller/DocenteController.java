@@ -19,6 +19,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
+import java.lang.reflect.Method;
 
 /**
  * @class DocenteController
@@ -33,7 +34,6 @@ public class DocenteController {
     private static final String PLACEHOLDER_VUOTO = "Nessun contenuto nella tabella";
 
     @FXML private TextField txtCercaDocente;
-    @FXML private Button btnCerca;
     @FXML private Button btnAzzeraFiltri;
     @FXML private TableView<Docente> tblDocenti;
     @FXML private TableColumn<Docente, String> colCognome;
@@ -66,6 +66,10 @@ public class DocenteController {
         tblDocenti.setPlaceholder(new Label(PLACEHOLDER_VUOTO));
         tblDocenti.setItems(docentiOsservabili);
 
+        if (txtCercaDocente != null) {
+            txtCercaDocente.textProperty().addListener((obs, oldVal, newVal) -> caricaDocenti());
+        }
+
         tblDocenti.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 caricaDocenteNelForm(newVal);
@@ -93,6 +97,7 @@ public class DocenteController {
      *
      * @pre docenteService != null
      * @param[in] docenteService Servizio di logica applicativa per i docenti.
+     * @param[in] prenotazioneService Servizio applicativo delle prenotazioni.
      */
     public void setServices(DocenteService docenteService, PrenotazioneService prenotazioneService) {
         this.docenteService = Objects.requireNonNull(docenteService, "DocenteService non può essere nullo.");
@@ -113,6 +118,10 @@ public class DocenteController {
                         ? docenteService.getTuttiDocentiOrdinati()
                         : docenteService.cercaDocenti(filtro)
         );
+        
+        if (tblDocenti != null) {
+            tblDocenti.refresh();
+        }
     }
 
     /**
@@ -129,11 +138,12 @@ public class DocenteController {
             caricaDocenti();
             impostaModalitaNuovoDocente();
             tblDocenti.getSelectionModel().clearSelection();
+            notificaAggiornamentoDati();
         } catch (PersistenzaException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
         } catch (DominioException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di validazione", e.getMessage());
-        } 
+        }
     }
 
     /**
@@ -156,11 +166,12 @@ public class DocenteController {
             caricaDocenti();
             impostaModalitaNuovoDocente();
             tblDocenti.getSelectionModel().clearSelection();
+            notificaAggiornamentoDati();
         } catch (PersistenzaException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
         } catch (DominioException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di validazione", e.getMessage());
-        } 
+        }
     }
 
     /**
@@ -168,7 +179,6 @@ public class DocenteController {
      * @pre Un docente deve essere selezionato.
      */
     public void onEliminaDocente() {
-    
         if (!verificaServizio()) {
             return;
         }
@@ -203,6 +213,7 @@ public class DocenteController {
             caricaDocenti();
             impostaModalitaNuovoDocente();
             tblDocenti.getSelectionModel().clearSelection();
+            notificaAggiornamentoDati();
             if (rimosse > 0) {
                 mostraAvviso(
                         Alert.AlertType.INFORMATION,
@@ -214,7 +225,7 @@ public class DocenteController {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
         } catch (DominioException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Operazione non consentita", e.getMessage());
-        } 
+        }
     }
 
     /**
@@ -349,7 +360,25 @@ public class DocenteController {
             btnElimina.setDisable(true);
         }
     }
-
+    
+    /**
+     * @brief Notifica il controller principale affinché aggiorni le viste collegate se necessario.
+     */
+    private void notificaAggiornamentoDati() {
+        if (mainController == null) {
+            return;
+        }
+        String[] candidati = {"aggiornaSchede", "aggiornaViste", "aggiornaPrenotazioni", "ricaricaDati"};
+        for (String nomeMetodo : candidati) {
+            try {
+                Method m = mainController.getClass().getMethod(nomeMetodo);
+                m.invoke(mainController);
+                return;
+            } catch (ReflectiveOperationException ignored) {
+            }
+        }
+    }
+    
     /**
      * @brief Verifica che {@link DocenteService} sia stato inizializzato prima di operare.
      *
