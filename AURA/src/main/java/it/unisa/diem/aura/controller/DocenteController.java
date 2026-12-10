@@ -243,22 +243,43 @@ public class DocenteController {
         }
         caricaDocenti();
     }
-
+    
+    /**
+     * @brief Reagisce alla digitazione nella casella di ricerca filtrando i docenti.
+     *
+     * @param[in] event Evento di tastiera generato dal campo di ricerca.
+     */
     @FXML
     private void onFiltraDocenti(KeyEvent event) {
         onFiltraDocenti();
     }
 
+    /**
+     * @brief Reagisce all'attivazione del pulsante di ricerca filtrando i docenti.
+     *
+     * @param[in] event Evento d'azione generato dal controllo FXML.
+     */
     @FXML
     private void onFiltraDocenti(ActionEvent event) {
         onFiltraDocenti();
     }
+    
+    /**
+     * @brief Reagisce al click sul pulsante di azzeramento filtri.
+     *
+     * @param[in] event Evento d'azione generato dal controllo FXML.
+     */
 
     @FXML
     private void onAzzeraFiltri(ActionEvent event) {
         onAzzeraFiltri();
     }
 
+    /**
+     * @brief Salva un nuovo docente o aggiorna quello attualmente selezionato in tabella.
+     *
+     * @param[in] event Evento d'azione generato dal pulsante di salvataggio.
+     */
     @FXML
     private void onSalvaDocente(ActionEvent event) {
         if (tblDocenti.getSelectionModel().getSelectedItem() != null) {
@@ -268,17 +289,33 @@ public class DocenteController {
         }
     }
 
+    /**
+     * @brief Annulla la selezione corrente e riporta il form in modalità nuovo docente.
+     *
+     * @param[in] event Evento d'azione generato dal pulsante annulla.
+     */
     @FXML
     private void onAnnulla(ActionEvent event) {
         tblDocenti.getSelectionModel().clearSelection();
         impostaModalitaNuovoDocente();
     }
 
+    /**
+     * @brief Reagisce al click sul pulsante di eliminazione del docente selezionato.
+     *
+     * @param[in] event Evento d'azione generato dal pulsante elimina.
+     */
     @FXML
     private void onEliminaDocente(ActionEvent event) {
         onEliminaDocente();
     }
 
+    /**
+     * @brief Popola i campi del form con i dati del docente selezionato e blocca l'e-mail.
+     *
+     * @pre docente != null
+     * @param[in] docente Docente selezionato nella tabella.
+     */
     private void caricaDocenteNelForm(Docente docente) {
         if (lblTitoloForm != null) {
             lblTitoloForm.setText("Modifica Docente");
@@ -299,6 +336,9 @@ public class DocenteController {
         }
     }
 
+    /**
+     * @brief Ripristina il form per l'inserimento di un nuovo docente abilitando il campo e-mail.
+     */
     private void impostaModalitaNuovoDocente() {
         if (lblTitoloForm != null) {
             lblTitoloForm.setText("Nuovo Docente");
@@ -319,6 +359,11 @@ public class DocenteController {
         }
     }
 
+    /**
+     * @brief Verifica che {@link DocenteService} sia stato inizializzato prima di operare.
+     *
+     * @return true se il servizio è disponibile, false altrimenti.
+     */
     private boolean verificaServizio() {
         if (docenteService == null) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore", "Servizio docenti non disponibile.");
@@ -327,10 +372,24 @@ public class DocenteController {
         return true;
     }
 
+    /**
+     * @brief Restituisce il testo ripulito dagli spazi esterni di un {@link TextField}.
+     *
+     * @param[in] campo Campo di testo da leggere (può essere nullo).
+     * @return Testo trimmato oppure stringa vuota se il campo o il suo testo sono nulli.
+     */
     private String testo(TextField campo) {
         return (campo != null && campo.getText() != null) ? campo.getText().trim() : "";
     }
 
+    /**
+     * @brief Mostra una finestra di dialogo modale all'utente.
+     *
+     * @pre tipo != null
+     * @param[in] tipo Livello dell'avviso JavaFX.
+     * @param[in] titolo Titolo della finestra di dialogo.
+     * @param[in] messaggio Testo descrittivo da mostrare all'utente.
+     */
     private void mostraAvviso(Alert.AlertType tipo, String titolo, String messaggio) {
         Alert alert = new Alert(tipo);
         if (tblDocenti != null && tblDocenti.getScene() != null) {
