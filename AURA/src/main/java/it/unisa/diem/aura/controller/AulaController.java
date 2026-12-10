@@ -1,12 +1,15 @@
 package it.unisa.diem.aura.controller;
 
+import it.unisa.diem.aura.exceptions.DominioException;
+import it.unisa.diem.aura.exceptions.EntitaNonTrovataException;
 import it.unisa.diem.aura.exceptions.PersistenzaException;
+import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.model.Prenotazione;
 import it.unisa.diem.aura.service.AulaService;
 import it.unisa.diem.aura.service.PrenotazioneService;
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -32,8 +35,6 @@ import javafx.scene.control.TextField;
  * @see PrenotazioneService
  */
 public class AulaController {
-
-    private static final String PLACEHOLDER_VUOTO = "Nessun contenuto nella tabella";
 
     @FXML private TextField txtFiltroNome;
     @FXML private TextField txtFiltroCodice;
@@ -68,37 +69,36 @@ public class AulaController {
     @FXML
     public void initialize() {
         this.auleOsservabili = FXCollections.observableArrayList();
+        this.tblAule.setItems(this.auleOsservabili);
+        this.tblAule.setPlaceholder(new Label("Nessun contenuto nella tabella"));
 
-        if (this.colCodice != null) {
-            this.colCodice.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodice()));
-        }
-        if (this.colNome != null) {
-            this.colNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNome()));
-        }
-        if (this.colEdificio != null) {
-            this.colEdificio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEdificio()));
-        }
-        if (this.colPiano != null) {
-            this.colPiano.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getPiano()).asObject());
-        }
-        if (this.colCapienza != null) {
-            this.colCapienza.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getCapienza()).asObject());
-        }
+        configuraColonneTabella();
+        this.btnElimina.setDisable(true);
 
-        if (this.tblAule != null) {
-            this.tblAule.setPlaceholder(new Label(PLACEHOLDER_VUOTO));
-            this.tblAule.setItems(this.auleOsservabili);
+        this.tblAule.getSelectionModel().selectedItemProperty().addListener(
+                (observable, vecchiaSelezione, nuovaSelezione) -> {
+                    if (nuovaSelezione != null) {
+                        popolaFormDaAula(nuovaSelezione);
+                    } else {
+                        pulisciForm();
+                    }
+                });
+    }
 
-            this.tblAule.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-                if (newVal != null) {
-                    caricaAulaNelForm(newVal);
-                } else {
-                    impostaModalitaNuovaAula();
-                }
-            });
-        }
-
-        impostaModalitaNuovaAula();
+    /**
+     * @brief Configura il binding tra gli attributi dell'aula e le colonne della TableView.
+     */
+    private void configuraColonneTabella() {
+        this.colCodice.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getCodice()));
+        this.colNome.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getNome()));
+        this.colEdificio.setCellValueFactory(cellData ->
+                new SimpleStringProperty(cellData.getValue().getEdificio()));
+        this.colPiano.setCellValueFactory(cellData ->
+                new SimpleIntegerProperty(cellData.getValue().getPiano()).asObject());
+        this.colCapienza.setCellValueFactory(cellData ->
+                new SimpleIntegerProperty(cellData.getValue().getCapienza()).asObject());
     }
     /**
      * @brief Imposta il riferimento al controller principale dell'applicazione.
@@ -107,53 +107,58 @@ public class AulaController {
      * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
      */
     public void setMainController(MainController mainController) {
-        this.mainController = Objects.requireNonNull(mainController, "MainController non può essere nullo.");
+        this.mainController = mainController;
     }
-
-    /**
+/**
      * @brief Inietta i servizi applicativi necessari al funzionamento del controller.
      *
      * @pre aulaService != null && prenotazioneService != null
      * @param[in] aulaService         Servizio applicativo per la gestione delle aule.
-     * @param[in] prenotazioneService Servizio applicativo per la verifica delle prenotazioni associate.
+     * @param[in] prenotazioneService Servizio applicativo per la verifica delle prenotazioni collegate.
      */
     public void setServices(AulaService aulaService, PrenotazioneService prenotazioneService) {
-        this.aulaService = Objects.requireNonNull(aulaService, "AulaService non può essere nullo.");
-        this.prenotazioneService = Objects.requireNonNull(prenotazioneService, "PrenotazioneService non può essere nullo.");
-        caricaAule();
+        this.aulaService = aulaService;
+        this.prenotazioneService = prenotazioneService;
     }
     /**
-     * @brief Carica l'elenco completo delle aule dal servizio e aggiorna la TableView.
+     * @brief Carica e aggiorna l'elenco delle aule nella vista preservando l'eventuale selezione.
      *
-     * @post auleOsservabili contiene tutte le aule presenti nell'archivio.
+     * @pre aulaService != null && auleOsservabili != null
      */
     public void caricaAule() {
         if (this.aulaService == null || this.auleOsservabili == null) {
             return;
         }
-        this.auleOsservabili.setAll(this.aulaService.getTutteAule());
+
+        Aula selezionataPrima = this.tblAule.getSelectionModel().getSelectedItem();
+        onFiltraAule();
+
+        if (selezionataPrima != null) {
+            if (this.auleOsservabili.contains(selezionataPrima)) {
+                this.tblAule.getSelectionModel().select(selezionataPrima);
+            } else {
+                pulisciForm();
+            }
+        }
     }
     /**
-     * @brief Salva una nuova aula o aggiorna quella attualmente selezionata in tabella.
+/**
+     * @brief Gestisce il clic sul pulsante "Salva" distinguendo tra nuovo inserimento e modifica.
+     *
+     * Se nessuna riga della tabella è selezionata, avvia l'inserimento di una nuova aula;
+     * altrimenti aggiorna i dati dell'aula selezionata.
      */
     @FXML
     public void onSalvaAula() {
-        if (this.tblAule != null && this.tblAule.getSelectionModel().getSelectedItem() != null) {
-            onModificaAula();
-        } else {
+        Aula selezionata = this.tblAule.getSelectionModel().getSelectedItem();
+
+        if (selezionata == null) {
             onInserisciAula();
+        } else {
+            onModificaAula();
         }
     }
-    /**
-     * @brief Annulla la selezione corrente e riporta il form in modalità nuova aula.
-     */
-    @FXML
-    public void onAnnulla() {
-        if (this.tblAule != null) {
-            this.tblAule.getSelectionModel().clearSelection();
-        }
-        impostaModalitaNuovaAula();
-    }
+
     /**
      * @brief Gestisce l'evento di inserimento di una nuova aula dal form laterale.
      *
@@ -161,7 +166,20 @@ public class AulaController {
      * AulaService.aggiungiAula() e traduce eventuali DominioException in
      * messaggi di errore visivi per l'operatore.
      */
-    public void onInserisciAula() { }
+    public void onInserisciAula() {
+        if (!verificaServizio()) {
+            return;
+        }
+        try {
+            Aula nuova = costruisciAulaDaForm(null);
+            this.aulaService.aggiungiAula(nuova);
+            aggiornaVistaDopoOperazione();
+        } catch (PersistenzaException e) {
+            mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
+        } catch (DominioException | IllegalArgumentException e) {
+            mostraAvviso(Alert.AlertType.ERROR, "Errore di validazione", e.getMessage());
+        }
+    }
 
     /**
      * @brief Gestisce l'evento di modifica dei dati dell'aula selezionata.
@@ -170,7 +188,25 @@ public class AulaController {
      * AulaService.modificaAula() e aggiorna la tabella o mostra un avviso
      * in caso di errore di validazione, entità non trovata o errore di I/O.
      */
-    public void onModificaAula() { }
+    public void onModificaAula() {
+        if (!verificaServizio()) {
+            return;
+        }
+        Aula selezionata = (this.tblAule != null) ? this.tblAule.getSelectionModel().getSelectedItem() : null;
+        if (selezionata == null) {
+            mostraAvviso(Alert.AlertType.WARNING, "Nessuna selezione", "Seleziona un'aula da modificare.");
+            return;
+        }
+        try {
+            Aula aggiornata = costruisciAulaDaForm(selezionata.getCodice());
+            this.aulaService.modificaAula(aggiornata);
+            aggiornaVistaDopoOperazione();
+        } catch (PersistenzaException e) {
+            mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
+        } catch (DominioException | IllegalArgumentException e) {
+            mostraAvviso(Alert.AlertType.ERROR, "Errore di validazione", e.getMessage());
+        }
+    }
 
     /**
      * @brief Gestisce l'evento di eliminazione dell'aula selezionata nella tabella.
