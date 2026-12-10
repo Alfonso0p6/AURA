@@ -150,6 +150,15 @@ public class ValidatoreDominio {
      * oppure uno o più attributi violano gli invarianti di dominio.
      */
     public void validaPrenotazione(Prenotazione prenotazione) throws ValidazioneException {
+        validaPrenotazione(prenotazione, false);
+    }
+
+    void validaPrenotazioneInCorso(Prenotazione prenotazione) throws ValidazioneException {
+        validaPrenotazione(prenotazione, true);
+    }
+
+    private void validaPrenotazione(Prenotazione prenotazione, boolean consentiInizioTrascorso)
+            throws ValidazioneException {
         if (prenotazione == null) {
             throw new ValidazioneException("La prenotazione non può essere nulla.");
         }
@@ -200,7 +209,8 @@ public class ValidatoreDominio {
         if (data.isBefore(oggi)) {
             throw new ValidazioneException("La data della prenotazione non può essere nel passato.");
         }
-        if (data.isEqual(oggi) && LocalDateTime.of(data, oraInizio).isBefore(adesso)) {
+        if (!consentiInizioTrascorso && data.isEqual(oggi)
+                && LocalDateTime.of(data, oraInizio).isBefore(adesso)) {
             throw new ValidazioneException("L'ora di inizio non può essere già trascorsa.");
         }
     }
