@@ -133,6 +133,7 @@
                <children>
                   <Button fx:id="btnSalva" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onSalvaPrenotazione" prefWidth="100.0" styleClass="btn-save" text="Salva" HBox.hgrow="ALWAYS" />
                   <Button fx:id="btnElimina" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onEliminaPrenotazione" prefWidth="100.0" styleClass="btn-delete" text="Elimina" HBox.hgrow="ALWAYS" />
+                  <Button fx:id="btnAnnulla" text="Annulla" onAction="#onAnnulla" />
                </children>
             </HBox>
          </children>

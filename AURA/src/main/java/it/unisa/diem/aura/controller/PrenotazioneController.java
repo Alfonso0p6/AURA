@@ -109,6 +109,8 @@ public class PrenotazioneController {
     private Button btnSalva;
     @FXML
     private Button btnElimina;
+    @FXML
+    private Button btnAnnulla;
 
     /**
      * @brief Inizializza la vista e configura i binding JavaFX per la verifica in tempo reale dei vincoli e dei conflitti.
@@ -674,6 +676,15 @@ public class PrenotazioneController {
             }
         }
         return maxData;
+    }
+    
+    /**
+     * @brief Annulla l'operazione corrente di inserimento o modifica, deselezionando la riga e ripulendo il form.
+     */
+    @FXML
+    public void onAnnulla() {
+        this.tblPrenotazioni.getSelectionModel().clearSelection();
+        pulisciForm();
     }
     
     /**
