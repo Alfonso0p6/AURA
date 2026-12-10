@@ -143,7 +143,7 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hashCode(email);
     }
 
     /**
@@ -152,6 +152,6 @@ public class Docente implements Comparable<Docente>{
      */
     @Override
     public String toString() {
-        return null;
+        return cognome + " " + nome + " (" + email + ")";
     }
 }
