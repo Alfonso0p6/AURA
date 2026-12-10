@@ -16,9 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import javafx.beans.property.SimpleStringProperty;
@@ -457,46 +455,13 @@ public class PrenotazioneController {
         }
 
         try {
-            List<Aula> disponibili = this.prenotazioneService.cercaAuleDisponibili(
-                    data, oraInizio, oraFine, null, null, capienzaMin);
-
-            
-            //Se si sta modificando una prenotazione nella stessa data e fascia oraria, include tra le disponibili anche l'aula già assegnata a quella prenotazione
             Prenotazione selezionata = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
-            if (selezionata != null && selezionata.getData().equals(data)
-                    && selezionata.getOraInizio().equals(oraInizio) && selezionata.getOraFine().equals(oraFine)) {
-                Aula aulaCorrente = selezionata.getAula();
-                boolean capienzaOk = (capienzaMin == null || aulaCorrente.getCapienza() >= capienzaMin);
-                if (capienzaOk && !disponibili.contains(aulaCorrente)) {
-                    disponibili.add(aulaCorrente);
-                }
-            }
-
-            // Se la prenotazione è ricorrente e la data fine serie è impostata, mantiene solo le aule libere in tutte le settimane dell'intervallo
-            LocalDate dataFineSerie = this.dpFineSerie.getValue();
-            if (ricorrente && dataFineSerie != null && !dataFineSerie.isBefore(data)) {
-                LocalDate settimana = data.plusWeeks(1);
-                while (!settimana.isAfter(dataFineSerie)) {
-                    List<Aula> libereSettimana = this.prenotazioneService.cercaAuleDisponibili(
-                            settimana, oraInizio, oraFine, null, null, capienzaMin);
-                    disponibili.retainAll(libereSettimana);
-                    settimana = settimana.plusWeeks(1);
-                }
-            }
-
             String testoAula = (this.txtAula.getText() != null) ? this.txtAula.getText().trim() : "";
-            String filtroLower = testoAula.toLowerCase(Locale.ROOT);
-            List<Aula> suggerimentiFiltrati = new ArrayList<>();
-
-            for (Aula aula : disponibili) {
-                boolean matchCodice = aula.getCodice().toLowerCase(Locale.ROOT).contains(filtroLower);
-                boolean matchNome = aula.getNome().toLowerCase(Locale.ROOT).contains(filtroLower);
-                if (filtroLower.isEmpty() || matchCodice || matchNome) {
-                    suggerimentiFiltrati.add(aula);
-                }
-            }
-
-            this.suggerimentiAuleOsservabili.setAll(suggerimentiFiltrati);
+            LocalDate dataFineSerie = ricorrente ? this.dpFineSerie.getValue() : null;
+            List<Aula> disponibili = this.prenotazioneService.cercaAuleDisponibili(
+                    data, oraInizio, oraFine, null, null, capienzaMin,
+                    dataFineSerie, testoAula, selezionata);
+            this.suggerimentiAuleOsservabili.setAll(disponibili);
         } catch (ValidazioneException e) {
             this.suggerimentiAuleOsservabili.clear();
         }
@@ -578,13 +543,9 @@ public class PrenotazioneController {
         String codicePulito = testoAula.trim();
 
         if (this.aulaService != null) {
-            List<Aula> tutte = this.aulaService.getTutteAule();
-            if (tutte != null) {
-                for (Aula a : tutte) {
-                    if (a.getCodice().equalsIgnoreCase(codicePulito) || a.getNome().equalsIgnoreCase(codicePulito)) {
-                        return a;
-                    }
-                }
+            Aula aula = this.aulaService.cercaAulaPerRiferimentoEsatto(codicePulito);
+            if (aula != null) {
+                return aula;
             }
         }
 
@@ -606,13 +567,9 @@ public class PrenotazioneController {
         String input = testoDocente.trim();
 
         if (this.docenteService != null) {
-            List<Docente> tutti = this.docenteService.getTuttiDocentiOrdinati();
-            if (tutti != null) {
-                for (Docente d : tutti) {
-                    if (d.getEmail().equalsIgnoreCase(input)) {
-                        return d;
-                    }
-                }
+            Docente docente = this.docenteService.cercaDocentePerEmail(input);
+            if (docente != null) {
+                return docente;
             }
 
             List<Docente> trovati = this.docenteService.cercaDocenti(input);

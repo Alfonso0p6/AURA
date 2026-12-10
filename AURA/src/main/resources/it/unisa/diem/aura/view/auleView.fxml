@@ -38,7 +38,7 @@
                   </TextField>
                   <Button fx:id="btnAzzeraFiltri" mnemonicParsing="false" onAction="#onAzzeraFiltri" text="Azzera Filtri" />
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnCerca" mnemonicParsing="false" onAction="#onFiltraAule" text="Cerca" />
+                  <Button fx:id="btnAzzeraFiltri" mnemonicParsing="false" onAction="#onAzzeraFiltri" text="Azzera Filtri" />
                </children>
             </HBox>
             <Label text="Aule">
