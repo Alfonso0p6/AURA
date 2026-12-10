@@ -16,7 +16,9 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import javafx.beans.property.SimpleStringProperty;
@@ -26,6 +28,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -546,6 +549,9 @@ public class PrenotazioneController {
     
     /**
      * @brief Risolve l'oggetto Aula corrispondente al codice o nome inserito nel campo di testo.
+     * 
+     * @param[in] testoAula Codice o denominazione dell'aula inserita nel form.
+     * @return Oggetto Aula corrispondente oppure null se non trovato o non valido.
      */
     private Aula risolviAulaDaInput(String testoAula) {
         if (testoAula == null || testoAula.trim().isEmpty()) {
@@ -571,6 +577,9 @@ public class PrenotazioneController {
     
     /**
      * @brief Risolve l'oggetto Docente corrispondente all'e-mail o al nominativo inserito nel form.
+     * 
+     * @param[in] testoDocente Indirizzo e-mail o nominativo del docente inserito nel form.
+     * @return Oggetto Docente corrispondente oppure null se non trovato o ambiguo.
      */
     private Docente risolviDocenteDaInput(String testoDocente) {
         if (testoDocente == null || testoDocente.trim().isEmpty()) {
@@ -607,6 +616,9 @@ public class PrenotazioneController {
     
     /**
      * @brief Converte una stringa oraria (HH:mm) in LocalTime senza mostrare messaggi in caso di formato incompleto.
+     * 
+     * @param[in] testo Stringa contenente l'orario nel formato HH:mm.
+     * @return Istanza di LocalTime convertita oppure null se il testo è nullo, vuoto o non valido.
      */
     private LocalTime parseOra(String testo) {
         if (testo == null || testo.trim().isEmpty()) {
@@ -621,6 +633,8 @@ public class PrenotazioneController {
     
     /**
      * @brief Popola i campi del pannello laterale con i dati della prenotazione selezionata in tabella.
+     * 
+     * @param[in] p Prenotazione selezionata nella TableView da cui estrarre i dati.
      */
     private void popolaFormDaPrenotazione(Prenotazione p) {
         this.dpData.setValue(p.getData());
@@ -642,5 +656,112 @@ public class PrenotazioneController {
         } else {
             this.dpFineSerie.setValue(null);
         }
+    }
+    
+    /**
+     * @brief Individua l'ultima data programmata per una serie ricorrente.
+     * 
+     * @param[in] idSerie Stringa indicante l'id della Serie.
+     * @param[in] dataPredefinita Data iniziale di riferimento da restituire se non ci sono occorrenze successive.
+     * @return L'ultima data trovata per la serie ricorrente.
+     */
+    private LocalDate trovaDataFineSerie(String idSerie, LocalDate dataPredefinita){
+        LocalDate maxData = dataPredefinita;
+        List<Prenotazione> tutte = this.prenotazioneService.getPrenotazioniFiltrate(null, null, null);
+        for (Prenotazione corr : tutte) {
+            if (idSerie.equals(corr.getIdSerie()) && corr.getData().isAfter(maxData)) {
+                maxData = corr.getData();
+            }
+        }
+        return maxData;
+    }
+    
+    /**
+     * @brief Ripulisce tutti i campi del modulo laterale riportandollo allo stato di nuovo inserimento.
+     */
+    private void pulisciForm() {
+        this.dpData.setValue(null);
+        this.txtOraInizio.clear();
+        this.txtOraFine.clear();
+        this.txtCapienza.clear();
+        this.txtAula.clear();
+        if (this.suggerimentiAuleOsservabili != null) {
+            this.suggerimentiAuleOsservabili.clear();
+        }
+        this.txtDocente.clear();
+        this.cmbTipoAttivita.setValue(null);
+        this.txtDenominazione.clear();
+        this.chkRicorrenza.setSelected(false);
+        this.chkRicorrenza.setDisable(false);
+        this.dpFineSerie.setValue(null);
+        this.dpFineSerie.setDisable(true);
+    }
+    
+    /**
+     * @brief Aggiorna la tabella, rimuove la selezione e ripulisce il form dopo un'operazione riuscita.
+     */
+    private void aggiornaVistaDopoOperazione() {
+        this.tblPrenotazioni.getSelectionModel().clearSelection();
+        pulisciForm();
+        onFiltraPrenotazioni();
+    }
+    
+    /**
+     * @brief Mostra una finestra modale per scegliere se operare sulla singola occorrenza o sulle future.
+     *
+     * @param[in] titolo Titolo della finestra di dialogo.
+     * @param[in] messaggio Testo descrittivo mostrato all'operatore.
+     * @return 1 per "Solo questa occorrenza", 2 per "Questa e le future", 0 se annullato.
+     */
+    private int chiediAmbitoSerie(String titolo, String messaggio) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+
+        ButtonType btnSingola = new ButtonType("Solo questa occorrenza");
+        ButtonType btnFuture = new ButtonType("Questa e le future");
+        ButtonType btnAnnulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        alert.getButtonTypes().setAll(btnSingola, btnFuture, btnAnnulla);
+
+        Optional<ButtonType> scelta = alert.showAndWait();
+        if (scelta.isPresent()) {
+            if (scelta.get() == btnSingola) {
+                return 1;
+            }
+            if (scelta.get() == btnFuture) {
+                return 2;
+            }
+        }
+        return 0;
+    }
+    
+    /**
+     * @brief Visualizza una finestra modale di errore per l'operatore.
+     * 
+     * @param[in] titolo Titolo della finestra di errore.
+     * @param[in] messaggio Descrizione del problema riscontrato.
+     */
+    private void mostraErrore(String titolo, String messaggio) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+        alert.showAndWait();
+    }
+    
+    /**
+     * @brief Visualizza una finestra modale informativa per confermare l'esito positivo di un'operazione.
+     * 
+     * @param[in] titolo Titolo della finestra informativa.
+     * @param[in] messaggio Testo di conferma dell'operazione eseguita.
+     */
+    private void mostraInfo(String titolo, String messaggio) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(messaggio);
+        alert.showAndWait();
     }
 }
