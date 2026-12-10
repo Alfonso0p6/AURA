@@ -102,6 +102,27 @@ public class DocenteService {
             throw e;
         }
     }
+    
+    /**
+     * @brief Conta il numero di prenotazioni associate al docente identificato dall'e-mail.
+     *
+     * @pre email != null && !email.trim().isEmpty()
+     * @param[in] email L'e-mail del docente.
+     * @return Il numero di prenotazioni associate al docente.
+     */
+    public int contaPrenotazioniAssociate(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return 0;
+        }
+        String chiave = Docente.normalizzaEmail(email);
+        int count = 0;
+        for (Prenotazione p : this.archivio.getPrenotazioni()) {
+            if (Objects.equals(chiave, Docente.normalizzaEmail(p.getEmailDocente()))) {
+                count++;
+            }
+        }
+        return count;
+    }
 
     /**
      * @brief Cancella un docente dall'archivio in base alla sua e-mail.
@@ -187,3 +208,4 @@ public class DocenteService {
         return tutti;
     }
 }
+
