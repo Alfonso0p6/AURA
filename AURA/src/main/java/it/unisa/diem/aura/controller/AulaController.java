@@ -270,10 +270,34 @@ public class AulaController {
     /**
      * @brief Filtra le aule visualizzate nella tabella in base ai criteri inseriti nella barra di ricerca.
      *
-     * Legge nome, codice e capienza minima dai campi filtro e aggiorna
-     * auleOsservabili con i risultati restituiti da AulaService.cercaAule().
+     * @pre aulaService != null && auleOsservabili != null
      */
-    public void onFiltraAule() { }
+    @FXML
+    public void onFiltraAule() {
+        if (this.aulaService == null || this.auleOsservabili == null) {
+            return;
+        }
+
+        String queryNome = this.txtFiltroNome.getText();
+        String queryCodice = this.txtFiltroCodice.getText();
+        Integer capienzaMin = null;
+
+        String testoCapienza = (this.txtFiltroCapienzaMin.getText() != null)
+                ? this.txtFiltroCapienzaMin.getText().trim() : "";
+        if (!testoCapienza.isEmpty()) {
+            try {
+                capienzaMin = Integer.valueOf(testoCapienza);
+                if (capienzaMin < 0) {
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                return;
+            }
+        }
+
+        List<Aula> filtrate = this.aulaService.cercaAule(queryNome, queryCodice, capienzaMin);
+        this.auleOsservabili.setAll(filtrate);
+    }
 
     /**
      * @brief Ripulisce tutti i campi della barra dei filtri e ripristina l'elenco completo delle aule.
