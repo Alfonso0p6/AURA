@@ -19,7 +19,7 @@ import java.util.Objects;
  *
  * Coordina le operazioni di inserimento, modifica, cancellazione (eventualmente a cascata)
  * e ricerca dei docenti.
- * I controlli formali vengono delegati al validatore e e la parsistenza al repository.
+ * I controlli formali vengono delegati al validatore e e la persistenza al repository.
  */
 public class DocenteService {
 
@@ -52,6 +52,7 @@ public class DocenteService {
      * @throws PersistenzaException in caso di errori durante il salvataggio su disco.
      */
     public void aggiungiDocente(Docente docente) throws ValidazioneException, PersistenzaException{
+       
         if (docente == null) {
             throw new ValidazioneException("Il docente non può essere nullo.");
         }
@@ -82,6 +83,7 @@ public class DocenteService {
      * @throws PersistenzaException in caso di errori di I/O.
      */
     public void modificaDocente(Docente docente) throws EntitaNonTrovataException, ValidazioneException, PersistenzaException {
+       
         if (docente == null) {
             throw new ValidazioneException("Il docente non può essere nullo.");
         }
@@ -102,27 +104,6 @@ public class DocenteService {
             throw e;
         }
     }
-    
-    /**
-     * @brief Conta il numero di prenotazioni associate al docente identificato dall'e-mail.
-     *
-     * @pre email != null && !email.trim().isEmpty()
-     * @param[in] email L'e-mail del docente.
-     * @return Il numero di prenotazioni associate al docente.
-     */
-    public int contaPrenotazioniAssociate(String email) {
-        if (email == null || email.trim().isEmpty()) {
-            return 0;
-        }
-        String chiave = Docente.normalizzaEmail(email);
-        int count = 0;
-        for (Prenotazione p : this.archivio.getPrenotazioni()) {
-            if (Objects.equals(chiave, Docente.normalizzaEmail(p.getEmailDocente()))) {
-                count++;
-            }
-        }
-        return count;
-    }
 
     /**
      * @brief Cancella un docente dall'archivio in base alla sua e-mail.
@@ -134,6 +115,7 @@ public class DocenteService {
      * @throws PersistenzaException in caso di errori di I/O.
      */
     public int cancellaDocente(String email) throws EntitaNonTrovataException, PersistenzaException{
+       
         if (email == null || email.trim().isEmpty()) {
             throw new IllegalArgumentException("L'e-mail del docente non può essere nulla o vuota.");
         }
@@ -177,6 +159,7 @@ public class DocenteService {
      * @return Una lista di docenti che soddisfano i criteri di ricerca.
      */
     public List<Docente> cercaDocenti(String query) {
+        
         if (query == null || query.trim().isEmpty()) {
             return getTuttiDocentiOrdinati();
         }
@@ -203,6 +186,7 @@ public class DocenteService {
      * @return Lista di tutti i docenti ordinati per cognome e nome.
      */
     public List<Docente> getTuttiDocentiOrdinati() {
+        
         List<Docente> tutti = new ArrayList<>(this.archivio.getDocenti().values());
         Collections.sort(tutti);
         return tutti;
