@@ -37,7 +37,6 @@
                      </padding>
                   </TextField>
                   <Region HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnCerca" mnemonicParsing="false" onAction="#onFiltraAule" text="Cerca" />
                   <Button fx:id="btnAzzeraFiltri" mnemonicParsing="false" onAction="#onAzzeraFiltri" text="Azzera Filtri" />
                </children>
             </HBox>
