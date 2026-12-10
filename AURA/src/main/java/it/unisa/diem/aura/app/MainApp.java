@@ -31,6 +31,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import java.io.InputStream;
+import javafx.scene.image.Image;
 
 /**
  * @class MainApp
@@ -47,8 +49,9 @@ public class MainApp extends Application {
     private ArchivioDati archivio;                   ///< Istanza condivisa dell'archivio dati in memoria.
     private MainController mainController;           ///< Controller coordinatore della vista principale a schede.
 
-    private static final String MAIN_VIEW_FXML="/it/unisa/diem/aura/view/mainView.fxml";
-    private static final String APP_TITLE="A.U.R.A - Aula University Reservation Application";
+    private static final String MAIN_VIEW_FXML = "/it/unisa/diem/aura/view/mainView.fxml";
+    private static final String APP_ICON = "/it/unisa/diem/aura/icons/icon.png";
+    private static final String APP_TITLE = "A.U.R.A - Aula University Reservation Application";
     /**
      * @brief Inizializza e avvia il palco principale dell'applicazione JavaFX.
      *
@@ -85,12 +88,17 @@ public class MainApp extends Application {
             this.mainController.getDocenteController().setServices(docenteService, prenotazioneService);
             this.mainController.getPrenotazioneController().setServices(prenotazioneService, aulaService, docenteService);
             this.mainController.inizializzaSchede();
-            
-            Scene scene=new Scene(root);
+
+            Scene scene = new Scene(root);
+            try (InputStream iconStream = getClass().getResourceAsStream(APP_ICON)) {
+                if (iconStream != null) {
+                    primaryStage.getIcons().add(new Image(iconStream));
+                }
+            }
             primaryStage.setTitle(APP_TITLE);
             primaryStage.setScene(scene);
             primaryStage.show();
-        }catch(PersistenzaException e){
+        } catch (PersistenzaException e) {
             mostraErroreAvvio("Errore di avvio", e.getMessage());
             Platform.exit();
         } catch(Exception e){
