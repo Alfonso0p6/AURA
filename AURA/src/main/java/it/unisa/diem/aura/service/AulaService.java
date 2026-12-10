@@ -179,7 +179,29 @@ public class AulaService {
      * @return Lista delle aule che soddisfano tutti i criteri specificati (eventualmente vuota).
      */
     public List<Aula> cercaAule(String nome, String codice, Integer capienzaMin) { 
-        return null;
+        if (capienzaMin != null && capienzaMin < 0) {
+            throw new ValidazioneException("La capienza minima non può essere negativa.");
+        }
+
+        String filtroNome = (nome != null && !nome.trim().isEmpty()) ? nome.trim().toLowerCase(Locale.ROOT) : null;
+        String filtroCodice = (codice != null && !codice.trim().isEmpty()) ? Aula.normalizzaCodice(codice).toLowerCase(Locale.ROOT) : null;
+
+        List<Aula> risultato = new ArrayList<>();
+        for (Aula aula : archivio.getAule().values()) {
+            if (filtroNome != null && (aula.getNome() == null || !aula.getNome().toLowerCase(Locale.ROOT).contains(filtroNome))) {
+                continue;
+            }
+            if (filtroCodice != null && (aula.getCodice() == null || !aula.getCodice().toLowerCase(Locale.ROOT).contains(filtroCodice))) {
+                continue;
+            }
+            if (capienzaMin != null && aula.getCapienza() < capienzaMin) {
+                continue;
+            }
+            risultato.add(aula);
+        }
+
+        risultato.sort(Comparator.comparing(Aula::getCodice));
+        return risultato;
     }
 
     /**
@@ -187,6 +209,8 @@ public class AulaService {
      * @return Lista contenente tutte le istanze di Aula presenti in memoria.
      */
     public List<Aula> getTutteAule() {
-        return null;
+        List<Aula> tutte = new ArrayList<>(archivio.getAule().values());
+        tutte.sort(Comparator.comparing(Aula::getCodice));
+        return tutte;
     }
 }
