@@ -19,6 +19,7 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -32,6 +33,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -67,7 +69,7 @@ public class PrenotazioneController {
     @FXML
     private TableView<Prenotazione> tblPrenotazioni;
     @FXML
-    private TableColumn<Prenotazione, String> colData;
+    private TableColumn<Prenotazione, LocalDate> colData;
     @FXML
     private TableColumn<Prenotazione, String> colOrario;
     @FXML
@@ -133,13 +135,22 @@ public class PrenotazioneController {
                     }
                 });
     }
-    
+
     /**
-     * @brief Configura il binding tra gli attributi della prenotazione e le colonne della TableView.
+     * @brief Configura il binding tra gli attributi della prenotazione e le
+     * colonne della TableView.
      */
-    private void configuraColonneTabella(){
-        this.colData.setCellValueFactory(cellData ->
-                new SimpleStringProperty(cellData.getValue().getData().format(FORMATO_DATA)));
+    private void configuraColonneTabella() {
+        this.colData.setCellValueFactory(cellData
+                -> new SimpleObjectProperty<>(cellData.getValue().getData()));
+
+        this.colData.setCellFactory(column -> new TableCell<Prenotazione, LocalDate>() {
+            @Override
+            protected void updateItem(LocalDate item, boolean empty) {
+                super.updateItem(item, empty);
+                setText((empty || item == null) ? null : item.format(FORMATO_DATA));
+            }
+        });
 
         this.colOrario.setCellValueFactory(cellData -> {
             Prenotazione p = cellData.getValue();

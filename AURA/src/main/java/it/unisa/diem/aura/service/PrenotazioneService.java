@@ -408,8 +408,8 @@ public class PrenotazioneService {
         }
 
         LocalDateTime adesso = LocalDateTime.now(clock);
-        if (target.isInCorso(adesso) || target.isConclusa(adesso)) {
-            throw new ValidazioneException("Non è possibile cancellare una prenotazione già in corso o conclusa.");
+        if (target.isInCorso(adesso)) {
+            throw new ValidazioneException("Non è possibile cancellare una prenotazione già in corso");
         }
 
         List<Prenotazione> daRimuovere = new ArrayList<>();
