@@ -1,7 +1,5 @@
 package it.unisa.diem.aura.model;
 
-import it.unisa.diem.aura.exceptions.ValidazioneException; 
-import it.unisa.diem.aura.service.ValidatoreDominio;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;

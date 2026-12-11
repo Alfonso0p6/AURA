@@ -24,7 +24,6 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -37,27 +36,34 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.Window;
 
 /**
  * @class PrenotazioneController
  * @brief Controller della vista dedicata alla gestione delle prenotazioni.
  *
- * Media tra l'interfaccia grafica (PrenotazioniView.fxml) e lo strato dei servizi applicativi,
- * gestendo i binding in tempo reale sui campi del form e le operazioni di inserimento,
- * modifica, cancellazione e filtro per prenotazioni singole e ricorrenti.
+ * Media tra l'interfaccia grafica (PrenotazioniView.fxml) e lo strato dei
+ * servizi applicativi, gestendo i binding in tempo reale sui campi del form e
+ * le operazioni di inserimento, modifica, cancellazione e filtro per
+ * prenotazioni singole e ricorrenti.
  */
 public class PrenotazioneController {
 
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
-    
-    private MainController mainController;                       ///< Riferimento al controller principale per il coordinamento tra schede.
-    private PrenotazioneService prenotazioneService;             ///< Servizio applicativo per la gestione delle prenotazioni.
-    private AulaService aulaService;                             ///< Servizio applicativo per il recupero delle aule disponibili.
-    private DocenteService docenteService;                       ///< Servizio applicativo per il recupero dei docenti registrati.
-    private ObservableList<Prenotazione> prenotazioniOsservabili; ///< Lista osservabile delle prenotazioni visualizzate nella TableView.
+
+    private MainController mainController;
+    ///< Riferimento al controller principale per il coordinamento tra schede.
+    private PrenotazioneService prenotazioneService;
+    ///< Servizio applicativo per la gestione delle prenotazioni.
+    private AulaService aulaService;
+    ///< Servizio applicativo per il recupero delle aule disponibili.
+    private DocenteService docenteService;
+    ///< Servizio applicativo per il recupero dei docenti registrati.
+    private ObservableList<Prenotazione> prenotazioniOsservabili;
+    ///< Lista osservabile delle prenotazioni visualizzate nella TableView.
     private ObservableList<Aula> suggerimentiAuleOsservabili;
-    
+
     @FXML
     private TextField txtCercaPrenotazione;
     @FXML
@@ -78,7 +84,7 @@ public class PrenotazioneController {
     private TableColumn<Prenotazione, String> colDocente;
     @FXML
     private TableColumn<Prenotazione, String> colAttivita;
-    
+
     @FXML
     private DatePicker dpData;
     @FXML
@@ -109,23 +115,24 @@ public class PrenotazioneController {
     private Button btnAnnulla;
 
     /**
-     * @brief Inizializza la vista e configura i binding JavaFX per la verifica in tempo reale dei vincoli e dei conflitti.
+     * @brief Inizializza la vista e configura i binding JavaFX per la verifica
+     * in tempo reale dei vincoli e dei conflitti.
      */
     @FXML
     public void initialize() {
-        this.prenotazioniOsservabili=FXCollections.observableArrayList();
+        this.prenotazioniOsservabili = FXCollections.observableArrayList();
         this.tblPrenotazioni.setItems(this.prenotazioniOsservabili);
         this.tblPrenotazioni.setPlaceholder(new Label("Nessun contenuto nella tabella"));
         btnElimina.disableProperty().bind(
-        tblPrenotazioni.getSelectionModel().selectedItemProperty().isNull());
-        
-        this.suggerimentiAuleOsservabili=FXCollections.observableArrayList();
+                tblPrenotazioni.getSelectionModel().selectedItemProperty().isNull());
+
+        this.suggerimentiAuleOsservabili = FXCollections.observableArrayList();
         this.lstSuggerimentiAule.setItems(this.suggerimentiAuleOsservabili);
         configuraColonneTabella();
-        
+
         this.cmbTipoAttivita.setItems(FXCollections.observableArrayList(TipoAttivita.values()));
         this.dpFineSerie.setDisable(true);
-        
+
         this.tblPrenotazioni.getSelectionModel().selectedItemProperty().addListener(
                 (observable, vecchiaSelezione, nuovaSelezione) -> {
                     if (nuovaSelezione != null) {
@@ -158,8 +165,8 @@ public class PrenotazioneController {
             return new SimpleStringProperty(orario);
         });
 
-        this.colAula.setCellValueFactory(cellData ->
-                new SimpleStringProperty(cellData.getValue().getCodiceAula()));
+        this.colAula.setCellValueFactory(cellData
+                -> new SimpleStringProperty(cellData.getValue().getCodiceAula()));
 
         this.colDocente.setCellValueFactory(cellData -> {
             Docente d = cellData.getValue().getDocente();
@@ -178,27 +185,28 @@ public class PrenotazioneController {
             return new SimpleStringProperty(attivita);
         });
     }
-    
+
     /**
-     * @brief Inietta i servizi applicativi necessari al funzionamento del controller.
-     * @pre prenotazioneService != null && aulaService != null && docenteService != null
+     * @brief Inietta i servizi applicativi necessari al funzionamento del
+     * controller.
+     * @pre prenotazioneService != null && aulaService != null && docenteService
+     * != null
      * @param[in] prenotazioneService
      * @param[in] aulaService
-     * @param[in] docenteService 
+     * @param[in] docenteService
      */
-    
-    public void setServices(PrenotazioneService prenotazioneService, AulaService aulaService, DocenteService  docenteService){
-        this.prenotazioneService=prenotazioneService;
-        this.aulaService=aulaService;
-        this.docenteService=docenteService;
+    public void setServices(PrenotazioneService prenotazioneService, AulaService aulaService, DocenteService docenteService) {
+        this.prenotazioneService = prenotazioneService;
+        this.aulaService = aulaService;
+        this.docenteService = docenteService;
     }
-    
-    
+
     /**
      * @brief Imposta il riferimento al controller principale dell'applicazione.
      *
      * @pre mainController != null
-     * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
+     * @param[in] mainController Istanza di MainController che coordina le
+     * schede della finestra.
      */
     public void setMainController(MainController mainController) {
         this.mainController = mainController;
@@ -211,7 +219,7 @@ public class PrenotazioneController {
      */
     public void caricaPrenotazioni() {
         if (this.prenotazioneService == null || this.prenotazioniOsservabili == null) {
-        return;
+            return;
         }
 
         Prenotazione selezionataPrima = this.tblPrenotazioni.getSelectionModel().getSelectedItem();
@@ -229,11 +237,13 @@ public class PrenotazioneController {
     }
 
     /**
-     * @brief Gestisce il clic sul pulsante "Salva" distinguendo tra nuovo inserimento e modifica.
-     * 
-     * Se nessuna riga della tabella è selezionata, avvia l'inserimento di una nuova prenotazione. 
-     * Se è selezionata una prenotazione esistente, avvia la modifica singola oppure chiede 
-     * all'operatore se applicare le modifiche alla sola occorrenza o anche alle future della serie.
+     * @brief Gestisce il clic sul pulsante "Salva" distinguendo tra nuovo
+     * inserimento e modifica.
+     *
+     * Se nessuna riga della tabella è selezionata, avvia l'inserimento di una
+     * nuova prenotazione. Se è selezionata una prenotazione esistente, avvia la
+     * modifica singola oppure chiede all'operatore se applicare le modifiche
+     * alla sola occorrenza o anche alle future della serie.
      */
     @FXML
     public void onSalvaPrenotazione() {
@@ -241,13 +251,14 @@ public class PrenotazioneController {
 
         if (selezionata == null) {
             onInserisciPrenotazione();
-        }else{
+        } else {
             onModificaPrenotazione();
         }
     }
-    
+
     /**
-     * @brief Gestisce l'inserimento di una nuova prenotazione singola o ricorrente.
+     * @brief Gestisce l'inserimento di una nuova prenotazione singola o
+     * ricorrente.
      *
      * @pre prenotazioneService != null
      */
@@ -258,7 +269,7 @@ public class PrenotazioneController {
             if (nuova == null) {
                 return;
             }
-            
+
             if (this.chkRicorrenza.isSelected()) {
                 LocalDate dataFineSerie = this.dpFineSerie.getValue();
                 this.prenotazioneService.inserisciPrenotazioneRicorrente(nuova, dataFineSerie);
@@ -281,11 +292,13 @@ public class PrenotazioneController {
     }
 
     /**
-     * @brief Gestisce la modifica della prenotazione selezionata (singola oppure ricorrente).
+     * @brief Gestisce la modifica della prenotazione selezionata (singola
+     * oppure ricorrente).
      *
-     * Se la prenotazione appartiene a una serie settimanale, chiede all'operatore se applicare
-     * le modifiche alla sola occorrenza selezionata o anche alle occorrenze future.
-     * 
+     * Se la prenotazione appartiene a una serie settimanale, chiede
+     * all'operatore se applicare le modifiche alla sola occorrenza selezionata
+     * o anche alle occorrenze future.
+     *
      * @pre prenotazioneService != null
      */
     public void onModificaPrenotazione() {
@@ -337,10 +350,12 @@ public class PrenotazioneController {
     }
 
     /**
-     * @brief Gestisce il clic sul pulsante "Elimina" distinguendo tra prenotazione singola e ricorrente.
+     * @brief Gestisce il clic sul pulsante "Elimina" distinguendo tra
+     * prenotazione singola e ricorrente.
      *
-     * Richiede conferma all'operatore prima di procedere con la cancellazione della singola
-     * prenotazione oppure chiede se eliminare solo l'occorrenza selezionata o anche le future.
+     * Richiede conferma all'operatore prima di procedere con la cancellazione
+     * della singola prenotazione oppure chiede se eliminare solo l'occorrenza
+     * selezionata o anche le future.
      */
     @FXML
     public void onEliminaPrenotazione() {
@@ -353,12 +368,12 @@ public class PrenotazioneController {
         boolean eliminaFuture = false;
 
         if (selezionata.isSingola()) {
-            Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
-            conferma.setTitle("Conferma eliminazione");
-            conferma.setHeaderText(null);
-            conferma.setContentText("Vuoi eliminare definitivamente la prenotazione selezionata?");
-            Optional<ButtonType> esito = conferma.showAndWait();
-            if (!esito.isPresent() || esito.get() != ButtonType.OK) {
+            boolean confermato = MainController.mostraConferma(
+                    getWindow(),
+                    "Conferma eliminazione",
+                    "Vuoi eliminare definitivamente la prenotazione selezionata?"
+            );
+            if (!confermato) {
                 return;
             }
         } else {
@@ -391,10 +406,10 @@ public class PrenotazioneController {
             mostraErrore("Errore", e.getMessage());
         }
     }
-    
-    
+
     /**
-     * @brief Filtra le prenotazioni visualizzate in base ai criteri selezionati.
+     * @brief Filtra le prenotazioni visualizzate in base ai criteri
+     * selezionati.
      *
      * @pre prenotazioneService != null && prenotazioniOsservabili != null
      */
@@ -427,9 +442,10 @@ public class PrenotazioneController {
         pulisciForm();
         caricaPrenotazioni();
     }
-    
+
     /**
-     * @brief Aggiorna dinamicamente la lista osservabile delle aule disponibili in base ai parametri del form.
+     * @brief Aggiorna dinamicamente la lista osservabile delle aule disponibili
+     * in base ai parametri del form.
      */
     @FXML
     public void onAggiornaAuleDisponibili() {
@@ -472,9 +488,10 @@ public class PrenotazioneController {
             this.suggerimentiAuleOsservabili.clear();
         }
     }
-    
+
     /**
-     * @brief Seleziona l'aula cliccata nella ListView dei suggerimenti e la riporta nel campo di testo Aula.
+     * @brief Seleziona l'aula cliccata nella ListView dei suggerimenti e la
+     * riporta nel campo di testo Aula.
      */
     @FXML
     public void onSelezionaAulaSuggerita() {
@@ -483,16 +500,20 @@ public class PrenotazioneController {
             this.txtAula.setText(scelta.getCodice());
         }
     }
-    
+
     /**
-     * @brief Legge i campi del pannello laterale e costruisce l'oggetto Prenotazione.
+     * @brief Legge i campi del pannello laterale e costruisce l'oggetto
+     * Prenotazione.
      *
-     * Mostra un avviso grafico e restituisce null se i campi inseriti non sono convertibili;
-     * delega invece al costruttore di Prenotazione e ai servizi le validazioni di dominio.
+     * Mostra un avviso grafico e restituisce null se i campi inseriti non sono
+     * convertibili; delega invece al costruttore di Prenotazione e ai servizi
+     * le validazioni di dominio.
      *
-     * @param[in] id      Identificativo univoco della prenotazione.
-     * @param[in] idSerie Identificativo della serie ricorrente (null se singola).
-     * @return Istanza di Prenotazione oppure null se la conversione degli input UI fallisce.
+     * @param[in] id Identificativo univoco della prenotazione.
+     * @param[in] idSerie Identificativo della serie ricorrente (null se
+     * singola).
+     * @return Istanza di Prenotazione oppure null se la conversione degli input
+     * UI fallisce.
      */
     private Prenotazione costruisciPrenotazioneDaForm(String id, String idSerie) {
         LocalDate data = this.dpData.getValue();
@@ -534,12 +555,14 @@ public class PrenotazioneController {
 
         return new Prenotazione(id, idSerie, aula, docente, tipoAttivita, denominazione, data, oraInizio, oraFine);
     }
-    
+
     /**
-     * @brief Risolve l'oggetto Aula corrispondente al codice o nome inserito nel campo di testo.
-     * 
+     * @brief Risolve l'oggetto Aula corrispondente al codice o nome inserito
+     * nel campo di testo.
+     *
      * @param[in] testoAula Codice o denominazione dell'aula inserita nel form.
-     * @return Oggetto Aula corrispondente oppure null se non trovato o non valido.
+     * @return Oggetto Aula corrispondente oppure null se non trovato o non
+     * valido.
      */
     private Aula risolviAulaDaInput(String testoAula) {
         if (testoAula == null || testoAula.trim().isEmpty()) {
@@ -558,12 +581,15 @@ public class PrenotazioneController {
         mostraErrore("Aula non trovata", "Nessuna aula trovata in archivio con riferimento: " + codicePulito);
         return null;
     }
-    
+
     /**
-     * @brief Risolve l'oggetto Docente corrispondente all'e-mail o al nominativo inserito nel form.
-     * 
-     * @param[in] testoDocente Indirizzo e-mail o nominativo del docente inserito nel form.
-     * @return Oggetto Docente corrispondente oppure null se non trovato o ambiguo.
+     * @brief Risolve l'oggetto Docente corrispondente all'e-mail o al
+     * nominativo inserito nel form.
+     *
+     * @param[in] testoDocente Indirizzo e-mail o nominativo del docente
+     * inserito nel form.
+     * @return Oggetto Docente corrispondente oppure null se non trovato o
+     * ambiguo.
      */
     private Docente risolviDocenteDaInput(String testoDocente) {
         if (testoDocente == null || testoDocente.trim().isEmpty()) {
@@ -593,12 +619,14 @@ public class PrenotazioneController {
         mostraErrore("Docente non trovato", "Nessun docente trovato in archivio con riferimento: " + input);
         return null;
     }
-    
+
     /**
-     * @brief Converte una stringa oraria (HH:mm) in LocalTime senza mostrare messaggi in caso di formato incompleto.
-     * 
+     * @brief Converte una stringa oraria (HH:mm) in LocalTime senza mostrare
+     * messaggi in caso di formato incompleto.
+     *
      * @param[in] testo Stringa contenente l'orario nel formato HH:mm.
-     * @return Istanza di LocalTime convertita oppure null se il testo è nullo, vuoto o non valido.
+     * @return Istanza di LocalTime convertita oppure null se il testo è nullo,
+     * vuoto o non valido.
      */
     private LocalTime parseOra(String testo) {
         if (testo == null || testo.trim().isEmpty()) {
@@ -610,11 +638,13 @@ public class PrenotazioneController {
             return null;
         }
     }
-    
+
     /**
-     * @brief Popola i campi del pannello laterale con i dati della prenotazione selezionata in tabella.
-     * 
-     * @param[in] p Prenotazione selezionata nella TableView da cui estrarre i dati.
+     * @brief Popola i campi del pannello laterale con i dati della prenotazione
+     * selezionata in tabella.
+     *
+     * @param[in] p Prenotazione selezionata nella TableView da cui estrarre i
+     * dati.
      */
     private void popolaFormDaPrenotazione(Prenotazione p) {
         this.dpData.setValue(p.getData());
@@ -637,15 +667,16 @@ public class PrenotazioneController {
             this.dpFineSerie.setValue(null);
         }
     }
-    
+
     /**
      * @brief Individua l'ultima data programmata per una serie ricorrente.
-     * 
+     *
      * @param[in] idSerie Stringa indicante l'id della Serie.
-     * @param[in] dataPredefinita Data iniziale di riferimento da restituire se non ci sono occorrenze successive.
+     * @param[in] dataPredefinita Data iniziale di riferimento da restituire se
+     * non ci sono occorrenze successive.
      * @return L'ultima data trovata per la serie ricorrente.
      */
-    private LocalDate trovaDataFineSerie(String idSerie, LocalDate dataPredefinita){
+    private LocalDate trovaDataFineSerie(String idSerie, LocalDate dataPredefinita) {
         LocalDate maxData = dataPredefinita;
         List<Prenotazione> tutte = this.prenotazioneService.getPrenotazioniFiltrate(null, null, null);
         for (Prenotazione corr : tutte) {
@@ -655,18 +686,20 @@ public class PrenotazioneController {
         }
         return maxData;
     }
-    
+
     /**
-     * @brief Annulla l'operazione corrente di inserimento o modifica, deselezionando la riga e ripulendo il form.
+     * @brief Annulla l'operazione corrente di inserimento o modifica,
+     * deselezionando la riga e ripulendo il form.
      */
     @FXML
     public void onAnnulla() {
         this.tblPrenotazioni.getSelectionModel().clearSelection();
         pulisciForm();
     }
-    
+
     /**
-     * @brief Ripulisce tutti i campi del modulo laterale riportandollo allo stato di nuovo inserimento.
+     * @brief Ripulisce tutti i campi del modulo laterale riportandolo allo
+     * stato di nuovo inserimento.
      */
     private void pulisciForm() {
         this.dpData.setValue(null);
@@ -685,36 +718,46 @@ public class PrenotazioneController {
         this.dpFineSerie.setValue(null);
         this.dpFineSerie.setDisable(true);
     }
-    
+
     /**
-     * @brief Aggiorna la tabella, rimuove la selezione e ripulisce il form dopo un'operazione riuscita.
+     * @brief Aggiorna la tabella, rimuove la selezione e ripulisce il form dopo
+     * un'operazione riuscita.
      */
     private void aggiornaVistaDopoOperazione() {
         this.tblPrenotazioni.getSelectionModel().clearSelection();
         pulisciForm();
         onFiltraPrenotazioni();
     }
-    
+
     /**
-     * @brief Mostra una finestra modale per scegliere se operare sulla singola occorrenza o sulle future.
+     * @brief Restituisce la finestra padre della vista corrente per ancorare le
+     * finestre di dialogo.
+     *
+     * @return Istanza di Window associata alla scena oppure null se non ancora
+     * collegata.
+     */
+    private Window getWindow() {
+        return (this.tblPrenotazioni != null && this.tblPrenotazioni.getScene() != null)
+                ? this.tblPrenotazioni.getScene().getWindow()
+                : null;
+    }
+
+    /**
+     * @brief Mostra una finestra modale per scegliere se operare sulla singola
+     * occorrenza o sulle future.
      *
      * @param[in] titolo Titolo della finestra di dialogo.
      * @param[in] messaggio Testo descrittivo mostrato all'operatore.
-     * @return 1 per "Solo questa occorrenza", 2 per "Questa e le future", 0 se annullato.
+     * @return 1 per "Solo questa occorrenza", 2 per "Questa e le future", 0 se
+     * annullato.
      */
     private int chiediAmbitoSerie(String titolo, String messaggio) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle(titolo);
-        alert.setHeaderText(null);
-        alert.setContentText(messaggio);
-
         ButtonType btnSingola = new ButtonType("Solo questa occorrenza");
         ButtonType btnFuture = new ButtonType("Questa e le future");
         ButtonType btnAnnulla = new ButtonType("Annulla", ButtonBar.ButtonData.CANCEL_CLOSE);
 
-        alert.getButtonTypes().setAll(btnSingola, btnFuture, btnAnnulla);
-
-        Optional<ButtonType> scelta = alert.showAndWait();
+        Optional<ButtonType> scelta = MainController.mostraScelta(
+                getWindow(), titolo, messaggio, btnSingola, btnFuture, btnAnnulla);
         if (scelta.isPresent()) {
             if (scelta.get() == btnSingola) {
                 return 1;
@@ -725,32 +768,25 @@ public class PrenotazioneController {
         }
         return 0;
     }
-    
+
     /**
      * @brief Visualizza una finestra modale di errore per l'operatore.
-     * 
+     *
      * @param[in] titolo Titolo della finestra di errore.
      * @param[in] messaggio Descrizione del problema riscontrato.
      */
     private void mostraErrore(String titolo, String messaggio) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(titolo);
-        alert.setHeaderText(null);
-        alert.setContentText(messaggio);
-        alert.showAndWait();
+        MainController.mostraErrore(getWindow(), titolo, messaggio);
     }
-    
+
     /**
-     * @brief Visualizza una finestra modale informativa per confermare l'esito positivo di un'operazione.
-     * 
+     * @brief Visualizza una finestra modale informativa per confermare l'esito
+     * positivo di un'operazione.
+     *
      * @param[in] titolo Titolo della finestra informativa.
      * @param[in] messaggio Testo di conferma dell'operazione eseguita.
      */
     private void mostraInfo(String titolo, String messaggio) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(titolo);
-        alert.setHeaderText(null);
-        alert.setContentText(messaggio);
-        alert.showAndWait();
+        MainController.mostraInfo(getWindow(), titolo, messaggio);
     }
 }

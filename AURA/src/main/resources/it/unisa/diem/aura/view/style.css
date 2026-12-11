@@ -524,3 +524,81 @@
     -fx-shape: "";
     -fx-padding: 0;
 }
+
+/* --------------------------------------------------------------------------
+   Dialog & Alert (Error, Warning, Confirmation, Info)
+   -------------------------------------------------------------------------- */
+.dialog-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-font-family: "Segoe UI", "Inter", "Roboto", "Helvetica Neue", sans-serif;
+    -fx-font-size: 13px;
+    -fx-padding: 8px;
+}
+
+.dialog-pane > .content.label {
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 13.5px;
+    -fx-padding: 12px 16px 12px 12px;
+    -fx-wrap-text: true;
+    -fx-min-width: 300px;
+}
+
+.alert-icon-error {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #DC2626;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
+    -fx-pref-width: 36px;
+    -fx-pref-height: 36px;
+    -fx-alignment: center;
+    -fx-background-radius: 18px;
+}
+
+/* Header (se usi setHeaderText != null) */
+.dialog-pane > .header-panel {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-padding: 12px 16px 12px 16px;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: #0F172A;
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+}
+
+/* Barra inferiore dei bottoni (OK, Annulla, ecc.) */
+.dialog-pane > .button-bar > .container {
+    -fx-background-color: #FFFFFF;
+    -fx-padding: 8px 16px 12px 16px;
+}
+
+.dialog-pane .button {
+    -fx-background-color: #166534;
+    -fx-border-color: #166534;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 7px 20px 7px 20px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.dialog-pane .button:hover {
+    -fx-background-color: #15803D;
+    -fx-border-color: #15803D;
+}
+
+/* Stile specifico per gli Alert di errore (.alert-error) */
+.dialog-pane.alert-error .button {
+    -fx-background-color: #EF4444;
+    -fx-border-color: #EF4444;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dialog-pane.alert-error .button:hover {
+    -fx-background-color: #DC2626;
+    -fx-border-color: #DC2626;
+}

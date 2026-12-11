@@ -1,9 +1,18 @@
 package it.unisa.diem.aura.controller;
 
+import java.util.Optional;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
+import javafx.stage.Window;
 
 /**
  * @class MainController
@@ -161,6 +170,77 @@ public class MainController {
         pulsante.getStyleClass().remove(STYLE_TAB_ACTIVE);
         if (attivo){
             pulsante.getStyleClass().add(STYLE_TAB_ACTIVE);
+        }
+    }
+    
+    private static final String CSS_PATH = "/it/unisa/diem/aura/view/style.css";
+
+    public static void mostraErrore(Window owner, String titolo, String messaggio) {
+        Alert alert = creaAlertBase(Alert.AlertType.ERROR, owner, titolo, messaggio,
+                "alert-error", "✕", "alert-icon-error");
+        alert.showAndWait();
+    }
+
+    public static void mostraInfo(Window owner, String titolo, String messaggio) {
+        Alert alert = creaAlertBase(Alert.AlertType.INFORMATION, owner, titolo, messaggio,
+                "alert-info", "✓", "alert-icon-info");
+        alert.showAndWait();
+    }
+
+    public static boolean mostraConferma(Window owner, String titolo, String messaggio) {
+        Alert alert = creaAlertBase(Alert.AlertType.CONFIRMATION, owner, titolo, messaggio,
+                "alert-confirm", "?", "alert-icon-confirm");
+        Optional<ButtonType> risultato = alert.showAndWait();
+        return risultato.isPresent() && risultato.get() == ButtonType.OK;
+    }
+
+    public static Optional<ButtonType> mostraScelta(Window owner, String titolo, String messaggio, ButtonType... bottoni) {
+        Alert alert = creaAlertBase(Alert.AlertType.CONFIRMATION, owner, titolo, messaggio,
+                "alert-confirm", "?", "alert-icon-confirm");
+        alert.getButtonTypes().setAll(bottoni);
+        applicaStileBottoniAnnulla(alert.getDialogPane());
+        return alert.showAndWait();
+    }
+
+    private static Alert creaAlertBase(Alert.AlertType tipo, Window owner, String titolo,
+                                       String messaggio, String classeAlert,
+                                       String simboloIcona, String classeIcona) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+
+        if (owner != null) {
+            alert.initOwner(owner);
+        }
+
+        Label lblMessaggio = new Label(messaggio);
+        lblMessaggio.setWrapText(true);
+        lblMessaggio.setMaxWidth(Double.MAX_VALUE);
+        lblMessaggio.getStyleClass().add("alert-message");
+
+        Label icona = new Label(simboloIcona);
+        icona.getStyleClass().addAll("alert-icon", classeIcona);
+
+        DialogPane dialogPane = alert.getDialogPane();
+        dialogPane.getStylesheets().add(MainController.class.getResource(CSS_PATH).toExternalForm());
+        dialogPane.getStyleClass().add(classeAlert);
+        dialogPane.setGraphic(icona);
+        dialogPane.setContent(lblMessaggio);
+        dialogPane.setMinHeight(Region.USE_PREF_SIZE);
+
+        applicaStileBottoniAnnulla(dialogPane);
+
+        return alert;
+    }
+
+    private static void applicaStileBottoniAnnulla(DialogPane dialogPane) {
+        for (ButtonType bt : dialogPane.getButtonTypes()) {
+            if (bt.getButtonData() == ButtonBar.ButtonData.CANCEL_CLOSE) {
+                Node btn = dialogPane.lookupButton(bt);
+                if (btn != null && !btn.getStyleClass().contains("alert-btn-cancel")) {
+                    btn.getStyleClass().add("alert-btn-cancel");
+                }
+            }
         }
     }
 }

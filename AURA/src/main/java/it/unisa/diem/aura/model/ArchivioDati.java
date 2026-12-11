@@ -1,6 +1,5 @@
 package it.unisa.diem.aura.model;
 
-import it.unisa.diem.aura.exceptions.DominioException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -204,16 +203,16 @@ public class ArchivioDati {
      *
      * @throws DominioException Se vengono rilevate incongruenze o riferimenti orfani.
      */
-    public void verificaIntegrita() throws DominioException { 
+    public void verificaIntegrita() { 
         for (Prenotazione p : this.prenotazioni) {
             String codiceAula = p.getAula().getCodice();
             if (!this.aule.containsKey(codiceAula)) {
-                throw new DominioException("Aula non presente in archivio: " + codiceAula);
+                throw new IllegalStateException("Aula non presente in archivio: " + codiceAula);
             }
 
             String emailDocente = p.getDocente().getEmail();
             if (!this.docenti.containsKey(emailDocente)) {
-                throw new DominioException("Docente non presente in archivio: " + emailDocente);
+                throw new IllegalStateException("Docente non presente in archivio: " + emailDocente);
             }
         }
     }

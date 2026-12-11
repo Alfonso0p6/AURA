@@ -1,7 +1,5 @@
 package it.unisa.diem.aura.model;
 
-import it.unisa.diem.aura.exceptions.ValidazioneException;
-import it.unisa.diem.aura.service.ValidatoreDominio;
 import java.util.Objects;
 
 /**
@@ -43,9 +41,8 @@ public class Aula {
      * @param[in] piano    Piano dell'edificio in cui si trova l'aula.
      * @param[in] capienza Capienza massima in numero di posti (deve essere > 0).
      *   
-     * @throws ValidazioneException se uno o più vincoli di dominio non sono rispettati.
      */
-    public Aula(String codice, String nome, String edificio, int piano, int capienza)throws ValidazioneException { 
+    public Aula(String codice, String nome, String edificio, int piano, int capienza) { 
         this.codice = (codice == null) ? null : codice.trim().toUpperCase();
         this.nome = (nome == null) ? null : nome.trim();
         this.edificio = (edificio == null) ? null : edificio.trim();
