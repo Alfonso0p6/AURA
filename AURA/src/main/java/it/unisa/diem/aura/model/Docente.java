@@ -1,7 +1,5 @@
 package it.unisa.diem.aura.model;
 
-import it.unisa.diem.aura.exceptions.ValidazioneException; 
-import it.unisa.diem.aura.service.ValidatoreDominio;
 import java.util.Objects;
 
 /**
@@ -30,7 +28,6 @@ public class Docente implements Comparable<Docente>{
     *@param[in] nome    Nome del docente.
     *@param[in] cognome Cognome del docente.
     *@param[in] email   Indirizzo e-mail istituzionale del docente.
-    *@throws ValidazioneException se i parametri non rispettano le precondizioni.
     *
     */
     public Docente(String nome, String cognome, String email){

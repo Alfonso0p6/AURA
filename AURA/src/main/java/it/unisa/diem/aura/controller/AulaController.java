@@ -9,26 +9,25 @@ import it.unisa.diem.aura.model.Prenotazione;
 import it.unisa.diem.aura.service.AulaService;
 import it.unisa.diem.aura.service.PrenotazioneService;
 import java.util.List;
-import java.util.Optional;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.Window;
 
 /**
- * @class AuleController
+ * @class AulaController
  * @brief Media tra la vista dichiarativa AuleView.fxml e i servizi applicativi.
  *
- * Gestisce l'elenco delle aule, i filtri di ricerca, il modulo di inserimento e modifica,
- * la conferma di eliminazione e la verifica della disponibilità oraria.
+ * Gestisce l'elenco delle aule, i filtri di ricerca, il modulo di inserimento e
+ * modifica, la conferma di eliminazione e la verifica della disponibilità
+ * oraria.
  *
  * @see MainController
  * @see AulaService
@@ -36,33 +35,57 @@ import javafx.scene.control.TextField;
  */
 public class AulaController {
 
-    @FXML private TextField txtFiltroNome;
-    @FXML private TextField txtFiltroCodice;
-    @FXML private TextField txtFiltroCapienzaMin;
-    @FXML private Button btnAzzeraFiltri;
-    @FXML private Label lblTitoloForm;
+    @FXML
+    private TextField txtFiltroNome;
+    @FXML
+    private TextField txtFiltroCodice;
+    @FXML
+    private TextField txtFiltroCapienzaMin;
+    @FXML
+    private Button btnAzzeraFiltri;
+    @FXML
+    private Label lblTitoloForm;
 
-    @FXML private TableView<Aula> tblAule;
-    @FXML private TableColumn<Aula, String> colCodice;
-    @FXML private TableColumn<Aula, String> colNome;
-    @FXML private TableColumn<Aula, String> colEdificio;
-    @FXML private TableColumn<Aula, Integer> colPiano;
-    @FXML private TableColumn<Aula, Integer> colCapienza;
+    @FXML
+    private TableView<Aula> tblAule;
+    @FXML
+    private TableColumn<Aula, String> colCodice;
+    @FXML
+    private TableColumn<Aula, String> colNome;
+    @FXML
+    private TableColumn<Aula, String> colEdificio;
+    @FXML
+    private TableColumn<Aula, Integer> colPiano;
+    @FXML
+    private TableColumn<Aula, Integer> colCapienza;
 
-    @FXML private TextField txtCodice;
-    @FXML private TextField txtNome;
-    @FXML private TextField txtEdificio;
-    @FXML private TextField txtPiano;
-    @FXML private TextField txtCapienza;
+    @FXML
+    private TextField txtCodice;
+    @FXML
+    private TextField txtNome;
+    @FXML
+    private TextField txtEdificio;
+    @FXML
+    private TextField txtPiano;
+    @FXML
+    private TextField txtCapienza;
 
-    @FXML private Button btnSalva;
-    @FXML private Button btnAnnulla;
-    @FXML private Button btnElimina;
+    @FXML
+    private Button btnSalva;
+    @FXML
+    private Button btnAnnulla;
+    @FXML
+    private Button btnElimina;
 
-    private MainController mainController;           ///< Riferimento al controller principale per il coordinamento tra schede.
-    private AulaService aulaService;                 ///< Servizio applicativo per la gestione e la ricerca delle aule.
-    private PrenotazioneService prenotazioneService; ///< Servizio applicativo interrogato per verificare le prenotazioni associate.
-    private ObservableList<Aula> auleOsservabili;    ///< Lista osservabile collegata alla TableView della vista Aule.
+    private MainController mainController;
+    ///< Riferimento al controller principale per il coordinamento tra schede.
+    private AulaService aulaService;
+    ///< Servizio applicativo per la gestione e la ricerca delle aule.
+    private PrenotazioneService prenotazioneService;
+    ///< Servizio applicativo interrogato per verificare le prenotazioni associate.
+    private ObservableList<Aula> auleOsservabili;
+
+    ///< Lista osservabile collegata alla TableView della vista Aule.
 
     /**
      * @brief Inizializza la vista, configura le colonne della TableView e il listener di selezione riga.
@@ -87,42 +110,50 @@ public class AulaController {
     }
 
     /**
-     * @brief Configura il binding tra gli attributi dell'aula e le colonne della TableView.
+     * @brief Configura il binding tra gli attributi dell'aula e le colonne
+     * della TableView.
      */
     private void configuraColonneTabella() {
-        this.colCodice.setCellValueFactory(cellData ->
-                new SimpleStringProperty(cellData.getValue().getCodice()));
-        this.colNome.setCellValueFactory(cellData ->
-                new SimpleStringProperty(cellData.getValue().getNome()));
-        this.colEdificio.setCellValueFactory(cellData ->
-                new SimpleStringProperty(cellData.getValue().getEdificio()));
-        this.colPiano.setCellValueFactory(cellData ->
-                new SimpleIntegerProperty(cellData.getValue().getPiano()).asObject());
-        this.colCapienza.setCellValueFactory(cellData ->
-                new SimpleIntegerProperty(cellData.getValue().getCapienza()).asObject());
+        this.colCodice.setCellValueFactory(cellData
+                -> new SimpleStringProperty(cellData.getValue().getCodice()));
+        this.colNome.setCellValueFactory(cellData
+                -> new SimpleStringProperty(cellData.getValue().getNome()));
+        this.colEdificio.setCellValueFactory(cellData
+                -> new SimpleStringProperty(cellData.getValue().getEdificio()));
+        this.colPiano.setCellValueFactory(cellData
+                -> new SimpleIntegerProperty(cellData.getValue().getPiano()).asObject());
+        this.colCapienza.setCellValueFactory(cellData
+                -> new SimpleIntegerProperty(cellData.getValue().getCapienza()).asObject());
     }
+
     /**
      * @brief Imposta il riferimento al controller principale dell'applicazione.
      *
      * @pre mainController != null
-     * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
+     * @param[in] mainController Istanza di MainController che coordina le
+     * schede della finestra.
      */
     public void setMainController(MainController mainController) {
         this.mainController = mainController;
     }
-/**
-     * @brief Inietta i servizi applicativi necessari al funzionamento del controller.
+
+    /**
+     * @brief Inietta i servizi applicativi necessari al funzionamento del
+     * controller.
      *
      * @pre aulaService != null && prenotazioneService != null
-     * @param[in] aulaService         Servizio applicativo per la gestione delle aule.
-     * @param[in] prenotazioneService Servizio applicativo per la verifica delle prenotazioni collegate.
+     * @param[in] aulaService Servizio applicativo per la gestione delle aule.
+     * @param[in] prenotazioneService Servizio applicativo per la verifica delle
+     * prenotazioni collegate.
      */
     public void setServices(AulaService aulaService, PrenotazioneService prenotazioneService) {
         this.aulaService = aulaService;
         this.prenotazioneService = prenotazioneService;
     }
+
     /**
-     * @brief Carica e aggiorna l'elenco delle aule nella vista preservando l'eventuale selezione.
+     * @brief Carica e aggiorna l'elenco delle aule nella vista preservando
+     * l'eventuale selezione.
      *
      * @pre aulaService != null && auleOsservabili != null
      */
@@ -142,11 +173,13 @@ public class AulaController {
             }
         }
     }
+
     /**
-     * @brief Gestisce il clic sul pulsante "Salva" distinguendo tra nuovo inserimento e modifica.
+     * @brief Gestisce il clic sul pulsante "Salva" distinguendo tra nuovo
+     * inserimento e modifica.
      *
-     * Se nessuna riga della tabella è selezionata, avvia l'inserimento di una nuova aula;
-     * altrimenti aggiorna i dati dell'aula selezionata.
+     * Se nessuna riga della tabella è selezionata, avvia l'inserimento di una
+     * nuova aula; altrimenti aggiorna i dati dell'aula selezionata.
      */
     @FXML
     public void onSalvaAula() {
@@ -159,7 +192,7 @@ public class AulaController {
         }
     }
 
-/**
+    /**
      * @brief Gestisce l'inserimento di una nuova aula dal form laterale.
      *
      * @pre aulaService != null
@@ -183,7 +216,7 @@ public class AulaController {
         }
     }
 
-/**
+    /**
      * @brief Gestisce la modifica dei dati dell'aula selezionata.
      *
      * @pre aulaService != null
@@ -216,10 +249,12 @@ public class AulaController {
     }
 
     /**
-     * @brief Gestisce il clic sul pulsante "Elimina" richiedendo conferma prima di cancellare l'aula.
+     * @brief Gestisce il clic sul pulsante "Elimina" richiedendo conferma prima
+     * di cancellare l'aula.
      *
-     * Verifica preventivamente tramite PrenotazioneService la presenza di prenotazioni
-     * associate all'aula e avvisa l'operatore dell'eventuale rimozione a cascata.
+     * Verifica preventivamente tramite PrenotazioneService la presenza di
+     * prenotazioni associate all'aula e avvisa l'operatore dell'eventuale
+     * rimozione a cascata.
      */
     @FXML
     public void onEliminaAula() {
@@ -232,18 +267,12 @@ public class AulaController {
         String codiceNorm = Aula.normalizzaCodice(selezionata.getCodice());
         int collegate = contaPrenotazioniAssociate(codiceNorm);
 
-        Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
-        conferma.setTitle("Conferma eliminazione");
-        conferma.setHeaderText(null);
-        if (collegate > 0) {
-            conferma.setContentText("L'aula " + codiceNorm + " ha " + collegate
-                    + " prenotazione/i associata/e che verranno eliminate a cascata.\nVuoi procedere comunque?");
-        } else {
-            conferma.setContentText("Vuoi eliminare definitivamente l'aula " + codiceNorm + "?");
-        }
+        String messaggio = (collegate > 0)
+                ? "L'aula " + codiceNorm + " ha " + collegate
+                + " prenotazione/i associata/e che verranno eliminate a cascata.\nVuoi procedere comunque?"
+                : "Vuoi eliminare definitivamente l'aula " + codiceNorm + "?";
 
-        Optional<ButtonType> esito = conferma.showAndWait();
-        if (!esito.isPresent() || esito.get() != ButtonType.OK) {
+        if (!MainController.mostraConferma(getWindow(), "Conferma eliminazione", messaggio)) {
             return;
         }
 
@@ -268,7 +297,8 @@ public class AulaController {
     }
 
     /**
-     * @brief Filtra le aule visualizzate nella tabella in base ai criteri inseriti nella barra di ricerca.
+     * @brief Filtra le aule visualizzate nella tabella in base ai criteri
+     * inseriti nella barra di ricerca.
      *
      * @pre aulaService != null && auleOsservabili != null
      */
@@ -313,8 +343,10 @@ public class AulaController {
         pulisciForm();
         caricaAule();
     }
+
     /**
-     * @brief Annulla l'operazione corrente di inserimento o modifica, deselezionando la riga e ripulendo il form.
+     * @brief Annulla l'operazione corrente di inserimento o modifica,
+     * deselezionando la riga e ripulendo il form.
      */
     @FXML
     public void onAnnulla() {
@@ -325,11 +357,14 @@ public class AulaController {
     /**
      * @brief Legge i campi del pannello laterale e costruisce l'oggetto Aula.
      *
-     * Mostra un avviso grafico e restituisce null se i campi obbligatori non sono convertibili;
-     * delega invece ai servizi la validazione formale dei vincoli di dominio.
+     * Mostra un avviso grafico e restituisce null se i campi obbligatori non
+     * sono convertibili; delega invece ai servizi la validazione formale dei
+     * vincoli di dominio.
      *
-     * @param[in] codiceFisso Codice dell'aula se in modalità modifica, oppure null se nuovo inserimento.
-     * @return Istanza di Aula oppure null se la conversione degli input UI fallisce.
+     * @param[in] codiceFisso Codice dell'aula se in modalità modifica, oppure
+     * null se nuovo inserimento.
+     * @return Istanza di Aula oppure null se la conversione degli input UI
+     * fallisce.
      */
     private Aula costruisciAulaDaForm(String codiceFisso) {
         String codice;
@@ -377,7 +412,8 @@ public class AulaController {
     }
 
     /**
-     * @brief Popola i campi del pannello laterale con i dati dell'aula selezionata in tabella.
+     * @brief Popola i campi del pannello laterale con i dati dell'aula
+     * selezionata in tabella.
      *
      * @param[in] aula Aula selezionata nella TableView da cui estrarre i dati.
      */
@@ -393,7 +429,8 @@ public class AulaController {
     }
 
     /**
-     * @brief Ripulisce tutti i campi del modulo laterale riportandolo allo stato di nuovo inserimento.
+     * @brief Ripulisce tutti i campi del modulo laterale riportandolo allo
+     * stato di nuovo inserimento.
      */
     private void pulisciForm() {
         this.lblTitoloForm.setText("Nuova Aula");
@@ -407,7 +444,8 @@ public class AulaController {
     }
 
     /**
-     * @brief Aggiorna la tabella, rimuove la selezione e ripulisce il form dopo un'operazione riuscita.
+     * @brief Aggiorna la tabella, rimuove la selezione e ripulisce il form dopo
+     * un'operazione riuscita.
      */
     private void aggiornaVistaDopoOperazione() {
         this.tblAule.getSelectionModel().clearSelection();
@@ -434,30 +472,38 @@ public class AulaController {
         }
         return conteggio;
     }
+
+    /**
+     * @brief Restituisce la finestra padre della vista corrente per ancorare le
+     * finestre di dialogo.
+     *
+     * @return Istanza di Window associata alla scena oppure null se non ancora
+     * collegata.
+     */
+    private Window getWindow() {
+        return (this.tblAule != null && this.tblAule.getScene() != null)
+                ? this.tblAule.getScene().getWindow()
+                : null;
+    }
+
     /**
      * @brief Visualizza una finestra di errore per l'operatore.
      *
-     * @param[in] titolo    Titolo della finestra di errore.
+     * @param[in] titolo Titolo della finestra di errore.
      * @param[in] messaggio Descrizione del problema riscontrato.
      */
     private void mostraErrore(String titolo, String messaggio) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(titolo);
-        alert.setHeaderText(null);
-        alert.setContentText(messaggio);
-        alert.showAndWait();
+        MainController.mostraErrore(getWindow(), titolo, messaggio);
     }
+
     /**
-     * @brief Visualizza una finestra informativa per confermare l'esito positivo di un'operazione.
+     * @brief Visualizza una finestra informativa per confermare l'esito
+     * positivo di un'operazione.
      *
-     * @param[in] titolo    Titolo della finestra informativa.
+     * @param[in] titolo Titolo della finestra informativa.
      * @param[in] messaggio Testo di conferma dell'operazione eseguita.
      */
     private void mostraInfo(String titolo, String messaggio) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(titolo);
-        alert.setHeaderText(null);
-        alert.setContentText(messaggio);
-        alert.showAndWait();
+        MainController.mostraInfo(getWindow(), titolo, messaggio);
     }
 }

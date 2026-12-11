@@ -1,7 +1,6 @@
 package it.unisa.diem.aura.persistence;
 
 import it.unisa.diem.aura.exceptions.PersistenzaException;
-import it.unisa.diem.aura.exceptions.ValidazioneException;
 import it.unisa.diem.aura.model.ArchivioDati;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.model.Docente;
@@ -25,18 +24,24 @@ import java.util.Objects;
  * @class FileArchivioRepository
  * @brief Implementazione di ArchivioRepository basata su file CSV locali.
  *
- * Gestisce il salvataggio e il caricamento dell'archivio su tre file CSV distinti
- * (aule.csv, docenti.csv, prenotazioni.csv) all'interno della directory dati utente.
+ * Gestisce il salvataggio e il caricamento dell'archivio su tre file CSV
+ * distinti (aule.csv, docenti.csv, prenotazioni.csv) all'interno della
+ * directory dati utente.
  *
  * @invariant directoryArchivio != null
  */
 public class FileArchivioRepository implements ArchivioRepository {
 
-    public static final String FILE_AULE = "aule.csv";                 ///< Nome del file CSV delle aule.
-    public static final String FILE_DOCENTI = "docenti.csv";           ///< Nome del file CSV dei docenti.
-    public static final String FILE_PRENOTAZIONI = "prenotazioni.csv"; ///< Nome del file CSV delle prenotazioni.
+    public static final String FILE_AULE = "aule.csv";
+    ///< Nome del file CSV delle aule.
+    public static final String FILE_DOCENTI = "docenti.csv";
+    ///< Nome del file CSV dei docenti.
+    public static final String FILE_PRENOTAZIONI = "prenotazioni.csv";
+    ///< Nome del file CSV delle prenotazioni.
 
-    private final Path directoryArchivio; ///< Percorso della directory contenente i file CSV di archivio.
+    private final Path directoryArchivio;
+
+    ///< Percorso della directory contenente i file CSV di archivio.
 
     /**
      * @brief Costruttore parametrico di FileArchivioRepository.
@@ -52,14 +57,16 @@ public class FileArchivioRepository implements ArchivioRepository {
     /**
      * @brief Carica e deserializza l'archivio dai tre file CSV configurati.
      *
-     * Se nessun file esiste ancora al primo avvio, restituisce un nuovo ArchivioDati vuoto.
-     * Se esiste solo un sottoinsieme dei file o se vengono rilevate anomalie sintattiche
-     * o referenziali, solleva PersistenzaException preservando i file originali.
+     * Se nessun file esiste ancora al primo avvio, restituisce un nuovo
+     * ArchivioDati vuoto. Se esiste solo un sottoinsieme dei file o se vengono
+     * rilevate anomalie sintattiche o referenziali, solleva
+     * PersistenzaException preservando i file originali.
      *
      * @post \result != null
      *
      * @return Istanza di ArchivioDati caricata da disco.
-     * @throws PersistenzaException Se i file sono parziali, corrotti, illeggibili o violano i vincoli di integrità.
+     * @throws PersistenzaException Se i file sono parziali, corrotti,
+     * illeggibili o violano i vincoli di integrità.
      */
     @Override
     public ArchivioDati caricaArchivio() throws PersistenzaException {
@@ -78,7 +85,7 @@ public class FileArchivioRepository implements ArchivioRepository {
         if (presenti < 3) {
             throw new PersistenzaException(
                     "Archivio incompleto: devono essere presenti tutti e tre i file ("
-                            + FILE_AULE + ", " + FILE_DOCENTI + ", " + FILE_PRENOTAZIONI + ")."
+                    + FILE_AULE + ", " + FILE_DOCENTI + ", " + FILE_PRENOTAZIONI + ")."
             );
         }
 
@@ -123,11 +130,7 @@ public class FileArchivioRepository implements ArchivioRepository {
                     throw new PersistenzaException("Piano o capienza non numerici in " + FILE_AULE + " alla riga " + numRiga, e);
                 }
 
-                try {
-                    archivio.getAule().put(codice, new Aula(codiceRaw, nome, edificio, piano, capienza));
-                } catch (ValidazioneException e) {
-                    throw new PersistenzaException("Dati aula non validi in " + FILE_AULE + " alla riga " + numRiga, e);
-                }
+                archivio.getAule().put(codice, new Aula(codiceRaw, nome, edificio, piano, capienza));
             }
         } catch (PersistenzaException e) {
             throw e;
@@ -243,19 +246,22 @@ public class FileArchivioRepository implements ArchivioRepository {
     }
 
     /**
-     * @brief Serializza e salva l'archivio sui tre file CSV mediante scrittura atomica.
+     * @brief Serializza e salva l'archivio sui tre file CSV mediante scrittura
+     * atomica.
      *
-     * Scrive preventivamente tutti i dataset su file temporanei nella medesima directory
-     * e li sostituisce atomicamente sui file definitivi solo dopo il completamento
-     * di tutte le scritture.
+     * Scrive preventivamente tutti i dataset su file temporanei nella medesima
+     * directory e li sostituisce atomicamente sui file definitivi solo dopo il
+     * completamento di tutte le scritture.
      *
      * @pre archivio != null
      *
-     * @param[in] archivio Istanza di ArchivioDati da serializzare e salvare su disco.
-     * @throws PersistenzaException Se la scrittura sui file temporanei o la rinomina atomica falliscono.
+     * @param[in] archivio Istanza di ArchivioDati da serializzare e salvare su
+     * disco.
+     * @throws PersistenzaException Se la scrittura sui file temporanei o la
+     * rinomina atomica falliscono.
      */
     @Override
-    public void salvaArchivio(ArchivioDati archivio)throws PersistenzaException {
+    public void salvaArchivio(ArchivioDati archivio) throws PersistenzaException {
         Objects.requireNonNull(archivio, "L'archivio da salvare non può essere nullo.");
 
         Path targetAule = directoryArchivio.resolve(FILE_AULE);
@@ -336,10 +342,12 @@ public class FileArchivioRepository implements ArchivioRepository {
     }
 
     /**
-     * @brief Sposta un file temporaneo sul percorso di destinazione in modo atomico quando supportato.
+     * @brief Sposta un file temporaneo sul percorso di destinazione in modo
+     * atomico quando supportato.
      *
-     * Tenta prima la sostituzione atomica tramite {@link StandardCopyOption#ATOMIC_MOVE}; se il
-     * filesystem non lo supporta, ripiega su una sostituzione standard con sovrascrittura.
+     * Tenta prima la sostituzione atomica tramite
+     * {@link StandardCopyOption#ATOMIC_MOVE}; se il filesystem non lo supporta,
+     * ripiega su una sostituzione standard con sovrascrittura.
      *
      * @pre sorgente != null && destinazione != null
      * @param[in] sorgente Percorso del file temporaneo già scritto e chiuso.
@@ -360,7 +368,8 @@ public class FileArchivioRepository implements ArchivioRepository {
     }
 
     /**
-     * @brief Pulisce un campo testuale per evitare che contenga punti e virgola o andate a capo.
+     * @brief Pulisce un campo testuale per evitare che contenga punti e virgola
+     * o andate a capo.
      *
      * @param[in] valore Stringa da scrivere nel file CSV.
      * @return Stringa ripulita (mai nulla).

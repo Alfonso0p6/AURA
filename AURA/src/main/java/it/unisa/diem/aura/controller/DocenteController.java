@@ -5,6 +5,7 @@ import it.unisa.diem.aura.exceptions.PersistenzaException;
 import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.service.DocenteService;
 import it.unisa.diem.aura.service.PrenotazioneService;
+import java.lang.reflect.Method;
 import java.util.Objects;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -13,44 +14,63 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
-import java.lang.reflect.Method;
+import javafx.stage.Window;
 
 /**
  * @class DocenteController
- * @brief Gestisce la logica di presentazione e l'interazione utente per la scheda Docenti.
+ * @brief Gestisce la logica di presentazione e l'interazione utente per la
+ * scheda Docenti.
  *
- * Intercetta gli eventi dell'operatore della segreteria (ricerca, inserimento, modifica e cancellazione),
- * invoca i metodi di business di DocenteService, interroga PrenotazioneService per il conteggio
- * delle dipendenze a cascata e aggiorna i componenti grafici associati alla tabella.
+ * Intercetta gli eventi dell'operatore della segreteria (ricerca, inserimento,
+ * modifica e cancellazione), invoca i metodi di business di DocenteService,
+ * interroga PrenotazioneService per il conteggio delle dipendenze a cascata e
+ * aggiorna i componenti grafici associati alla tabella.
  */
 public class DocenteController {
 
     private static final String PLACEHOLDER_VUOTO = "Nessun contenuto nella tabella";
 
-    @FXML private TextField txtCercaDocente;
-    @FXML private Button btnAzzeraFiltri;
-    @FXML private TableView<Docente> tblDocenti;
-    @FXML private TableColumn<Docente, String> colCognome;
-    @FXML private TableColumn<Docente, String> colNome;
-    @FXML private TableColumn<Docente, String> colEmail;
-    @FXML private Label lblTitoloForm;
-    @FXML private TextField txtCognome;
-    @FXML private TextField txtNome;
-    @FXML private TextField txtEmail;
-    @FXML private Button btnSalva;
-    @FXML private Button btnAnnulla;
-    @FXML private Button btnElimina;
-    
-    private MainController mainController;               ///< Riferimento al controller principale per il coordinamento tra schede.
-    private DocenteService docenteService;               ///< Servizio di logica applicativa per i docenti.
-    private PrenotazioneService prenotazioneService;     ///< Servizio interrogato per verificare le prenotazioni intestate al docente.
-    private ObservableList<Docente> docentiOsservabili;  ///< Lista osservabile per il binding della TableView.
+    @FXML
+    private TextField txtCercaDocente;
+    @FXML
+    private Button btnAzzeraFiltri;
+    @FXML
+    private TableView<Docente> tblDocenti;
+    @FXML
+    private TableColumn<Docente, String> colCognome;
+    @FXML
+    private TableColumn<Docente, String> colNome;
+    @FXML
+    private TableColumn<Docente, String> colEmail;
+    @FXML
+    private Label lblTitoloForm;
+    @FXML
+    private TextField txtCognome;
+    @FXML
+    private TextField txtNome;
+    @FXML
+    private TextField txtEmail;
+    @FXML
+    private Button btnSalva;
+    @FXML
+    private Button btnAnnulla;
+    @FXML
+    private Button btnElimina;
+
+    private MainController mainController;
+    ///< Riferimento al controller principale per il coordinamento tra schede.
+    private DocenteService docenteService;
+    ///< Servizio di logica applicativa per i docenti.
+    private PrenotazioneService prenotazioneService;
+    ///< Servizio interrogato per verificare le prenotazioni intestate al docente.
+    private ObservableList<Docente> docentiOsservabili;
+
+    ///< Lista osservabile per il binding della TableView.
 
     /**
      * @brief Inizializza la vista e configura i binding JavaFX sui campi di input e ricerca.
@@ -86,9 +106,10 @@ public class DocenteController {
      * @brief Imposta il riferimento al controller principale dell'applicazione.
      *
      * @pre mainController != null
-     * @param[in] mainController Istanza di MainController che coordina le schede della finestra.
+     * @param[in] mainController Istanza di MainController che coordina le
+     * schede della finestra.
      */
-    public void setMainController(MainController mainController) { 
+    public void setMainController(MainController mainController) {
         this.mainController = Objects.requireNonNull(mainController, "MainController non può essere nullo.");
     }
 
@@ -101,24 +122,24 @@ public class DocenteController {
      */
     public void setServices(DocenteService docenteService, PrenotazioneService prenotazioneService) {
         this.docenteService = Objects.requireNonNull(docenteService, "DocenteService non può essere nullo.");
-        this.prenotazioneService = Objects.requireNonNull(prenotazioneService, "PrenotazioneService non può essere nullo."); 
+        this.prenotazioneService = Objects.requireNonNull(prenotazioneService, "PrenotazioneService non può essere nullo.");
         caricaDocenti();
     }
 
     /**
      * @brief Carica l'elenco dei docenti dal service e aggiorna la vista.
      */
-    public void caricaDocenti() { 
+    public void caricaDocenti() {
         if (docenteService == null || docentiOsservabili == null) {
             return;
         }
         String filtro = testo(txtCercaDocente);
         docentiOsservabili.setAll(
                 filtro.isEmpty()
-                        ? docenteService.getTuttiDocentiOrdinati()
-                        : docenteService.cercaDocenti(filtro)
+                ? docenteService.getTuttiDocentiOrdinati()
+                : docenteService.cercaDocenti(filtro)
         );
-        
+
         if (tblDocenti != null) {
             tblDocenti.refresh();
         }
@@ -127,8 +148,7 @@ public class DocenteController {
     /**
      * @brief Gestisce l'inserimento di un nuovo docente.
      */
-    public void onInserisciDocente() { 
-        
+    public void onInserisciDocente() {
         if (!verificaServizio()) {
             return;
         }
@@ -139,6 +159,7 @@ public class DocenteController {
             impostaModalitaNuovoDocente();
             tblDocenti.getSelectionModel().clearSelection();
             notificaAggiornamentoDati();
+            mostraAvviso(Alert.AlertType.INFORMATION, "Inserimento completato", "Docente inserito con successo.");
         } catch (PersistenzaException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
         } catch (DominioException e) {
@@ -151,7 +172,6 @@ public class DocenteController {
      * @pre Un docente deve essere selezionato.
      */
     public void onModificaDocente() {
-       
         if (!verificaServizio()) {
             return;
         }
@@ -167,6 +187,7 @@ public class DocenteController {
             impostaModalitaNuovoDocente();
             tblDocenti.getSelectionModel().clearSelection();
             notificaAggiornamentoDati();
+            mostraAvviso(Alert.AlertType.INFORMATION, "Modifica completata", "Docente aggiornato con successo.");
         } catch (PersistenzaException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
         } catch (DominioException e) {
@@ -175,7 +196,8 @@ public class DocenteController {
     }
 
     /**
-     * @brief Gestisce l'eliminazione del docente selezionato, richiedendo conferma a cascata se ha prenotazioni associate.
+     * @brief Gestisce l'eliminazione del docente selezionato, richiedendo
+     * conferma a cascata se ha prenotazioni associate.
      * @pre Un docente deve essere selezionato.
      */
     public void onEliminaDocente() {
@@ -193,18 +215,10 @@ public class DocenteController {
                 : 0;
         String messaggio = (collegate > 0)
                 ? "Eliminando il docente " + selezionato + " verranno rimosse a cascata "
-                        + collegate + " prenotazione/i associata/e. Confermare?"
+                + collegate + " prenotazione/i associata/e.\nConfermare?"
                 : "Confermi l'eliminazione del docente " + selezionato + "?";
 
-        Alert conferma = new Alert(Alert.AlertType.CONFIRMATION);
-        if (tblDocenti.getScene() != null) {
-            conferma.initOwner(tblDocenti.getScene().getWindow());
-        }
-        conferma.setTitle("Conferma eliminazione");
-        conferma.setHeaderText(null);
-        conferma.setContentText(messaggio);
-
-        if (conferma.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+        if (!MainController.mostraConferma(getWindow(), "Conferma eliminazione", messaggio)) {
             return;
         }
 
@@ -220,6 +234,12 @@ public class DocenteController {
                         "Eliminazione completata",
                         "Docente eliminato insieme a " + rimosse + " prenotazione/i associata/e."
                 );
+            } else {
+                mostraAvviso(
+                        Alert.AlertType.INFORMATION,
+                        "Eliminazione completata",
+                        "Docente eliminato con successo."
+                );
             }
         } catch (PersistenzaException e) {
             mostraAvviso(Alert.AlertType.ERROR, "Errore di persistenza", e.getMessage());
@@ -229,25 +249,27 @@ public class DocenteController {
     }
 
     /**
-     * @brief Filtra l'elenco dei docenti in base ai parametri di ricerca immessi.
+     * @brief Filtra l'elenco dei docenti in base ai parametri di ricerca
+     * immessi.
      */
     public void onFiltraDocenti() {
         caricaDocenti();
     }
 
     /**
-     * @brief Pulisce i filtri di ricerca e ripristina la visualizzazione completa.
+     * @brief Pulisce i filtri di ricerca e ripristina la visualizzazione
+     * completa.
      */
-    public void onAzzeraFiltri() { 
-        
+    public void onAzzeraFiltri() {
         if (txtCercaDocente != null) {
             txtCercaDocente.clear();
         }
         caricaDocenti();
     }
-    
+
     /**
-     * @brief Reagisce alla digitazione nella casella di ricerca filtrando i docenti.
+     * @brief Reagisce alla digitazione nella casella di ricerca filtrando i
+     * docenti.
      *
      * @param[in] event Evento di tastiera generato dal campo di ricerca.
      */
@@ -257,7 +279,8 @@ public class DocenteController {
     }
 
     /**
-     * @brief Reagisce all'attivazione del pulsante di ricerca filtrando i docenti.
+     * @brief Reagisce all'attivazione del pulsante di ricerca filtrando i
+     * docenti.
      *
      * @param[in] event Evento d'azione generato dal controllo FXML.
      */
@@ -265,20 +288,20 @@ public class DocenteController {
     private void onFiltraDocenti(ActionEvent event) {
         onFiltraDocenti();
     }
-    
+
     /**
      * @brief Reagisce al click sul pulsante di azzeramento filtri.
      *
      * @param[in] event Evento d'azione generato dal controllo FXML.
      */
-
     @FXML
     private void onAzzeraFiltri(ActionEvent event) {
         onAzzeraFiltri();
     }
 
     /**
-     * @brief Salva un nuovo docente o aggiorna quello attualmente selezionato in tabella.
+     * @brief Salva un nuovo docente o aggiorna quello attualmente selezionato
+     * in tabella.
      *
      * @param[in] event Evento d'azione generato dal pulsante di salvataggio.
      */
@@ -292,7 +315,8 @@ public class DocenteController {
     }
 
     /**
-     * @brief Annulla la selezione corrente e riporta il form in modalità nuovo docente.
+     * @brief Annulla la selezione corrente e riporta il form in modalità nuovo
+     * docente.
      *
      * @param[in] event Evento d'azione generato dal pulsante annulla.
      */
@@ -303,7 +327,8 @@ public class DocenteController {
     }
 
     /**
-     * @brief Reagisce al click sul pulsante di eliminazione del docente selezionato.
+     * @brief Reagisce al click sul pulsante di eliminazione del docente
+     * selezionato.
      *
      * @param[in] event Evento d'azione generato dal pulsante elimina.
      */
@@ -313,7 +338,8 @@ public class DocenteController {
     }
 
     /**
-     * @brief Popola i campi del form con i dati del docente selezionato e blocca l'e-mail.
+     * @brief Popola i campi del form con i dati del docente selezionato e
+     * blocca l'e-mail.
      *
      * @pre docente != null
      * @param[in] docente Docente selezionato nella tabella.
@@ -339,7 +365,8 @@ public class DocenteController {
     }
 
     /**
-     * @brief Ripristina il form per l'inserimento di un nuovo docente abilitando il campo e-mail.
+     * @brief Ripristina il form per l'inserimento di un nuovo docente
+     * abilitando il campo e-mail.
      */
     private void impostaModalitaNuovoDocente() {
         if (lblTitoloForm != null) {
@@ -360,9 +387,10 @@ public class DocenteController {
             btnElimina.setDisable(true);
         }
     }
-    
+
     /**
-     * @brief Notifica il controller principale affinché aggiorni le viste collegate se necessario.
+     * @brief Notifica il controller principale affinché aggiorni le viste
+     * collegate se necessario.
      */
     private void notificaAggiornamentoDati() {
         if (mainController == null) {
@@ -378,9 +406,10 @@ public class DocenteController {
             }
         }
     }
-    
+
     /**
-     * @brief Verifica che {@link DocenteService} sia stato inizializzato prima di operare.
+     * @brief Verifica che {@link DocenteService} sia stato inizializzato prima
+     * di operare.
      *
      * @return true se il servizio è disponibile, false altrimenti.
      */
@@ -393,17 +422,32 @@ public class DocenteController {
     }
 
     /**
-     * @brief Restituisce il testo ripulito dagli spazi esterni di un {@link TextField}.
+     * @brief Restituisce il testo ripulito dagli spazi esterni di un
+     * {@link TextField}.
      *
      * @param[in] campo Campo di testo da leggere (può essere nullo).
-     * @return Testo trimmato oppure stringa vuota se il campo o il suo testo sono nulli.
+     * @return Testo trimmato oppure stringa vuota se il campo o il suo testo
+     * sono nulli.
      */
     private String testo(TextField campo) {
         return (campo != null && campo.getText() != null) ? campo.getText().trim() : "";
     }
 
     /**
-     * @brief Mostra una finestra di dialogo modale all'utente.
+     * @brief Restituisce la finestra padre della vista corrente per ancorare le
+     * finestre di dialogo.
+     *
+     * @return Istanza di Window associata alla scena oppure null se non ancora
+     * collegata.
+     */
+    private Window getWindow() {
+        return (this.tblDocenti != null && this.tblDocenti.getScene() != null)
+                ? this.tblDocenti.getScene().getWindow()
+                : null;
+    }
+
+    /**
+     * @brief Mostra una finestra di dialogo modale stilizzata all'utente.
      *
      * @pre tipo != null
      * @param[in] tipo Livello dell'avviso JavaFX.
@@ -411,13 +455,10 @@ public class DocenteController {
      * @param[in] messaggio Testo descrittivo da mostrare all'utente.
      */
     private void mostraAvviso(Alert.AlertType tipo, String titolo, String messaggio) {
-        Alert alert = new Alert(tipo);
-        if (tblDocenti != null && tblDocenti.getScene() != null) {
-            alert.initOwner(tblDocenti.getScene().getWindow());
+        if (tipo == Alert.AlertType.ERROR || tipo == Alert.AlertType.WARNING) {
+            MainController.mostraErrore(getWindow(), titolo, messaggio);
+        } else {
+            MainController.mostraInfo(getWindow(), titolo, messaggio);
         }
-        alert.setTitle(titolo);
-        alert.setHeaderText(null);
-        alert.setContentText(messaggio);
-        alert.showAndWait();
     }
 }

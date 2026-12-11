@@ -466,8 +466,8 @@ public class PrenotazioneService {
         }
 
         LocalDateTime adesso = LocalDateTime.now(clock);
-        if (riferimento.isInCorso(adesso) || riferimento.isConclusa(adesso)) {
-            throw new ValidazioneException("Non è possibile cancellare un'occorrenza già in corso o conclusa.");
+        if (riferimento.isInCorso(adesso)) {
+            throw new ValidazioneException("Non è possibile cancellare un'occorrenza già in corso.");
         }
 
         String idSerie = riferimento.getIdSerie();
@@ -476,8 +476,8 @@ public class PrenotazioneService {
 
         for (Prenotazione p : archivio.getPrenotazioni()) {
             if (idSerie.equals(p.getIdSerie()) && !p.getData().isBefore(dataPartenza)) {
-                if (p.isInCorso(adesso) || p.isConclusa(adesso)) {
-                    throw new ValidazioneException("Una delle occorrenze da eliminare è già in corso o conclusa.");
+                if (p.isInCorso(adesso)) {
+                    throw new ValidazioneException("Una delle occorrenze da eliminare è già in corso.");
                 }
                 daRimuovere.add(p);
             }
