@@ -1,449 +1,156 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author marig
- */
 public class PrenotazioneTest {
-    
-    public PrenotazioneTest() {
-    }
-    
-    @BeforeAll
-    public static void setUpClass() {
-    }
-    
-    @AfterAll
-    public static void tearDownClass() {
-    }
-    
+
+    private Aula aula;
+    private Docente docente;
+    private Prenotazione prenotazione;
+    private final LocalDate data = LocalDate.of(2030, 5, 12);
+
     @BeforeEach
     public void setUp() {
-    }
-    
-    @AfterEach
-    public void tearDown() {
-    }
-
-    /**
-     * Test of getId method, of class Prenotazione.
-     */
-    @Test
-    public void testGetId() {
-        System.out.println("getId");
-        Prenotazione instance = null;
-        String expResult = "";
-        String result = instance.getId();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        aula = new Aula(" A1 ", "Aula Magna", "Edificio A", 1, 100);
+        docente = new Docente("Mario", "Rossi", "MARIO@UNISA.IT");
+        prenotazione = creaPrenotazione("p1", null, aula, docente, data,
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
     }
 
-    /**
-     * Test of getIdSerie method, of class Prenotazione.
-     */
     @Test
-    public void testGetIdSerie() {
-        System.out.println("getIdSerie");
-        Prenotazione instance = null;
-        String expResult = "";
-        String result = instance.getIdSerie();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void constructorAndGettersExposeAllValues() {
+        assertEquals("p1", prenotazione.getId());
+        assertNull(prenotazione.getIdSerie());
+        assertSame(aula, prenotazione.getAula());
+        assertSame(docente, prenotazione.getDocente());
+        assertEquals("A1", prenotazione.getCodiceAula());
+        assertEquals("mario@unisa.it", prenotazione.getEmailDocente());
+        assertEquals(TipoAttivita.LEZIONE, prenotazione.getTipoAttivita());
+        assertEquals("Programmazione", prenotazione.getDenominazione());
+        assertEquals(data, prenotazione.getData());
+        assertEquals(LocalTime.of(9, 0), prenotazione.getOraInizio());
+        assertEquals(LocalTime.of(10, 0), prenotazione.getOraFine());
     }
 
-    /**
-     * Test of setIdSerie method, of class Prenotazione.
-     */
     @Test
-    public void testSetIdSerie() {
-        System.out.println("setIdSerie");
-        String idSerie = "";
-        Prenotazione instance = null;
-        instance.setIdSerie(idSerie);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void settersReplaceMutableValues() {
+        Aula nuovaAula = new Aula("B2", "Laboratorio", "Edificio B", 0, 30);
+        Docente nuovoDocente = new Docente("Anna", "Bianchi", "anna@unisa.it");
+        LocalDate nuovaData = data.plusDays(1);
+
+        prenotazione.setIdSerie("serie-1");
+        prenotazione.setAula(nuovaAula);
+        prenotazione.setDocente(nuovoDocente);
+        prenotazione.setTipoAttivita(TipoAttivita.ESAME);
+        prenotazione.setDenominazione("Esame");
+        prenotazione.setData(nuovaData);
+        prenotazione.setOraInizio(LocalTime.of(11, 0));
+        prenotazione.setOraFine(LocalTime.of(12, 0));
+
+        assertEquals("serie-1", prenotazione.getIdSerie());
+        assertSame(nuovaAula, prenotazione.getAula());
+        assertSame(nuovoDocente, prenotazione.getDocente());
+        assertEquals(TipoAttivita.ESAME, prenotazione.getTipoAttivita());
+        assertEquals("Esame", prenotazione.getDenominazione());
+        assertEquals(nuovaData, prenotazione.getData());
+        assertEquals(LocalTime.of(11, 0), prenotazione.getOraInizio());
+        assertEquals(LocalTime.of(12, 0), prenotazione.getOraFine());
     }
 
-    /**
-     * Test of getAula method, of class Prenotazione.
-     */
     @Test
-    public void testGetAula() {
-        System.out.println("getAula");
-        Prenotazione instance = null;
-        Aula expResult = null;
-        Aula result = instance.getAula();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void recurrenceIsFalseForNullOrBlankSeriesAndTrueForSeriesId() {
+        assertTrue(prenotazione.isSingola());
+        assertFalse(prenotazione.isRicorrente());
+
+        prenotazione.setIdSerie("   ");
+        assertTrue(prenotazione.isSingola());
+        assertFalse(prenotazione.isRicorrente());
+
+        prenotazione.setIdSerie("serie-1");
+        assertTrue(prenotazione.isRicorrente());
+        assertFalse(prenotazione.isSingola());
     }
 
-    /**
-     * Test of setAula method, of class Prenotazione.
-     */
     @Test
-    public void testSetAula() {
-        System.out.println("setAula");
-        Aula aula = null;
-        Prenotazione instance = null;
-        instance.setAula(aula);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void inProgressUsesStartInclusiveAndEndExclusiveInterval() {
+        assertFalse(prenotazione.isInCorso(data.atTime(8, 59)));
+        assertTrue(prenotazione.isInCorso(data.atTime(9, 0)));
+        assertTrue(prenotazione.isInCorso(data.atTime(9, 59)));
+        assertFalse(prenotazione.isInCorso(data.atTime(10, 0)));
+        assertFalse(prenotazione.isInCorso(data.plusDays(1).atTime(9, 30)));
     }
 
-    /**
-     * Test of getDocente method, of class Prenotazione.
-     */
     @Test
-    public void testGetDocente() {
-        System.out.println("getDocente");
-        Prenotazione instance = null;
-        Docente expResult = null;
-        Docente result = instance.getDocente();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void concludedIncludesExactEndTime() {
+        assertFalse(prenotazione.isConclusa(data.atTime(9, 59)));
+        assertTrue(prenotazione.isConclusa(data.atTime(10, 0)));
+        assertTrue(prenotazione.isConclusa(data.plusDays(1).atStartOfDay()));
     }
 
-    /**
-     * Test of setDocente method, of class Prenotazione.
-     */
     @Test
-    public void testSetDocente() {
-        System.out.println("setDocente");
-        Docente docente = null;
-        Prenotazione instance = null;
-        instance.setDocente(docente);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void overlapRequiresSameDateAndIntersectingIntervals() {
+        Prenotazione sovrapposta = creaPrenotazione("p2", null, aula, docente, data,
+                LocalTime.of(9, 30), LocalTime.of(10, 30));
+        Prenotazione adiacente = creaPrenotazione("p3", null, aula, docente, data,
+                LocalTime.of(10, 0), LocalTime.of(11, 0));
+
+        assertTrue(prenotazione.siSovrapponeA(sovrapposta));
+        assertFalse(prenotazione.siSovrapponeA(adiacente));
+        assertFalse(prenotazione.sovrappone(data.plusDays(1),
+                LocalTime.of(9, 30), LocalTime.of(9, 45)));
+        assertTrue(prenotazione.sovrappone(data,
+                LocalTime.of(9, 59), LocalTime.of(10, 30)));
     }
 
-    /**
-     * Test of getCodiceAula method, of class Prenotazione.
-     */
     @Test
-    public void testGetCodiceAula() {
-        System.out.println("getCodiceAula");
-        Prenotazione instance = null;
-        String expResult = "";
-        String result = instance.getCodiceAula();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void compareToOrdersByDateThenStartThenRoomAndId() {
+        Prenotazione giornoPrecedente = creaPrenotazione("z", null, aula, docente,
+                data.minusDays(1), LocalTime.of(9, 0), LocalTime.of(10, 0));
+        Prenotazione inizioPrecedente = creaPrenotazione("z", null, aula, docente,
+                data, LocalTime.of(8, 0), LocalTime.of(9, 0));
+        Prenotazione aulaPrecedente = creaPrenotazione("a", null,
+                new Aula("A0", "Aula", "Edificio A", 0, 20), docente, data,
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
+        Prenotazione idPrecedente = creaPrenotazione("p0", null, aula, docente, data,
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
+
+        assertTrue(giornoPrecedente.compareTo(prenotazione) < 0);
+        assertTrue(inizioPrecedente.compareTo(prenotazione) < 0);
+        assertTrue(aulaPrecedente.compareTo(prenotazione) < 0);
+        assertTrue(idPrecedente.compareTo(prenotazione) < 0);
     }
 
-    /**
-     * Test of getEmailDocente method, of class Prenotazione.
-     */
     @Test
-    public void testGetEmailDocente() {
-        System.out.println("getEmailDocente");
-        Prenotazione instance = null;
-        String expResult = "";
-        String result = instance.getEmailDocente();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void equalityAndHashCodeDependOnId() {
+        Prenotazione stessaIdentita = creaPrenotazione("p1", "altra-serie",
+                new Aula("B2", "Diversa", "Edificio B", 2, 10),
+                new Docente("Anna", "Bianchi", "anna@unisa.it"), data.plusDays(2),
+                LocalTime.NOON, LocalTime.of(13, 0));
+        Prenotazione diversa = creaPrenotazione("p2", null, aula, docente, data,
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
+
+        assertEquals(prenotazione, stessaIdentita);
+        assertEquals(prenotazione.hashCode(), stessaIdentita.hashCode());
+        assertNotEquals(prenotazione, diversa);
+        assertNotEquals(prenotazione, null);
+        assertNotEquals(prenotazione, "p1");
     }
 
-    /**
-     * Test of getTipoAttivita method, of class Prenotazione.
-     */
     @Test
-    public void testGetTipoAttivita() {
-        System.out.println("getTipoAttivita");
-        Prenotazione instance = null;
-        TipoAttivita expResult = null;
-        TipoAttivita result = instance.getTipoAttivita();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void toStringContainsBookingDetails() {
+        assertEquals("2030-05-12 [09:00 - 10:00] | Aula: A1 | Docente: "
+                + "Rossi Mario (mario@unisa.it) | Attività: Programmazione (LEZIONE)",
+                prenotazione.toString());
     }
 
-    /**
-     * Test of setTipoAttivita method, of class Prenotazione.
-     */
-    @Test
-    public void testSetTipoAttivita() {
-        System.out.println("setTipoAttivita");
-        TipoAttivita tipoAttivita = null;
-        Prenotazione instance = null;
-        instance.setTipoAttivita(tipoAttivita);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    private static Prenotazione creaPrenotazione(String id, String idSerie, Aula aula,
+            Docente docente, LocalDate data, LocalTime inizio, LocalTime fine) {
+        return new Prenotazione(id, idSerie, aula, docente, TipoAttivita.LEZIONE,
+                "Programmazione", data, inizio, fine);
     }
-
-    /**
-     * Test of getDenominazione method, of class Prenotazione.
-     */
-    @Test
-    public void testGetDenominazione() {
-        System.out.println("getDenominazione");
-        Prenotazione instance = null;
-        String expResult = "";
-        String result = instance.getDenominazione();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of setDenominazione method, of class Prenotazione.
-     */
-    @Test
-    public void testSetDenominazione() {
-        System.out.println("setDenominazione");
-        String denominazione = "";
-        Prenotazione instance = null;
-        instance.setDenominazione(denominazione);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of getData method, of class Prenotazione.
-     */
-    @Test
-    public void testGetData() {
-        System.out.println("getData");
-        Prenotazione instance = null;
-        LocalDate expResult = null;
-        LocalDate result = instance.getData();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of setData method, of class Prenotazione.
-     */
-    @Test
-    public void testSetData() {
-        System.out.println("setData");
-        LocalDate data = null;
-        Prenotazione instance = null;
-        instance.setData(data);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of getOraInizio method, of class Prenotazione.
-     */
-    @Test
-    public void testGetOraInizio() {
-        System.out.println("getOraInizio");
-        Prenotazione instance = null;
-        LocalTime expResult = null;
-        LocalTime result = instance.getOraInizio();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of setOraInizio method, of class Prenotazione.
-     */
-    @Test
-    public void testSetOraInizio() {
-        System.out.println("setOraInizio");
-        LocalTime oraInizio = null;
-        Prenotazione instance = null;
-        instance.setOraInizio(oraInizio);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of getOraFine method, of class Prenotazione.
-     */
-    @Test
-    public void testGetOraFine() {
-        System.out.println("getOraFine");
-        Prenotazione instance = null;
-        LocalTime expResult = null;
-        LocalTime result = instance.getOraFine();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of setOraFine method, of class Prenotazione.
-     */
-    @Test
-    public void testSetOraFine() {
-        System.out.println("setOraFine");
-        LocalTime oraFine = null;
-        Prenotazione instance = null;
-        instance.setOraFine(oraFine);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of isRicorrente method, of class Prenotazione.
-     */
-    @Test
-    public void testIsRicorrente() {
-        System.out.println("isRicorrente");
-        Prenotazione instance = null;
-        boolean expResult = false;
-        boolean result = instance.isRicorrente();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of isSingola method, of class Prenotazione.
-     */
-    @Test
-    public void testIsSingola() {
-        System.out.println("isSingola");
-        Prenotazione instance = null;
-        boolean expResult = false;
-        boolean result = instance.isSingola();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of isInCorso method, of class Prenotazione.
-     */
-    @Test
-    public void testIsInCorso() {
-        System.out.println("isInCorso");
-        LocalDateTime adesso = null;
-        Prenotazione instance = null;
-        boolean expResult = false;
-        boolean result = instance.isInCorso(adesso);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of isConclusa method, of class Prenotazione.
-     */
-    @Test
-    public void testIsConclusa() {
-        System.out.println("isConclusa");
-        LocalDateTime adesso = null;
-        Prenotazione instance = null;
-        boolean expResult = false;
-        boolean result = instance.isConclusa(adesso);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of siSovrapponeA method, of class Prenotazione.
-     */
-    @Test
-    public void testSiSovrapponeA() {
-        System.out.println("siSovrapponeA");
-        Prenotazione altra = null;
-        Prenotazione instance = null;
-        boolean expResult = false;
-        boolean result = instance.siSovrapponeA(altra);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of sovrappone method, of class Prenotazione.
-     */
-    @Test
-    public void testSovrappone() {
-        System.out.println("sovrappone");
-        LocalDate data = null;
-        LocalTime inizio = null;
-        LocalTime fine = null;
-        Prenotazione instance = null;
-        boolean expResult = false;
-        boolean result = instance.sovrappone(data, inizio, fine);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of compareTo method, of class Prenotazione.
-     */
-    @Test
-    public void testCompareTo() {
-        System.out.println("compareTo");
-        Prenotazione altra = null;
-        Prenotazione instance = null;
-        int expResult = 0;
-        int result = instance.compareTo(altra);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of equals method, of class Prenotazione.
-     */
-    @Test
-    public void testEquals() {
-        System.out.println("equals");
-        Object o = null;
-        Prenotazione instance = null;
-        boolean expResult = false;
-        boolean result = instance.equals(o);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of hashCode method, of class Prenotazione.
-     */
-    @Test
-    public void testHashCode() {
-        System.out.println("hashCode");
-        Prenotazione instance = null;
-        int expResult = 0;
-        int result = instance.hashCode();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of toString method, of class Prenotazione.
-     */
-    @Test
-    public void testToString() {
-        System.out.println("toString");
-        Prenotazione instance = null;
-        String expResult = "";
-        String result = instance.toString();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-    
 }
