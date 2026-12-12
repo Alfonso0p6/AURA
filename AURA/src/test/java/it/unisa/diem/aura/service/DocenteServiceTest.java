@@ -5,12 +5,12 @@
  */
 package it.unisa.diem.aura.service;
 
+import it.unisa.diem.aura.exceptions.PersistenzaException;
+import it.unisa.diem.aura.model.ArchivioDati;
 import it.unisa.diem.aura.model.Docente;
+import it.unisa.diem.aura.persistence.ArchivioRepository;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,28 +20,48 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class DocenteServiceTest {
     
-    public DocenteServiceTest() {
+    private static class StubArchivioRepository implements ArchivioRepository {
+        private boolean salvataggioFallito = false;
+        private int numeroSalvataggi = 0;
+        
+        public void setSalvataggioFallito(boolean salvataggioFallito) {
+            this.salvataggioFallito = salvataggioFallito;
+        }
+        
+        public int getNumeroSalvataggi() {
+            return numeroSalvataggi;
+        }
+        
+        @Override
+        public ArchivioDati caricaArchivio() throws PersistenzaException {
+            return new ArchivioDati();
+        }
+        
+        @Override
+        public void salvaArchivio(ArchivioDati archivio) throws PersistenzaException{
+            if(salvataggioFallito){
+                throw new PersistenzaException("Errore di scrittura su disco.");
+            }
+            numeroSalvataggi++;
+        }
     }
     
-    @BeforeAll
-    public static void setUpClass() {
-    }
+    private StubArchivioRepository stubRepo;
+    private ArchivioDati archivio;
+    private ValidatoreDominio validatore;
+    private DocenteService docenteService;
     
-    @AfterAll
-    public static void tearDownClass() {
-    }
+    private Docente docente1;
+    private Docente docente2;
     
     @BeforeEach
     public void setUp() {
+        stubRepo = new StubArchivioRepository();
+        archivio = new ArchivioDati();
+        validatore = new ValidatoreDominio();
+        docenteService = new DocenteService(stubRepo, archivio, validatore);
     }
     
-    @AfterEach
-    public void tearDown() {
-    }
-
-    /**
-     * Test of aggiungiDocente method, of class DocenteService.
-     */
     @Test
     public void testAggiungiDocente() {
         System.out.println("aggiungiDocente");
