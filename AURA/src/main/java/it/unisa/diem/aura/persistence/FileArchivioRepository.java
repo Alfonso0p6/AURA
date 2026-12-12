@@ -195,19 +195,19 @@ public class FileArchivioRepository implements ArchivioRepository {
 
                 Aula aula = archivio.getAule().get(codiceAula);
                 if (aula == null) {
-                    throw new PersistenzaException("Riferimento ad aula inesistente (" + codiceAula + ") alla riga " + numRiga);
+                    throw new PersistenzaException("Riferimento ad aula inesistente (" + codiceAula + ") in " +FILE_PRENOTAZIONI +" alla riga " + numRiga);
                 }
 
                 Docente docente = archivio.getDocenti().get(emailDocente);
                 if (docente == null) {
-                    throw new PersistenzaException("Riferimento a docente inesistente (" + emailDocente + ") alla riga " + numRiga);
+                    throw new PersistenzaException("Riferimento a docente inesistente (" + emailDocente + ") in " +FILE_PRENOTAZIONI +" alla riga " + numRiga);
                 }
 
                 TipoAttivita tipoAttivita;
                 try {
                     tipoAttivita = TipoAttivita.valueOf(campi[4].trim().toUpperCase());
                 } catch (IllegalArgumentException e) {
-                    throw new PersistenzaException("Tipo attività non valido alla riga " + numRiga, e);
+                    throw new PersistenzaException("Tipo attività non valido in " +FILE_PRENOTAZIONI +" alla riga " + numRiga, e);
                 }
 
                 String denominazione = campi[5].trim();
@@ -220,7 +220,7 @@ public class FileArchivioRepository implements ArchivioRepository {
                     oraInizio = LocalTime.parse(campi[7].trim());
                     oraFine = LocalTime.parse(campi[8].trim());
                 } catch (RuntimeException e) {
-                    throw new PersistenzaException("Formato data/ora non valido alla riga " + numRiga, e);
+                    throw new PersistenzaException("Formato data/ora non valido in " +FILE_PRENOTAZIONI +" alla riga " + numRiga, e);
                 }
 
                 prenotazioni.add(new Prenotazione(

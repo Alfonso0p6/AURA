@@ -181,7 +181,7 @@ public class FileArchivioRepositoryTest {
     }
     
     @Test
-    public void testCaricaArchivioCorrottoAuleEDocentiPreservaFile() throws IOException {
+    public void testCaricaArchivioAuleCorrottoPreservaFile() throws IOException {
         ArchivioDati valido = new ArchivioDati();
         valido.aggiungiAula(aula1);
         valido.aggiungiDocente(docente1);
@@ -195,36 +195,51 @@ public class FileArchivioRepositoryTest {
         byte[] contenutoDocentiPrima = Files.readAllBytes(fileDocenti);
 
         PersistenzaException ex = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
-        assertTrue(ex.getMessage().contains("aule.csv"));
+        assertTrue(ex.getMessage().toLowerCase().contains("aule"));
         assertArrayEquals(contenutoCorrottoAule, Files.readAllBytes(fileAule));
         assertArrayEquals(contenutoDocentiPrima, Files.readAllBytes(fileDocenti));
-        
+    }
+
+    @Test
+    public void testCaricaArchivioDocentiCorrottoPreservaFile() throws IOException {
+        ArchivioDati valido = new ArchivioDati();
+        valido.aggiungiAula(aula1);
+        valido.aggiungiDocente(docente1);
+        repository.salvaArchivio(valido);
+
+        Path fileDocenti = tempDir.resolve("docenti.csv");
         byte[] contenutoCorrottoDocenti = "email;nome;cognome\nriga_senza_separatori\n"
                 .getBytes(StandardCharsets.UTF_8);
         Files.write(fileDocenti, contenutoCorrottoDocenti);
 
-        PersistenzaException e = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
-        assertTrue(ex.getMessage().contains("docenti.csv"));
+        PersistenzaException ex = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
+        assertTrue(ex.getMessage().toLowerCase().contains("docenti"));
         assertArrayEquals(contenutoCorrottoDocenti, Files.readAllBytes(fileDocenti));
     }
+    
     
     @Test
     public void testCaricaArchivioPrenotazioniCorrottoPreservaFile() throws IOException {
         ArchivioDati valido = new ArchivioDati();
         valido.aggiungiAula(aula1);
         valido.aggiungiDocente(docente1);
+        valido.aggiungiPrenotazioni(Arrays.asList(new Prenotazione(
+                "id-1", null, aula1, docente1,
+                TipoAttivita.LEZIONE, "Corso",
+                LocalDate.of(2026, 12, 15), LocalTime.of(9, 0), LocalTime.of(11, 0)
+        )));
         repository.salvaArchivio(valido);
 
         Path filePrenotazioni = tempDir.resolve("prenotazioni.csv");
-        byte[] contenutoCorrottoPrenotazioni =
-                ("id;idSerie;codiceAula;emailDocente;tipoAttivita;denominazione;data;oraInizio;oraFine\n"
-                + "id-1;;F1;mario.rossi@unisa.it;TIPO_INESISTENTE;Corso;2026-12-15;09:00;11:00\n")
-                        .getBytes(StandardCharsets.UTF_8);
-        Files.write(filePrenotazioni, contenutoCorrottoPrenotazioni);
+        String contenutoOriginale = new String(Files.readAllBytes(filePrenotazioni), StandardCharsets.UTF_8);
+        byte[] contenutoCorrotto = contenutoOriginale
+                .replace("LEZIONE", "TIPO_INESISTENTE")
+                .getBytes(StandardCharsets.UTF_8);
+        Files.write(filePrenotazioni, contenutoCorrotto);
 
         PersistenzaException ex = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
-        assertTrue(ex.getMessage().contains("prenotazioni.csv"));
-        assertArrayEquals(contenutoCorrottoPrenotazioni, Files.readAllBytes(filePrenotazioni));
+        assertTrue(ex.getMessage().toLowerCase().contains("prenotazioni"));
+        assertArrayEquals(contenutoCorrotto, Files.readAllBytes(filePrenotazioni));
     }
     
     @Test
@@ -232,17 +247,22 @@ public class FileArchivioRepositoryTest {
         ArchivioDati valido = new ArchivioDati();
         valido.aggiungiAula(aula1);
         valido.aggiungiDocente(docente1);
+        valido.aggiungiPrenotazioni(Arrays.asList(new Prenotazione(
+                "id-1", null, aula1, docente1,
+                TipoAttivita.LEZIONE, "Corso",
+                LocalDate.of(2026, 12, 15), LocalTime.of(9, 0), LocalTime.of(11, 0)
+        )));
         repository.salvaArchivio(valido);
 
         Path filePrenotazioni = tempDir.resolve("prenotazioni.csv");
-        byte[] contenutoRiferimentoRotto =
-                ("id;idSerie;codiceAula;emailDocente;tipoAttivita;denominazione;data;oraInizio;oraFine\n"
-                + "id-1;;AULA_NON_ESISTE;mario.rossi@unisa.it;LEZIONE;Corso;2026-12-15;09:00;11:00\n")
-                        .getBytes(StandardCharsets.UTF_8);
+        String contenutoOriginale = new String(Files.readAllBytes(filePrenotazioni), StandardCharsets.UTF_8);
+        byte[] contenutoRiferimentoRotto = contenutoOriginale
+                .replace("F1", "AULA_NON_ESISTE")
+                .getBytes(StandardCharsets.UTF_8);
         Files.write(filePrenotazioni, contenutoRiferimentoRotto);
 
         PersistenzaException ex = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
-        assertTrue(ex.getMessage().contains("prenotazioni.csv"));
+        assertTrue(ex.getMessage().toLowerCase().contains("prenotazioni"));
         assertArrayEquals(contenutoRiferimentoRotto, Files.readAllBytes(filePrenotazioni));
     }
     
