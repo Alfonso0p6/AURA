@@ -69,9 +69,7 @@ public class ValidatoreDominioTest {
         assertDoesNotThrow(() -> defaultValidator.validaAula(aulaValida));
         assertDoesNotThrow(() -> defaultValidator.validaDocente(docenteValido));
     }
-    /**
-     * Test of validaAula method, of class ValidatoreDominio.
-     */
+ 
     @Test
     public void testValidaAula() {
         Aula seminterratoCapienzaMinima = new Aula("S1", "Laboratorio", "Edificio F", -1, 1);
@@ -87,9 +85,6 @@ public class ValidatoreDominioTest {
         assertThrows(ValidazioneException.class, () -> instance.validaAula(capienzaNegativa));
     }
 
-    /**
-     * Test of validaDocente method, of class ValidatoreDominio.
-     */
     @Test
     public void testValidaDocente() {
         assertDoesNotThrow(() -> instance.validaDocente(docenteValido));
@@ -107,9 +102,7 @@ public class ValidatoreDominioTest {
         assertThrows(ValidazioneException.class, () -> instance.validaDocente(conSpazioInterno));
     }
 
-    /**
-     * Test of validaPrenotazione method, of class ValidatoreDominio.
-     */
+
     @Test
     public void testValidaPrenotazione() {
         Prenotazione singolaOggi = creaPrenotazione("p1", null, aulaValida, docenteValido,
@@ -150,9 +143,7 @@ public class ValidatoreDominioTest {
         assertThrows(ValidazioneException.class, () -> instance.validaPrenotazione(conDocenteInvalido));
     }
 
-    /**
-     * Test of validaPrenotazioneInCorso method, of class ValidatoreDominio.
-     */
+
     @Test
     public void testValidaPrenotazioneInCorso() {
         Prenotazione inCorso = creaPrenotazione("p1", null, aulaValida, docenteValido,

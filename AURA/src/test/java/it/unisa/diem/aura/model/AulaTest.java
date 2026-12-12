@@ -47,9 +47,7 @@ public class AulaTest {
         assertEquals("", aulaCodiceSpazi.getCodice());
     }
 
-    /**
-     * Test of normalizzaCodice method, of class Aula.
-     */
+
     @Test
     public void testNormalizzaCodice() {
         assertEquals("F1", Aula.normalizzaCodice("  f1  "));
@@ -59,42 +57,30 @@ public class AulaTest {
         assertThrows(IllegalArgumentException.class, () -> Aula.normalizzaCodice("   "));
     }
 
-    /**
-     * Test of getCodice method, of class Aula.
-     */
+
     @Test
     public void testGetCodice() {
         assertEquals("A1", instance.getCodice());
     }
 
-    /**
-     * Test of getNome method, of class Aula.
-     */
     @Test
     public void testGetNome() {
         assertEquals("Aula Magna", instance.getNome());
     }
 
-    /**
-     * Test of setNome method, of class Aula.
-     */
+
     @Test
     public void testSetNome() {
         instance.setNome("Aula Studio");
         assertEquals("Aula Studio", instance.getNome());
     }
 
-    /**
-     * Test of getEdificio method, of class Aula.
-     */
+
     @Test
     public void testGetEdificio() {
         assertEquals("Edificio F", instance.getEdificio());
     }
 
-    /**
-     * Test of setEdificio method, of class Aula.
-     */
     @Test
     public void testSetEdificio() {
         instance.setEdificio("  Edificio E  ");
@@ -102,9 +88,7 @@ public class AulaTest {
         assertThrows(NullPointerException.class, () -> instance.setEdificio(null));
     }
 
-    /**
-     * Test of getPiano method, of class Aula.
-     */
+
     @Test
     public void testGetPiano() {
         assertEquals(1, instance.getPiano());
@@ -113,9 +97,7 @@ public class AulaTest {
         assertEquals(-1, seminterrato.getPiano());
     }
 
-    /**
-     * Test of setPiano method, of class Aula.
-     */
+ 
     @Test
     public void testSetPiano() {
         instance.setPiano(-1);
@@ -125,26 +107,17 @@ public class AulaTest {
         assertEquals(0, instance.getPiano());
     }
 
-    /**
-     * Test of getCapienza method, of class Aula.
-     */
     @Test
     public void testGetCapienza() {
         assertEquals(120, instance.getCapienza());
     }
 
-    /**
-     * Test of setCapienza method, of class Aula.
-     */
     @Test
     public void testSetCapienza() {
         instance.setCapienza(250);
         assertEquals(250, instance.getCapienza());
     }
 
-    /**
-     * Test of equals method, of class Aula.
-     */
     @Test
     public void testEquals() {
         Aula stessaAula = new Aula("A1", "Altro Nome", "Altro Edificio", 3, 50);
@@ -157,18 +130,14 @@ public class AulaTest {
         assertNotEquals(instance, "A1");
     }
 
-    /**
-     * Test of hashCode method, of class Aula.
-     */
+
     @Test
     public void testHashCode() {
         Aula stessaAula = new Aula("A1", "Altro Nome", "Altro Edificio", 3, 50);
         assertEquals(instance.hashCode(), stessaAula.hashCode());
     }
 
-    /**
-     * Test of toString method, of class Aula.
-     */
+
     @Test
     public void testToString() {
         String result = instance.toString();
