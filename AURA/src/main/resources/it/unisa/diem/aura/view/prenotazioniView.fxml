@@ -68,7 +68,7 @@
             <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
          </padding>
          <children>
-            <Label text="Dettagli / Nuova Prenotazione">
+            <Label fx:id="lblTitoloForm" text="Nuova Prenotazione">
                <font>
                   <Font name="System Bold" size="16.0" />
                </font>
@@ -116,7 +116,7 @@
             <TextField fx:id="txtDocente" />
             <Label text="Tipo Attività *" />
             <ComboBox fx:id="cmbTipoAttivita" maxWidth="1.7976931348623157E308" />
-            <Label text="Denominazione" />
+            <Label text="Denominazione *" />
             <TextField fx:id="txtDenominazione" />
             <CheckBox fx:id="chkRicorrenza" mnemonicParsing="false" onAction="#onAggiornaAuleDisponibili" text="Ricorrenza Settimanale" />
             <HBox alignment="CENTER_LEFT" spacing="8.0">

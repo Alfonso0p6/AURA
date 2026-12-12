@@ -67,6 +67,12 @@
     -fx-font-size: 12.5px;
 }
 
+.side-panel #lblTitoloForm,
+.side-panel .label.side-panel-title {
+    -fx-text-fill: #0F172A;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+}
 /* --------------------------------------------------------------------------
    Labels
    -------------------------------------------------------------------------- */

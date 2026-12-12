@@ -84,7 +84,9 @@ public class PrenotazioneController {
     private TableColumn<Prenotazione, String> colDocente;
     @FXML
     private TableColumn<Prenotazione, String> colAttivita;
-
+    
+    @FXML
+    private Label lblTitoloForm;
     @FXML
     private DatePicker dpData;
     @FXML
@@ -647,6 +649,7 @@ public class PrenotazioneController {
      * dati.
      */
     private void popolaFormDaPrenotazione(Prenotazione p) {
+        this.lblTitoloForm.setText("Modifica Prenotazione");
         this.dpData.setValue(p.getData());
         this.txtOraInizio.setText(p.getOraInizio().format(FORMATO_ORA));
         this.txtOraFine.setText(p.getOraFine().format(FORMATO_ORA));
@@ -702,6 +705,7 @@ public class PrenotazioneController {
      * stato di nuovo inserimento.
      */
     private void pulisciForm() {
+        this.lblTitoloForm.setText("Nuova Aula");
         this.dpData.setValue(null);
         this.txtOraInizio.clear();
         this.txtOraFine.clear();
