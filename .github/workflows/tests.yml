@@ -19,5 +19,7 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+          cache-dependency-path: AURA/pom.xml
       - name: Run tests
         run: mvn --batch-mode --no-transfer-progress test
+        working-directory: AURA
