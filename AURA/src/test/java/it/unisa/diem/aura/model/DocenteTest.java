@@ -1,18 +1,9 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.model;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author marig
- */
 public class DocenteTest {
     
     private Docente docente;
@@ -107,8 +98,8 @@ public class DocenteTest {
     @Test
     public void testCompareTo3(){
         Docente d1 = new Docente("Mario","Rossi","a.rossi@unisa.it");
-        Docente d2 = new Docente("mario","rossi","a.rossi@unisa.it");
-        Docente d3 = new Docente("Mario","Rossi","a.rossi@unisa.it");
+        Docente d2 = new Docente("mario","rossi","m.rossi@unisa.it");
+        Docente d3 = new Docente("Mario","Rossi","A.ROSSI@UNISA.it");
         assertTrue(d1.compareTo(d2) < 0);
         assertTrue(d2.compareTo(d1) > 0);
         assertEquals(0, d1.compareTo(d3));
