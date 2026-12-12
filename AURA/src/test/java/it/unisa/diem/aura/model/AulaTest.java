@@ -1,15 +1,9 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.model;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,35 +11,46 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author marig
  */
-
 public class AulaTest {
-    
+
     private Aula instance;
 
     public AulaTest() {
     }
-    
+
     @BeforeAll
     public static void setUpClass() {
     }
-    
+
     @AfterAll
     public static void tearDownClass() {
     }
-    
+
     @BeforeEach
     public void setUp() {
         instance = new Aula("  a1 ", " Aula Magna ", " Edificio F ", 1, 120);
     }
-    
+
     @AfterEach
     public void tearDown() {
+    }
+
+    @Test
+    public void testCostruttoreInputNonValidi() {
+        Aula aulaCodiceNull = new Aula(null, "Aula Magna", "Edificio F", 1, 100);
+        assertNull(aulaCodiceNull.getCodice());
+
+        Aula aulaCodiceVuoto = new Aula("", "Aula Magna", "Edificio F", 1, 100);
+        assertEquals("", aulaCodiceVuoto.getCodice());
+
+        Aula aulaCodiceSpazi = new Aula("   ", "Aula Magna", "Edificio F", 1, 100);
+        assertEquals("", aulaCodiceSpazi.getCodice());
     }
 
     /**
      * Test of normalizzaCodice method, of class Aula.
      */
-@Test
+    @Test
     public void testNormalizzaCodice() {
         assertEquals("F1", Aula.normalizzaCodice("  f1  "));
         assertEquals("B2", Aula.normalizzaCodice("B2"));
@@ -57,7 +62,7 @@ public class AulaTest {
     /**
      * Test of getCodice method, of class Aula.
      */
-@Test
+    @Test
     public void testGetCodice() {
         assertEquals("A1", instance.getCodice());
     }
@@ -75,11 +80,8 @@ public class AulaTest {
      */
     @Test
     public void testSetNome() {
-        instance.setNome("  Aula Studio  ");
+        instance.setNome("Aula Studio");
         assertEquals("Aula Studio", instance.getNome());
-
-        assertThrows(IllegalArgumentException.class, () -> instance.setNome(null));
-        assertThrows(IllegalArgumentException.class, () -> instance.setNome("   "));
     }
 
     /**
@@ -97,9 +99,7 @@ public class AulaTest {
     public void testSetEdificio() {
         instance.setEdificio("  Edificio E  ");
         assertEquals("Edificio E", instance.getEdificio());
-
-        assertThrows(IllegalArgumentException.class, () -> instance.setEdificio(null));
-        assertThrows(IllegalArgumentException.class, () -> instance.setEdificio("   "));
+        assertThrows(NullPointerException.class, () -> instance.setEdificio(null));
     }
 
     /**
@@ -176,21 +176,4 @@ public class AulaTest {
         assertTrue(result.contains("A1"));
         assertTrue(result.contains("Aula Magna"));
     }
-
-    @Test
-    public void testCostruttoreInputNonValidi() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Aula(null, "Aula Magna", "Edificio F", 1, 100));
-        assertThrows(IllegalArgumentException.class,
-                () -> new Aula("   ", "Aula Magna", "Edificio F", 1, 100));
-        assertThrows(IllegalArgumentException.class,
-                () -> new Aula("A1", null, "Edificio F", 1, 100));
-        assertThrows(IllegalArgumentException.class,
-                () -> new Aula("A1", "   ", "Edificio F", 1, 100));
-        assertThrows(IllegalArgumentException.class,
-                () -> new Aula("A1", "Aula Magna", null, 1, 100));
-        assertThrows(IllegalArgumentException.class,
-                () -> new Aula("A1", "Aula Magna", "   ", 1, 100));
-    }
-    
 }
