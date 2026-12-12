@@ -1,250 +1,138 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.model;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.AfterAll;
+import java.util.ArrayList;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author marig
- */
 public class ArchivioDatiTest {
-    
-    public ArchivioDatiTest() {
-    }
-    
-    @BeforeAll
-    public static void setUpClass() {
-    }
-    
-    @AfterAll
-    public static void tearDownClass() {
-    }
-    
+
+    private ArchivioDati archivio;
+    private Aula aula1;
+    private Aula aula2;
+    private Docente docente1;
+    private Docente docente2;
+    private Prenotazione prenotazione1;
+    private Prenotazione prenotazione2;
+
     @BeforeEach
     public void setUp() {
-    }
-    
-    @AfterEach
-    public void tearDown() {
-    }
-
-    /**
-     * Test of getAule method, of class ArchivioDati.
-     */
-    @Test
-    public void testGetAule() {
-        System.out.println("getAule");
-        ArchivioDati instance = new ArchivioDati();
-        Map<String, Aula> expResult = null;
-        Map<String, Aula> result = instance.getAule();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        archivio = new ArchivioDati();
+        aula1 = new Aula("A1", "Aula Magna", "Edificio A", 1, 100);
+        aula2 = new Aula("B2", "Laboratorio", "Edificio B", 0, 30);
+        docente1 = new Docente("Mario", "Rossi", "mario@unisa.it");
+        docente2 = new Docente("Anna", "Bianchi", "anna@unisa.it");
+        prenotazione1 = creaPrenotazione("p1", aula1, docente1);
+        prenotazione2 = creaPrenotazione("p2", aula2, docente2);
     }
 
-    /**
-     * Test of getDocenti method, of class ArchivioDati.
-     */
     @Test
-    public void testGetDocenti() {
-        System.out.println("getDocenti");
-        ArchivioDati instance = new ArchivioDati();
-        Map<String, Docente> expResult = null;
-        Map<String, Docente> result = instance.getDocenti();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void newArchiveHasEmptyCollections() {
+        assertNotNull(archivio.getAule());
+        assertNotNull(archivio.getDocenti());
+        assertNotNull(archivio.getPrenotazioni());
+        assertTrue(archivio.getAule().isEmpty());
+        assertTrue(archivio.getDocenti().isEmpty());
+        assertTrue(archivio.getPrenotazioni().isEmpty());
     }
 
-    /**
-     * Test of getPrenotazioni method, of class ArchivioDati.
-     */
     @Test
-    public void testGetPrenotazioni() {
-        System.out.println("getPrenotazioni");
-        ArchivioDati instance = new ArchivioDati();
-        List<Prenotazione> expResult = null;
-        List<Prenotazione> result = instance.getPrenotazioni();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void addAndRemoveRoomsAndTeachersByTheirKeys() {
+        archivio.aggiungiAula(aula1);
+        archivio.aggiungiDocente(docente1);
+
+        assertSame(aula1, archivio.getAule().get("A1"));
+        assertSame(docente1, archivio.getDocenti().get("mario@unisa.it"));
+        assertSame(aula1, archivio.rimuoviAula("A1"));
+        assertSame(docente1, archivio.rimuoviDocente("mario@unisa.it"));
+        assertNull(archivio.rimuoviAula("A1"));
+        assertNull(archivio.rimuoviDocente("missing@unisa.it"));
     }
 
-    /**
-     * Test of setPrenotazioni method, of class ArchivioDati.
-     */
     @Test
-    public void testSetPrenotazioni() {
-        System.out.println("setPrenotazioni");
-        List<Prenotazione> prenotazioni = null;
-        ArchivioDati instance = new ArchivioDati();
-        instance.setPrenotazioni(prenotazioni);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void setAndMutateReservations() {
+        List<Prenotazione> sostitutive = new ArrayList<>(
+                Arrays.asList(prenotazione1, prenotazione2));
+        archivio.setPrenotazioni(sostitutive);
+        assertSame(sostitutive, archivio.getPrenotazioni());
+
+        archivio.aggiungiPrenotazioni(Collections.singletonList(prenotazione1));
+        assertEquals(3, archivio.getPrenotazioni().size());
+
+        archivio.rimuoviPrenotazioni(Collections.singletonList(prenotazione1));
+        assertEquals(Collections.singletonList(prenotazione2), archivio.getPrenotazioni());
     }
 
-    /**
-     * Test of aggiungiAula method, of class ArchivioDati.
-     */
     @Test
-    public void testAggiungiAula() {
-        System.out.println("aggiungiAula");
-        Aula aula = null;
-        ArchivioDati instance = new ArchivioDati();
-        instance.aggiungiAula(aula);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void removesReservationsAssociatedWithRoomOrTeacher() {
+        Prenotazione prenotazioneAula1Docente2 = creaPrenotazione("p3", aula1, docente2);
+        archivio.aggiungiPrenotazioni(Arrays.asList(
+                prenotazione1, prenotazione2, prenotazioneAula1Docente2));
+
+        List<Prenotazione> rimosseAula = archivio.rimuoviPrenotazioniDiAula("A1");
+        assertEquals(Arrays.asList(prenotazione1, prenotazioneAula1Docente2), rimosseAula);
+        assertEquals(Collections.singletonList(prenotazione2), archivio.getPrenotazioni());
+
+        archivio.aggiungiPrenotazioni(Collections.singletonList(prenotazione1));
+        List<Prenotazione> rimosseDocente = archivio.rimuoviPrenotazioniDiDocente("mario@unisa.it");
+        assertEquals(Collections.singletonList(prenotazione1), rimosseDocente);
+        assertEquals(Collections.singletonList(prenotazione2), archivio.getPrenotazioni());
     }
 
-    /**
-     * Test of rimuoviAula method, of class ArchivioDati.
-     */
     @Test
-    public void testRimuoviAula() {
-        System.out.println("rimuoviAula");
-        String codice = "";
-        ArchivioDati instance = new ArchivioDati();
-        Aula expResult = null;
-        Aula result = instance.rimuoviAula(codice);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void verificaIntegritaAcceptsRegisteredReferences() {
+        archivio.aggiungiAula(aula1);
+        archivio.aggiungiDocente(docente1);
+        archivio.aggiungiPrenotazioni(Collections.singletonList(prenotazione1));
+
+        assertDoesNotThrow(() -> archivio.verificaIntegrita());
     }
 
-    /**
-     * Test of aggiungiDocente method, of class ArchivioDati.
-     */
     @Test
-    public void testAggiungiDocente() {
-        System.out.println("aggiungiDocente");
-        Docente docente = null;
-        ArchivioDati instance = new ArchivioDati();
-        instance.aggiungiDocente(docente);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void verificaIntegritaRejectsMissingRoomOrTeacher() {
+        archivio.aggiungiAula(aula1);
+        archivio.aggiungiDocente(docente1);
+        archivio.aggiungiPrenotazioni(Collections.singletonList(prenotazione2));
+
+        IllegalStateException erroreAula = assertThrows(IllegalStateException.class,
+                () -> archivio.verificaIntegrita());
+        assertTrue(erroreAula.getMessage().contains("B2"));
+
+        archivio.aggiungiAula(aula2);
+        IllegalStateException erroreDocente = assertThrows(IllegalStateException.class,
+                () -> archivio.verificaIntegrita());
+        assertTrue(erroreDocente.getMessage().contains("anna@unisa.it"));
     }
 
-    /**
-     * Test of rimuoviDocente method, of class ArchivioDati.
-     */
     @Test
-    public void testRimuoviDocente() {
-        System.out.println("rimuoviDocente");
-        String email = "";
-        ArchivioDati instance = new ArchivioDati();
-        Docente expResult = null;
-        Docente result = instance.rimuoviDocente(email);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void equalsAndHashCodeCompareArchiveContents() {
+        archivio.aggiungiAula(aula1);
+        archivio.aggiungiDocente(docente1);
+        archivio.aggiungiPrenotazioni(Collections.singletonList(prenotazione1));
+
+        ArchivioDati uguale = new ArchivioDati();
+        uguale.aggiungiAula(aula1);
+        uguale.aggiungiDocente(docente1);
+        uguale.aggiungiPrenotazioni(Collections.singletonList(prenotazione1));
+
+        ArchivioDati diverso = new ArchivioDati();
+        diverso.aggiungiAula(aula2);
+
+        assertEquals(archivio, uguale);
+        assertEquals(archivio.hashCode(), uguale.hashCode());
+        assertNotEquals(archivio, diverso);
+        assertNotEquals(archivio, null);
+        assertNotEquals(archivio, "archivio");
     }
 
-    /**
-     * Test of aggiungiPrenotazioni method, of class ArchivioDati.
-     */
-    @Test
-    public void testAggiungiPrenotazioni() {
-        System.out.println("aggiungiPrenotazioni");
-        List<Prenotazione> nuovePrenotazioni = null;
-        ArchivioDati instance = new ArchivioDati();
-        instance.aggiungiPrenotazioni(nuovePrenotazioni);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    private static Prenotazione creaPrenotazione(String id, Aula aula, Docente docente) {
+        return new Prenotazione(id, null, aula, docente, TipoAttivita.LEZIONE,
+                "Lezione", LocalDate.of(2030, 5, 12),
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
     }
-
-    /**
-     * Test of rimuoviPrenotazioni method, of class ArchivioDati.
-     */
-    @Test
-    public void testRimuoviPrenotazioni() {
-        System.out.println("rimuoviPrenotazioni");
-        List<Prenotazione> daRimuovere = null;
-        ArchivioDati instance = new ArchivioDati();
-        instance.rimuoviPrenotazioni(daRimuovere);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of rimuoviPrenotazioniDiAula method, of class ArchivioDati.
-     */
-    @Test
-    public void testRimuoviPrenotazioniDiAula() {
-        System.out.println("rimuoviPrenotazioniDiAula");
-        String codiceAula = "";
-        ArchivioDati instance = new ArchivioDati();
-        List<Prenotazione> expResult = null;
-        List<Prenotazione> result = instance.rimuoviPrenotazioniDiAula(codiceAula);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of rimuoviPrenotazioniDiDocente method, of class ArchivioDati.
-     */
-    @Test
-    public void testRimuoviPrenotazioniDiDocente() {
-        System.out.println("rimuoviPrenotazioniDiDocente");
-        String emailDocente = "";
-        ArchivioDati instance = new ArchivioDati();
-        List<Prenotazione> expResult = null;
-        List<Prenotazione> result = instance.rimuoviPrenotazioniDiDocente(emailDocente);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of verificaIntegrita method, of class ArchivioDati.
-     */
-    @Test
-    public void testVerificaIntegrita() {
-        System.out.println("verificaIntegrita");
-        ArchivioDati instance = new ArchivioDati();
-        instance.verificaIntegrita();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of equals method, of class ArchivioDati.
-     */
-    @Test
-    public void testEquals() {
-        System.out.println("equals");
-        Object o = null;
-        ArchivioDati instance = new ArchivioDati();
-        boolean expResult = false;
-        boolean result = instance.equals(o);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-
-    /**
-     * Test of hashCode method, of class ArchivioDati.
-     */
-    @Test
-    public void testHashCode() {
-        System.out.println("hashCode");
-        ArchivioDati instance = new ArchivioDati();
-        int expResult = 0;
-        int result = instance.hashCode();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
-    }
-    
 }
