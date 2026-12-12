@@ -1,20 +1,25 @@
 package it.unisa.diem.aura.persistence;
 
+import it.unisa.diem.aura.exceptions.PersistenzaException;
 import it.unisa.diem.aura.model.ArchivioDati;
 import it.unisa.diem.aura.model.Aula;
 import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
 import it.unisa.diem.aura.model.TipoAttivita;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.Month;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 public class FileArchivioRepositoryTest {
@@ -161,5 +166,113 @@ public class FileArchivioRepositoryTest {
     @Test
     public void testSalvaArchivioNull() {
         assertThrows(NullPointerException.class, () -> repository.salvaArchivio(null));
+    }
+    
+    @Test
+    public void testSalvaArchivioErroreIO() throws IOException {
+        Path file = tempDir.resolve("file.txt");
+        Files.write(file, "contenuto".getBytes(StandardCharsets.UTF_8));
+
+        FileArchivioRepository repoNonValido = new FileArchivioRepository(file);
+        ArchivioDati archivio = new ArchivioDati();
+        archivio.aggiungiAula(aula1);
+
+        assertThrows(PersistenzaException.class, () -> repoNonValido.salvaArchivio(archivio));
+    }
+    
+    @Test
+    public void testCaricaArchivioCorrottoAuleEDocentiPreservaFile() throws IOException {
+        ArchivioDati valido = new ArchivioDati();
+        valido.aggiungiAula(aula1);
+        valido.aggiungiDocente(docente1);
+        repository.salvaArchivio(valido);
+
+        Path fileAule = tempDir.resolve("aule.csv");
+        Path fileDocenti = tempDir.resolve("docenti.csv");
+        byte[] contenutoCorrottoAule = "codice;nome;edificio;piano;capienza\nF1;Aula F1;Edificio F;NON_INTERO;120\n"
+                .getBytes(StandardCharsets.UTF_8);
+        Files.write(fileAule, contenutoCorrottoAule);
+        byte[] contenutoDocentiPrima = Files.readAllBytes(fileDocenti);
+
+        PersistenzaException ex = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
+        assertTrue(ex.getMessage().contains("aule.csv"));
+        assertArrayEquals(contenutoCorrottoAule, Files.readAllBytes(fileAule));
+        assertArrayEquals(contenutoDocentiPrima, Files.readAllBytes(fileDocenti));
+        
+        byte[] contenutoCorrottoDocenti = "email;nome;cognome\nriga_senza_separatori\n"
+                .getBytes(StandardCharsets.UTF_8);
+        Files.write(fileDocenti, contenutoCorrottoDocenti);
+
+        PersistenzaException e = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
+        assertTrue(ex.getMessage().contains("docenti.csv"));
+        assertArrayEquals(contenutoCorrottoDocenti, Files.readAllBytes(fileDocenti));
+    }
+    
+    @Test
+    public void testCaricaArchivioPrenotazioniCorrottoPreservaFile() throws IOException {
+        ArchivioDati valido = new ArchivioDati();
+        valido.aggiungiAula(aula1);
+        valido.aggiungiDocente(docente1);
+        repository.salvaArchivio(valido);
+
+        Path filePrenotazioni = tempDir.resolve("prenotazioni.csv");
+        byte[] contenutoCorrottoPrenotazioni =
+                ("id;idSerie;codiceAula;emailDocente;tipoAttivita;denominazione;data;oraInizio;oraFine\n"
+                + "id-1;;F1;mario.rossi@unisa.it;TIPO_INESISTENTE;Corso;2026-12-15;09:00;11:00\n")
+                        .getBytes(StandardCharsets.UTF_8);
+        Files.write(filePrenotazioni, contenutoCorrottoPrenotazioni);
+
+        PersistenzaException ex = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
+        assertTrue(ex.getMessage().contains("prenotazioni.csv"));
+        assertArrayEquals(contenutoCorrottoPrenotazioni, Files.readAllBytes(filePrenotazioni));
+    }
+    
+    @Test
+    public void testCaricaArchivioPrenotazioniRiferimentoInesistente() throws IOException {
+        ArchivioDati valido = new ArchivioDati();
+        valido.aggiungiAula(aula1);
+        valido.aggiungiDocente(docente1);
+        repository.salvaArchivio(valido);
+
+        Path filePrenotazioni = tempDir.resolve("prenotazioni.csv");
+        byte[] contenutoRiferimentoRotto =
+                ("id;idSerie;codiceAula;emailDocente;tipoAttivita;denominazione;data;oraInizio;oraFine\n"
+                + "id-1;;AULA_NON_ESISTE;mario.rossi@unisa.it;LEZIONE;Corso;2026-12-15;09:00;11:00\n")
+                        .getBytes(StandardCharsets.UTF_8);
+        Files.write(filePrenotazioni, contenutoRiferimentoRotto);
+
+        PersistenzaException ex = assertThrows(PersistenzaException.class, () -> repository.caricaArchivio());
+        assertTrue(ex.getMessage().contains("prenotazioni.csv"));
+        assertArrayEquals(contenutoRiferimentoRotto, Files.readAllBytes(filePrenotazioni));
+    }
+    
+    @Test
+    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    public void testPrestazioniSalvataggioECaricamento() {
+        ArchivioDati archivioGrande = new ArchivioDati();
+        archivioGrande.aggiungiAula(aula1);
+        archivioGrande.aggiungiDocente(docente1);
+
+        List<Prenotazione> prenotazioni = new ArrayList<>();
+        LocalDate baseDate = LocalDate.of(2026, 1, 1);
+        for (int i = 0; i < 500; i++) {
+            prenotazioni.add(new Prenotazione(
+                    "id-" + i,
+                    null,
+                    aula1,
+                    docente1,
+                    TipoAttivita.LEZIONE,
+                    "Lezione " + i,
+                    baseDate.plusDays(i),
+                    LocalTime.of(9, 0),
+                    LocalTime.of(11, 0)
+            ));
+        }
+        archivioGrande.aggiungiPrenotazioni(prenotazioni);
+
+        repository.salvaArchivio(archivioGrande);
+        ArchivioDati ricaricato = repository.caricaArchivio();
+
+        assertEquals(500, ricaricato.getPrenotazioni().size());
     }
 }
