@@ -705,7 +705,7 @@ public class PrenotazioneController {
      * stato di nuovo inserimento.
      */
     private void pulisciForm() {
-        this.lblTitoloForm.setText("Nuova Aula");
+        this.lblTitoloForm.setText("Nuova Prenotazione");
         this.dpData.setValue(null);
         this.txtOraInizio.clear();
         this.txtOraFine.clear();
