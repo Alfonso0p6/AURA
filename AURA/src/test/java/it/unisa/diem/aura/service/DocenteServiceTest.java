@@ -18,9 +18,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Timeout;
 
 /**
  *
@@ -112,6 +114,17 @@ public class DocenteServiceTest {
     }
     
     @Test
+    public void testAggiungiDocenteDuplicato(){
+        docenteService.aggiungiDocente(docente1);
+
+        Docente duplicato = new Docente("Luigi", "Verdi", "  MARIO.ROSSI@UNISA.IT  ");
+        assertThrows(ValidazioneException.class, () -> docenteService.aggiungiDocente(duplicato));
+        assertEquals(1, archivio.getDocenti().size());
+        assertEquals("Mario", archivio.getDocenti().get("mario.rossi@unisa.it").getNome());
+        assertEquals(1, stubRepo.getNumeroSalvataggi());
+    }
+    
+    @Test
     public void testModificaDocente1() {
         docenteService.aggiungiDocente(docente1);
         Docente dAggiornato = new Docente("Marco", "Rossi-Bianchi", "MARIO.ROSSI@UNISA.IT");
@@ -123,6 +136,7 @@ public class DocenteServiceTest {
         assertEquals(2, stubRepo.getNumeroSalvataggi());
     }
 
+    @Test
     public void testModificaDocente2(){
         docenteService.aggiungiDocente(docente1);
         
@@ -192,6 +206,7 @@ public class DocenteServiceTest {
         assertEquals("id-3", archivio.getPrenotazioni().get(0).getId());
     }
     
+    @Test
     public void testCancellaDocente3(){
         assertThrows(ValidazioneException.class, () -> docenteService.cancellaDocente(null));
         assertThrows(ValidazioneException.class, () -> docenteService.cancellaDocente(""));
@@ -242,6 +257,8 @@ public class DocenteServiceTest {
     
     @Test
     public void testGetTuttiDocentiOrdinati() {
+        assertTrue(docenteService.getTuttiDocentiOrdinati().isEmpty());
+        
         Docente dRossiMario = new Docente("Mario", "Rossi", "m.rossi@unisa.it");
         Docente dRossiAnna = new Docente("Anna", "Rossi", "a.rossi@unisa.it");
         Docente dBianchi = new Docente("Luca", "Bianchi", "l.bianchi@unisa.it");
