@@ -1,79 +1,115 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.service;
 
+import it.unisa.diem.aura.exceptions.ConflittoPrenotazioneException;
 import it.unisa.diem.aura.model.Aula;
+import it.unisa.diem.aura.model.Docente;
 import it.unisa.diem.aura.model.Prenotazione;
+import it.unisa.diem.aura.model.TipoAttivita;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author marig
- */
 public class GestoreConflittiTest {
-    
-    public GestoreConflittiTest() {
-    }
-    
-    @BeforeAll
-    public static void setUpClass() {
-    }
-    
-    @AfterAll
-    public static void tearDownClass() {
-    }
-    
+
+    private GestoreConflitti gestore;
+    private Aula aula1;
+    private Aula aula2;
+    private Docente docente1;
+    private Docente docente2;
+    private LocalDate data;
+    private Prenotazione esistente;
+
     @BeforeEach
     public void setUp() {
-    }
-    
-    @AfterEach
-    public void tearDown() {
-    }
-
-    /**
-     * Test of verificaConflitti method, of class GestoreConflitti.
-     */
-    @Test
-    public void testVerificaConflitti() {
-        System.out.println("verificaConflitti");
-        List<Prenotazione> prenotazioni = null;
-        Prenotazione nuova = null;
-        String idDaEscludere = "";
-        GestoreConflitti instance = new GestoreConflitti();
-        instance.verificaConflitti(prenotazioni, nuova, idDaEscludere);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        gestore = new GestoreConflitti();
+        aula1 = new Aula("A1", "Aula Magna", "Edificio A", 1, 100);
+        aula2 = new Aula("B2", "Laboratorio", "Edificio B", 0, 30);
+        docente1 = new Docente("Mario", "Rossi", "mario@unisa.it");
+        docente2 = new Docente("Anna", "Bianchi", "anna@unisa.it");
+        data = LocalDate.of(2030, 5, 12);
+        esistente = creaPrenotazione("p1", aula1, docente1, data,
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
     }
 
-    /**
-     * Test of isAulaDisponibile method, of class GestoreConflitti.
-     */
     @Test
-    public void testIsAulaDisponibile() {
-        System.out.println("isAulaDisponibile");
-        List<Prenotazione> prenotazioni = null;
-        Aula aula = null;
-        LocalDate data = null;
-        LocalTime inizio = null;
-        LocalTime fine = null;
-        GestoreConflitti instance = new GestoreConflitti();
-        boolean expResult = false;
-        boolean result = instance.isAulaDisponibile(prenotazioni, aula, data, inizio, fine);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void verificaConflittiAllowsDifferentDatesAndAdjacentTimeSlots() {
+        List<Prenotazione> prenotazioni = Collections.singletonList(esistente);
+        Prenotazione giornoDiverso = creaPrenotazione("p2", aula1, docente1, data.plusDays(1),
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
+        Prenotazione fasciaAdiacente = creaPrenotazione("p3", aula1, docente1, data,
+                LocalTime.of(10, 0), LocalTime.of(11, 0));
+
+        assertDoesNotThrow(() -> gestore.verificaConflitti(prenotazioni, giornoDiverso, null));
+        assertDoesNotThrow(() -> gestore.verificaConflitti(prenotazioni, fasciaAdiacente, null));
     }
-    
+
+    @Test
+    public void verificaConflittiRejectsOverlappingBookingInSameRoom() {
+        Prenotazione nuova = creaPrenotazione("p2", aula1, docente2, data,
+                LocalTime.of(9, 30), LocalTime.of(10, 30));
+
+        ConflittoPrenotazioneException errore = assertThrows(
+                ConflittoPrenotazioneException.class,
+                () -> gestore.verificaConflitti(Collections.singletonList(esistente), nuova, null));
+        assertTrue(errore.getMessage().contains("Conflitto aula"));
+    }
+
+    @Test
+    public void verificaConflittiRejectsOverlappingBookingForSameTeacher() {
+        Prenotazione nuova = creaPrenotazione("p2", aula2, docente1, data,
+                LocalTime.of(9, 30), LocalTime.of(10, 30));
+
+        ConflittoPrenotazioneException errore = assertThrows(
+                ConflittoPrenotazioneException.class,
+                () -> gestore.verificaConflitti(Collections.singletonList(esistente), nuova, null));
+        assertTrue(errore.getMessage().contains("Conflitto docente"));
+    }
+
+    @Test
+    public void verificaConflittiCanExcludeBookingBeingModified() {
+        Prenotazione modificata = creaPrenotazione("p1", aula1, docente1, data,
+                LocalTime.of(9, 15), LocalTime.of(10, 15));
+
+        assertDoesNotThrow(() -> gestore.verificaConflitti(
+                Collections.singletonList(esistente), modificata, "p1"));
+        assertThrows(ConflittoPrenotazioneException.class,
+                () -> gestore.verificaConflitti(Collections.singletonList(esistente), modificata, null));
+    }
+
+    @Test
+    public void verificaConflittiAcceptsEmptyList() {
+        Prenotazione nuova = creaPrenotazione("p2", aula1, docente1, data,
+                LocalTime.of(9, 0), LocalTime.of(10, 0));
+
+        assertDoesNotThrow(() -> gestore.verificaConflitti(
+                Collections.<Prenotazione>emptyList(), nuova, null));
+    }
+
+    @Test
+    public void aulaDisponibilitaOnlyConsidersSameRoomAndOverlappingInterval() {
+        List<Prenotazione> prenotazioni = Arrays.asList(
+                esistente,
+                creaPrenotazione("p2", aula2, docente2, data,
+                        LocalTime.of(9, 0), LocalTime.of(10, 0)));
+
+        assertFalse(gestore.isAulaDisponibile(prenotazioni, aula1, data,
+                LocalTime.of(9, 30), LocalTime.of(10, 30)));
+        assertTrue(gestore.isAulaDisponibile(prenotazioni, aula1, data,
+                LocalTime.of(10, 0), LocalTime.of(11, 0)));
+        assertTrue(gestore.isAulaDisponibile(prenotazioni, aula1, data.plusDays(1),
+                LocalTime.of(9, 0), LocalTime.of(10, 0)));
+        assertTrue(gestore.isAulaDisponibile(prenotazioni, aula2, data,
+                LocalTime.of(10, 0), LocalTime.of(11, 0)));
+    }
+
+    private static Prenotazione creaPrenotazione(String id, Aula aula, Docente docente,
+            LocalDate data, LocalTime inizio, LocalTime fine) {
+        return new Prenotazione(id, null, aula, docente, TipoAttivita.LEZIONE,
+                "Lezione", data, inizio, fine);
+    }
 }
