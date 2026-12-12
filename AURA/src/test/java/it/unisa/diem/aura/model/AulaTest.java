@@ -1,15 +1,9 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.model;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,205 +11,138 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author marig
  */
-@Disabled("Test ancora da implementare")
 public class AulaTest {
-    
+
+    private Aula instance;
+
     public AulaTest() {
     }
-    
+
     @BeforeAll
     public static void setUpClass() {
     }
-    
+
     @AfterAll
     public static void tearDownClass() {
     }
-    
+
     @BeforeEach
     public void setUp() {
+        instance = new Aula("  a1 ", " Aula Magna ", " Edificio F ", 1, 120);
     }
-    
+
     @AfterEach
     public void tearDown() {
     }
 
-    /**
-     * Test of normalizzaCodice method, of class Aula.
-     */
+    @Test
+    public void testCostruttoreInputNonValidi() {
+        Aula aulaCodiceNull = new Aula(null, "Aula Magna", "Edificio F", 1, 100);
+        assertNull(aulaCodiceNull.getCodice());
+
+        Aula aulaCodiceVuoto = new Aula("", "Aula Magna", "Edificio F", 1, 100);
+        assertEquals("", aulaCodiceVuoto.getCodice());
+
+        Aula aulaCodiceSpazi = new Aula("   ", "Aula Magna", "Edificio F", 1, 100);
+        assertEquals("", aulaCodiceSpazi.getCodice());
+    }
+
+
     @Test
     public void testNormalizzaCodice() {
-        System.out.println("normalizzaCodice");
-        String codice = "";
-        String expResult = "";
-        String result = Aula.normalizzaCodice(codice);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertEquals("F1", Aula.normalizzaCodice("  f1  "));
+        assertEquals("B2", Aula.normalizzaCodice("B2"));
+        assertThrows(IllegalArgumentException.class, () -> Aula.normalizzaCodice(null));
+        assertThrows(IllegalArgumentException.class, () -> Aula.normalizzaCodice(""));
+        assertThrows(IllegalArgumentException.class, () -> Aula.normalizzaCodice("   "));
     }
 
-    /**
-     * Test of getCodice method, of class Aula.
-     */
+
     @Test
     public void testGetCodice() {
-        System.out.println("getCodice");
-        Aula instance = null;
-        String expResult = "";
-        String result = instance.getCodice();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertEquals("A1", instance.getCodice());
     }
 
-    /**
-     * Test of getNome method, of class Aula.
-     */
     @Test
     public void testGetNome() {
-        System.out.println("getNome");
-        Aula instance = null;
-        String expResult = "";
-        String result = instance.getNome();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertEquals("Aula Magna", instance.getNome());
     }
 
-    /**
-     * Test of setNome method, of class Aula.
-     */
+
     @Test
     public void testSetNome() {
-        System.out.println("setNome");
-        String nome = "";
-        Aula instance = null;
-        instance.setNome(nome);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        instance.setNome("Aula Studio");
+        assertEquals("Aula Studio", instance.getNome());
     }
 
-    /**
-     * Test of getEdificio method, of class Aula.
-     */
+
     @Test
     public void testGetEdificio() {
-        System.out.println("getEdificio");
-        Aula instance = null;
-        String expResult = "";
-        String result = instance.getEdificio();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertEquals("Edificio F", instance.getEdificio());
     }
 
-    /**
-     * Test of setEdificio method, of class Aula.
-     */
     @Test
     public void testSetEdificio() {
-        System.out.println("setEdificio");
-        String edificio = "";
-        Aula instance = null;
-        instance.setEdificio(edificio);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        instance.setEdificio("  Edificio E  ");
+        assertEquals("Edificio E", instance.getEdificio());
+        assertThrows(NullPointerException.class, () -> instance.setEdificio(null));
     }
 
-    /**
-     * Test of getPiano method, of class Aula.
-     */
+
     @Test
     public void testGetPiano() {
-        System.out.println("getPiano");
-        Aula instance = null;
-        int expResult = 0;
-        int result = instance.getPiano();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertEquals(1, instance.getPiano());
+
+        Aula seminterrato = new Aula("S1", "Laboratorio", "Edificio F", -1, 40);
+        assertEquals(-1, seminterrato.getPiano());
     }
 
-    /**
-     * Test of setPiano method, of class Aula.
-     */
+ 
     @Test
     public void testSetPiano() {
-        System.out.println("setPiano");
-        int piano = 0;
-        Aula instance = null;
-        instance.setPiano(piano);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        instance.setPiano(-1);
+        assertEquals(-1, instance.getPiano());
+
+        instance.setPiano(0);
+        assertEquals(0, instance.getPiano());
     }
 
-    /**
-     * Test of getCapienza method, of class Aula.
-     */
     @Test
     public void testGetCapienza() {
-        System.out.println("getCapienza");
-        Aula instance = null;
-        int expResult = 0;
-        int result = instance.getCapienza();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertEquals(120, instance.getCapienza());
     }
 
-    /**
-     * Test of setCapienza method, of class Aula.
-     */
     @Test
     public void testSetCapienza() {
-        System.out.println("setCapienza");
-        int capienza = 0;
-        Aula instance = null;
-        instance.setCapienza(capienza);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        instance.setCapienza(250);
+        assertEquals(250, instance.getCapienza());
     }
 
-    /**
-     * Test of equals method, of class Aula.
-     */
     @Test
     public void testEquals() {
-        System.out.println("equals");
-        Object o = null;
-        Aula instance = null;
-        boolean expResult = false;
-        boolean result = instance.equals(o);
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        Aula stessaAula = new Aula("A1", "Altro Nome", "Altro Edificio", 3, 50);
+        Aula aulaDiversa = new Aula("B2", "Aula Magna", "Edificio F", 1, 120);
+
+        assertEquals(instance, instance);
+        assertEquals(instance, stessaAula);
+        assertNotEquals(instance, aulaDiversa);
+        assertNotEquals(instance, null);
+        assertNotEquals(instance, "A1");
     }
 
-    /**
-     * Test of hashCode method, of class Aula.
-     */
+
     @Test
     public void testHashCode() {
-        System.out.println("hashCode");
-        Aula instance = null;
-        int expResult = 0;
-        int result = instance.hashCode();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        Aula stessaAula = new Aula("A1", "Altro Nome", "Altro Edificio", 3, 50);
+        assertEquals(instance.hashCode(), stessaAula.hashCode());
     }
 
-    /**
-     * Test of toString method, of class Aula.
-     */
+
     @Test
     public void testToString() {
-        System.out.println("toString");
-        Aula instance = null;
-        String expResult = "";
         String result = instance.toString();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertNotNull(result);
+        assertTrue(result.contains("A1"));
+        assertTrue(result.contains("Aula Magna"));
     }
-    
 }
