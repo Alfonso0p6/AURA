@@ -15,8 +15,8 @@ public class AppPathsTest {
     private static String initialOsName;
     private static String initialUserHome;
 
-    private final String osName;
-    private final String userHome;
+    private String osName;
+    private String userHome;
     private Path baseAppDataDir;
 
     public AppPathsTest() {
@@ -26,18 +26,27 @@ public class AppPathsTest {
     
     @BeforeAll
     public static void setUpClass() {
+        initialOsName = System.getProperty("os.name");
+        initialUserHome = System.getProperty("user.home");
+        assertNotNull(initialUserHome, "La property user.home deve essere valorizzata");
     }
     
     @AfterAll
     public static void tearDownClass() {
+        assertEquals(initialOsName, System.getProperty("os.name"));
+        assertEquals(initialUserHome, System.getProperty("user.home"));
     }
     
     @BeforeEach
     public void setUp() {
+        this.osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        this.userHome = System.getProperty("user.home");
+        this.baseAppDataDir = AppPaths.getAppDataDirectory();
     }
     
     @AfterEach
     public void tearDown() {
+        this.baseAppDataDir = null;
     }
    
     /**
