@@ -31,6 +31,12 @@ public class AppPathsTest {
     
     @AfterAll
     public static void tearDownClass() {
+        if (initialOsName != null) {
+            System.setProperty("os.name", initialOsName);
+        }
+        if (initialUserHome != null) {
+            System.setProperty("user.home", initialUserHome);
+        }
         assertEquals(initialOsName, System.getProperty("os.name"));
         assertEquals(initialUserHome, System.getProperty("user.home"));
     }
