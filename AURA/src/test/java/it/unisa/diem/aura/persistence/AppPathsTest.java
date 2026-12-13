@@ -54,12 +54,24 @@ public class AppPathsTest {
      */
     @Test
     public void testGetAppDataDirectory() {
-        System.out.println("getAppDataDirectory");
-        Path expResult = null;
+        Path expResult;
+
+        if (osName.contains("win")) {
+            String appData = System.getenv("APPDATA");
+            expResult = (appData != null && !appData.trim().isEmpty())
+                    ? Paths.get(appData, "AURA")
+                    : Paths.get(userHome, "AppData", "Roaming", "AURA");
+        } else if (osName.contains("mac")) {
+            expResult = Paths.get(userHome, "Library", "Application Support", "AURA");
+        } else {
+            String xdgDataHome = System.getenv("XDG_DATA_HOME");
+            expResult = (xdgDataHome != null && !xdgDataHome.trim().isEmpty())
+                    ? Paths.get(xdgDataHome, "aura")
+                    : Paths.get(userHome, ".local", "share", "aura");
+        }
+
         Path result = AppPaths.getAppDataDirectory();
         assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
     }
 
     /**
@@ -67,12 +79,9 @@ public class AppPathsTest {
      */
     @Test
     public void testGetArchivioDirectory() {
-        System.out.println("getArchivioDirectory");
-        Path expResult = null;
+        Path expResult = baseAppDataDir.resolve("archivio");
         Path result = AppPaths.getArchivioDirectory();
         assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
     }
 
     /**
@@ -80,12 +89,8 @@ public class AppPathsTest {
      */
     @Test
     public void testGetLockFilePath() {
-        System.out.println("getLockFilePath");
-        Path expResult = null;
+        Path expResult = baseAppDataDir.resolve("aura.lock");
         Path result = AppPaths.getLockFilePath();
         assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
     }
-    
 }

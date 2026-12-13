@@ -2,7 +2,7 @@
  * @mainpage Documentazione AURA
  * 
  * *AURA* è un'applicazione desktop sviluppata per la gestione delle aule,
- * dei docenti e delle relative prenotazioni presso il DIEM (Università degli Studi di Salerno).
+ * dei docenti e delle relative prenotazioni presso un dipartimento universitario.
  *
  * @section features Funzionalità principali
  * - Gestione anagrafica di aule e docenti
