@@ -77,11 +77,13 @@ public class SingleInstanceGuardTest {
      */
     @Test
     public void testVerificaEAcquisisci() {
-        System.out.println("verificaEAcquisisci");
-        SingleInstanceGuard instance = null;
-        instance.verificaEAcquisisci();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+       assertDoesNotThrow(() -> guard1.verificaEAcquisisci());
+
+        PersistenzaException ex = assertThrows(
+            PersistenzaException.class,
+            () -> guard2.verificaEAcquisisci()
+        );
+        assertNotNull(ex);
     }
 
     /**
@@ -89,11 +91,16 @@ public class SingleInstanceGuardTest {
      */
     @Test
     public void testRilascia() {
-        System.out.println("rilascia");
-        SingleInstanceGuard instance = null;
-        instance.rilascia();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+        assertDoesNotThrow(() -> guard1.rilascia());
+
+        assertDoesNotThrow(() -> guard1.verificaEAcquisisci());
+        PersistenzaException ex = assertThrows(
+                PersistenzaException.class,
+                () -> guard2.verificaEAcquisisci()
+        );
+        assertNotNull(ex);
+
+        guard1.rilascia();
+        assertDoesNotThrow(() -> guard2.verificaEAcquisisci());
     }
-    
 }
