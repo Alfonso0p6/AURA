@@ -1,27 +1,27 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.persistence;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author marig
- */
-@Disabled("Test ancora da implementare")
 public class AppPathsTest {
     
+    private static String initialOsName;
+    private static String initialUserHome;
+
+    private final String osName;
+    private final String userHome;
+    private Path baseAppDataDir;
+
     public AppPathsTest() {
+        this.osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        this.userHome = System.getProperty("user.home");
     }
     
     @BeforeAll
@@ -39,7 +39,7 @@ public class AppPathsTest {
     @AfterEach
     public void tearDown() {
     }
-
+   
     /**
      * Test of getAppDataDirectory method, of class AppPaths.
      */
