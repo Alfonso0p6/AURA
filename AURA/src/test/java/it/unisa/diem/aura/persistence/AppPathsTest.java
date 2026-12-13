@@ -1,41 +1,39 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package it.unisa.diem.aura.persistence;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author marig
- */
-@Disabled("Test ancora da implementare")
 public class AppPathsTest {
-    
+
+    private String osName;
+    private String userHome;
+    private Path baseAppDataDir;
+
     public AppPathsTest() {
     }
-    
+
     @BeforeAll
     public static void setUpClass() {
     }
-    
+
     @AfterAll
     public static void tearDownClass() {
     }
-    
+
     @BeforeEach
     public void setUp() {
+        this.osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        this.userHome = System.getProperty("user.home");
+        this.baseAppDataDir = AppPaths.getAppDataDirectory();
     }
-    
+
     @AfterEach
     public void tearDown() {
     }
@@ -45,12 +43,25 @@ public class AppPathsTest {
      */
     @Test
     public void testGetAppDataDirectory() {
-        System.out.println("getAppDataDirectory");
-        Path expResult = null;
+        Path expResult;
+
+        if (osName.contains("win")) {
+            String appData = System.getenv("APPDATA");
+            expResult = (appData != null && !appData.trim().isEmpty())
+                    ? Paths.get(appData, "AURA")
+                    : Paths.get(userHome, "AppData", "Roaming", "AURA");
+        } else if (osName.contains("mac")) {
+            expResult = Paths.get(userHome, "Library", "Application Support", "AURA");
+        } else {
+            String xdgDataHome = System.getenv("XDG_DATA_HOME");
+            expResult = (xdgDataHome != null && !xdgDataHome.trim().isEmpty())
+                    ? Paths.get(xdgDataHome, "aura")
+                    : Paths.get(userHome, ".local", "share", "aura");
+        }
+
         Path result = AppPaths.getAppDataDirectory();
+        assertNotNull(result);
         assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
     }
 
     /**
@@ -58,12 +69,9 @@ public class AppPathsTest {
      */
     @Test
     public void testGetArchivioDirectory() {
-        System.out.println("getArchivioDirectory");
-        Path expResult = null;
+        Path expResult = baseAppDataDir.resolve("archivio");
         Path result = AppPaths.getArchivioDirectory();
         assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
     }
 
     /**
@@ -71,12 +79,8 @@ public class AppPathsTest {
      */
     @Test
     public void testGetLockFilePath() {
-        System.out.println("getLockFilePath");
-        Path expResult = null;
+        Path expResult = baseAppDataDir.resolve("aura.lock");
         Path result = AppPaths.getLockFilePath();
         assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
     }
-    
 }
