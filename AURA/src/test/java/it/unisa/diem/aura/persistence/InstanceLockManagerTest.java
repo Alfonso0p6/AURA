@@ -27,19 +27,46 @@ public class InstanceLockManagerTest {
     }
     
     @BeforeAll
-    public static void setUpClass() {
+    public static void setUpClass() throws IOException{
+        classTempDir = Files.createTempDirectory("aura-lock-manager-test-");
     }
     
     @AfterAll
-    public static void tearDownClass() {
+    public static void tearDownClass() throws IOException{
+        if (classTempDir != null && Files.exists(classTempDir)) {
+            try (Stream<Path> walk = Files.walk(classTempDir)) {
+                walk.sorted(Comparator.reverseOrder())
+                        .forEach(path -> {
+                            try {
+                                Files.deleteIfExists(path);
+                            } catch (IOException ignored) {
+                            }
+                        });
+            }
+        }
     }
     
     @BeforeEach
     public void setUp() {
+        this.testRunDir = classTempDir.resolve("run-" + UUID.randomUUID());
+        this.lockFilePath = testRunDir.resolve("nested").resolve("aura.lock");
+        this.instance1 = new InstanceLockManager(lockFilePath);
+        this.instance2 = new InstanceLockManager(lockFilePath);
     }
     
     @AfterEach
     public void tearDown() {
+        public void tearDown() {
+        if (instance1 != null) {
+            instance1.rilasciaLock();
+        }
+        if (instance2 != null) {
+            instance2.rilasciaLock();
+        }
+        this.instance1 = null;
+        this.instance2 = null;
+        this.lockFilePath = null;
+        this.testRunDir = null;
     }
 
     /**
