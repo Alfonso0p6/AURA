@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class AppPathsTest {
-    
+
     private static String initialOsName;
     private static String initialUserHome;
 
@@ -21,14 +21,14 @@ public class AppPathsTest {
 
     public AppPathsTest() {
     }
-    
+
     @BeforeAll
     public static void setUpClass() {
         initialOsName = System.getProperty("os.name");
         initialUserHome = System.getProperty("user.home");
         assertNotNull(initialUserHome, "La property user.home deve essere valorizzata");
     }
-    
+
     @AfterAll
     public static void tearDownClass() {
         if (initialOsName != null) {
@@ -40,21 +40,21 @@ public class AppPathsTest {
         assertEquals(initialOsName, System.getProperty("os.name"));
         assertEquals(initialUserHome, System.getProperty("user.home"));
     }
-    
+
     @BeforeEach
     public void setUp() {
         this.osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         this.userHome = System.getProperty("user.home");
         this.baseAppDataDir = AppPaths.getAppDataDirectory();
     }
-    
+
     @AfterEach
     public void tearDown() {
         this.osName = null;
         this.userHome = null;
         this.baseAppDataDir = null;
     }
-   
+
     /**
      * Test of getAppDataDirectory method, of class AppPaths.
      */
@@ -77,6 +77,7 @@ public class AppPathsTest {
         }
 
         Path result = AppPaths.getAppDataDirectory();
+        assertNotNull(result);
         assertEquals(expResult, result);
     }
 

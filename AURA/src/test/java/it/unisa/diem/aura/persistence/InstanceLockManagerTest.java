@@ -15,37 +15,27 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class InstanceLockManagerTest {
-    
+
     private static Path classTempDir;
 
     private Path testRunDir;
     private Path lockFilePath;
     private InstanceLockManager instance1;
     private InstanceLockManager instance2;
-    
+
     public InstanceLockManagerTest() {
     }
-    
+
     @BeforeAll
-    public static void setUpClass() throws IOException{
+    public static void setUpClass() throws IOException {
         classTempDir = Files.createTempDirectory("aura-lock-manager-test-");
     }
-    
+
     @AfterAll
-    public static void tearDownClass() throws IOException{
-        if (classTempDir != null && Files.exists(classTempDir)) {
-            try (Stream<Path> walk = Files.walk(classTempDir)) {
-                walk.sorted(Comparator.reverseOrder())
-                        .forEach(path -> {
-                            try {
-                                Files.deleteIfExists(path);
-                            } catch (IOException ignored) {
-                            }
-                        });
-            }
-        }
+    public static void tearDownClass() {
+        eliminaRicorsivamente(classTempDir);
     }
-    
+
     @BeforeEach
     public void setUp() {
         this.testRunDir = classTempDir.resolve("run-" + UUID.randomUUID());
@@ -53,7 +43,7 @@ public class InstanceLockManagerTest {
         this.instance1 = new InstanceLockManager(lockFilePath);
         this.instance2 = new InstanceLockManager(lockFilePath);
     }
-    
+
     @AfterEach
     public void tearDown() {
         if (instance1 != null) {
@@ -62,17 +52,34 @@ public class InstanceLockManagerTest {
         if (instance2 != null) {
             instance2.rilasciaLock();
         }
+        eliminaRicorsivamente(this.testRunDir);
+
         this.instance1 = null;
         this.instance2 = null;
         this.lockFilePath = null;
         this.testRunDir = null;
     }
 
+    private static void eliminaRicorsivamente(Path radice) {
+        if (radice != null && Files.exists(radice)) {
+            try (Stream<Path> walk = Files.walk(radice)) {
+                walk.sorted(Comparator.reverseOrder())
+                        .forEach(path -> {
+                            try {
+                                Files.deleteIfExists(path);
+                            } catch (IOException ignored) {
+                            }
+                        });
+            } catch (IOException ignored) {
+            }
+        }
+    }
+
     /**
      * Test of acquisisciLock method, of class InstanceLockManager.
      */
     @Test
-    public void testAcquisisciLock() throws IOException{
+    public void testAcquisisciLock() throws IOException {
         IllegalArgumentException nullEx = assertThrows(
                 IllegalArgumentException.class,
                 () -> new InstanceLockManager(null)
@@ -99,7 +106,7 @@ public class InstanceLockManagerTest {
      * Test of rilasciaLock method, of class InstanceLockManager.
      */
     @Test
-    public void testRilasciaLock(){
+    public void testRilasciaLock() {
         assertDoesNotThrow(() -> instance1.rilasciaLock());
 
         assertTrue(instance1.acquisisciLock());
