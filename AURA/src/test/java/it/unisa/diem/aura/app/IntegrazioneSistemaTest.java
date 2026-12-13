@@ -27,20 +27,16 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class IntegrazioneSistemaTest {
-
-    private static Path classTempDir;
 
     private Path testRunDir;
     private Path lockFilePath;
@@ -62,18 +58,16 @@ public class IntegrazioneSistemaTest {
     }
 
     @BeforeAll
-    public static void setUpClass() throws IOException {
-        classTempDir = Files.createTempDirectory("aura-integrazione-sistema-test-");
+    public static void setUpClass() {
     }
 
     @AfterAll
-    public static void tearDownClass() throws IOException {
-        eliminaRicorsivamente(classTempDir);
+    public static void tearDownClass() {
     }
 
     @BeforeEach
-    public void setUp() throws PersistenzaException {
-        this.testRunDir = classTempDir.resolve("run-" + UUID.randomUUID());
+    public void setUp() throws IOException, PersistenzaException {
+        this.testRunDir = Files.createTempDirectory("aura-integrazione-sistema-test-" + UUID.randomUUID());
         this.lockFilePath = testRunDir.resolve("aura.lock");
         this.archivioDirPath = testRunDir.resolve("archivio");
         this.fixedClock = Clock.fixed(Instant.parse("2026-12-14T08:00:00Z"), ZoneId.of("Europe/Rome"));
@@ -97,44 +91,6 @@ public class IntegrazioneSistemaTest {
 
     @AfterEach
     public void tearDown() {
-        if (guard1 != null) {
-            guard1.rilascia();
-        }
-        if (guard2 != null) {
-            guard2.rilascia();
-        }
-        eliminaRicorsivamente(this.testRunDir);
-
-        this.prenotazioneService = null;
-        this.docenteService = null;
-        this.aulaService = null;
-        this.gestoreConflitti = null;
-        this.validatore = null;
-        this.archivio = null;
-        this.repository = null;
-        this.guard1 = null;
-        this.guard2 = null;
-        this.lockManager1 = null;
-        this.lockManager2 = null;
-        this.fixedClock = null;
-        this.archivioDirPath = null;
-        this.lockFilePath = null;
-        this.testRunDir = null;
-    }
-
-    private static void eliminaRicorsivamente(Path radice) {
-        if (radice != null && Files.exists(radice)) {
-            try (Stream<Path> walk = Files.walk(radice)) {
-                walk.sorted(Comparator.reverseOrder())
-                        .forEach(path -> {
-                            try {
-                                Files.deleteIfExists(path);
-                            } catch (IOException ignored) {
-                            }
-                        });
-            } catch (IOException ignored) {
-            }
-        }
     }
 
     /**
