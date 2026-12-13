@@ -1,6 +1,6 @@
 package it.unisa.diem.aura.persistence;
 
-import it.unisa.diem.aura.exception.PersistenzaException;
+import it.unisa.diem.aura.exceptions.PersistenzaException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,7 +56,6 @@ public class InstanceLockManagerTest {
     
     @AfterEach
     public void tearDown() {
-        public void tearDown() {
         if (instance1 != null) {
             instance1.rilasciaLock();
         }
@@ -73,26 +72,40 @@ public class InstanceLockManagerTest {
      * Test of acquisisciLock method, of class InstanceLockManager.
      */
     @Test
-    public void testAcquisisciLock() {
-        System.out.println("acquisisciLock");
-        InstanceLockManager instance = null;
-        boolean expResult = false;
-        boolean result = instance.acquisisciLock();
-        assertEquals(expResult, result);
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testAcquisisciLock() throws IOException{
+        IllegalArgumentException nullEx = assertThrows(
+                IllegalArgumentException.class,
+                () -> new InstanceLockManager(null)
+        );
+        assertNotNull(nullEx);
+
+        assertFalse(Files.exists(lockFilePath));
+        assertTrue(instance1.acquisisciLock());
+        assertTrue(Files.exists(lockFilePath));
+
+        assertTrue(instance1.acquisisciLock());
+        assertFalse(instance2.acquisisciLock());
+
+        Files.createDirectories(testRunDir);
+        InstanceLockManager managerSuDirectory = new InstanceLockManager(testRunDir);
+        PersistenzaException dirEx = assertThrows(
+                PersistenzaException.class,
+                managerSuDirectory::acquisisciLock
+        );
+        assertNotNull(dirEx);
     }
 
     /**
      * Test of rilasciaLock method, of class InstanceLockManager.
      */
     @Test
-    public void testRilasciaLock() {
-        System.out.println("rilasciaLock");
-        InstanceLockManager instance = null;
-        instance.rilasciaLock();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    public void testRilasciaLock(){
+        assertDoesNotThrow(() -> instance1.rilasciaLock());
+
+        assertTrue(instance1.acquisisciLock());
+        assertFalse(instance2.acquisisciLock());
+
+        instance1.rilasciaLock();
+        assertTrue(instance2.acquisisciLock());
     }
-    
 }
