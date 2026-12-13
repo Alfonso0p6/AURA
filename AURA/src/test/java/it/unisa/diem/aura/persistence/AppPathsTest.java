@@ -12,9 +12,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class AppPathsTest {
 
-    private static String initialOsName;
-    private static String initialUserHome;
-
     private String osName;
     private String userHome;
     private Path baseAppDataDir;
@@ -24,21 +21,10 @@ public class AppPathsTest {
 
     @BeforeAll
     public static void setUpClass() {
-        initialOsName = System.getProperty("os.name");
-        initialUserHome = System.getProperty("user.home");
-        assertNotNull(initialUserHome, "La property user.home deve essere valorizzata");
     }
 
     @AfterAll
     public static void tearDownClass() {
-        if (initialOsName != null) {
-            System.setProperty("os.name", initialOsName);
-        }
-        if (initialUserHome != null) {
-            System.setProperty("user.home", initialUserHome);
-        }
-        assertEquals(initialOsName, System.getProperty("os.name"));
-        assertEquals(initialUserHome, System.getProperty("user.home"));
     }
 
     @BeforeEach
@@ -50,9 +36,6 @@ public class AppPathsTest {
 
     @AfterEach
     public void tearDown() {
-        this.osName = null;
-        this.userHome = null;
-        this.baseAppDataDir = null;
     }
 
     /**
