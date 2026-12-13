@@ -20,8 +20,6 @@ public class AppPathsTest {
     private Path baseAppDataDir;
 
     public AppPathsTest() {
-        this.osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        this.userHome = System.getProperty("user.home");
     }
     
     @BeforeAll
@@ -46,6 +44,8 @@ public class AppPathsTest {
     
     @AfterEach
     public void tearDown() {
+        this.osName = null;
+        this.userHome = null;
         this.baseAppDataDir = null;
     }
    
