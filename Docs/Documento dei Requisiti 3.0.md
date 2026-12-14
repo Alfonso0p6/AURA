@@ -77,7 +77,7 @@ Indica quanto è complesso o rischioso per gli sviluppatori realizzare il requis
 
 * ### **BF-04 — Consultazione cronologica, ricerca filtrata, modifica e cancellazione prenotazioni (singola o ricorrente)**
 
-  L'Operatore della Segreteria consulta le prenotazioni nella tabella ordinata cronologicamente e può filtrare i risultati per attività, aula e/o docente. Può modificare i dati di una prenotazione singola oppure, selezionando un'occorrenza ricorrente, scegliere se aggiornare solo l'occorrenza selezionata oppure l'occorrenza selezionata e tutte le occorrenze successive della serie (con verifica di assenza di conflitti). Analogamente, può cancellare una prenotazione singola futura oppure, selezionando un'occorrenza ricorrente, scegliere se eliminare solo l'occorrenza selezionata oppure l'occorrenza selezionata e tutte le occorrenze successive della medesima serie.  
+  L'Operatore della Segreteria consulta le prenotazioni nella tabella ordinata cronologicamente e può filtrare i risultati per attività, aula e/o docente. Può modificare i dati di una prenotazione singola oppure, selezionando un'occorrenza ricorrente, scegliere se aggiornare solo l'occorrenza selezionata oppure l'occorrenza selezionata e tutte le occorrenze successive della serie (con verifica di assenza di conflitti). Analogamente, può cancellare una prenotazione singola oppure, selezionando un'occorrenza ricorrente, scegliere se eliminare solo l'occorrenza selezionata oppure l'occorrenza selezionata e tutte le occorrenze successive della medesima serie.  
   **Priorità:** Business Value: **ALTO** \| Rischio Tecnico: **MEDIO**
 
 ---
@@ -200,13 +200,13 @@ Indica quanto è complesso o rischioso per gli sviluppatori realizzare il requis
 
 * ### **FI-3.8 — Cancellazione prenotazione singola**
 
-  * **Descrizione:** Il sistema deve consentire la cancellazione di una prenotazione singola oppure della sola occorrenza selezionata di una serie ricorrente purché non sia già in corso o conclusa, senza modificare le altre occorrenze. Prima della cancellazione deve chiedere conferma esplicita.
+  * **Descrizione:** Il sistema deve consentire la cancellazione di una prenotazione singola oppure della sola occorrenza selezionata di una serie ricorrente purché non sia già in corso, senza modificare le altre occorrenze. Prima della cancellazione deve chiedere conferma esplicita.
   * **Priorità:** Business Value: **ALTO** \| Rischio Tecnico: **MEDIO**  
   * **Casi d’uso correlati:** `UC-15`
 
 * ### **FI-3.9 — Cancellazione prenotazioni future di una serie ricorrente**
 
-  * **Descrizione:** Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire di cancellare l'occorrenza selezionata, purché non sia in corso o conclusa, e tutte le occorrenze successive della stessa serie. Le occorrenze precedenti devono rimanere inalterate. Prima della cancellazione deve mostrare il numero di occorrenze interessate e chiedere conferma.  
+  * **Descrizione:** Per una prenotazione appartenente a una serie ricorrente, il sistema deve consentire di cancellare l'occorrenza selezionata, purché non sia in corso, e tutte le occorrenze successive della stessa serie. Le occorrenze precedenti devono rimanere inalterate. Prima della cancellazione deve mostrare il numero di occorrenze interessate e chiedere conferma.  
   * **Priorità:** Business Value: **ALTO** \| Rischio Tecnico: **MEDIO**  
   * **Casi d’uso correlati:** `UC-16`
 
@@ -572,7 +572,7 @@ Nel diagramma UML dei casi d'uso (articolato nelle tre aree funzionali *Gestione
 ### **UC-15 Cancellazione prenotazione singola**
 
 * **Attore:** Operatore della Segreteria  
-* **Pre-condizioni:** L’applicazione è avviata nella scheda *Prenotazioni* ed esiste almeno una prenotazione futura in archivio.  
+* **Pre-condizioni:** L’applicazione è avviata nella scheda *Prenotazioni* ed esiste almeno una prenotazione non in corso in archivio.  
 * **Post-condizioni:** La prenotazione singola (oppure la sola occorrenza selezionata di una serie ricorrente) è eliminata dall'archivio e dal file locale, lasciando invariate le eventuali altre occorrenze.  
 * **Flusso principale:**  
   1. L’Operatore della Segreteria seleziona una prenotazione dall'elenco e avvia l'operazione di eliminazione.  
@@ -591,7 +591,7 @@ Nel diagramma UML dei casi d'uso (articolato nelle tre aree funzionali *Gestione
 * **Pre-condizioni:** L’applicazione è avviata nella scheda *Prenotazioni* ed esiste almeno una prenotazione appartenente a una serie ricorrente in archivio.  
 * **Post-condizioni:** L'occorrenza selezionata e tutte le occorrenze successive della serie ricorrente sono eliminate dall'archivio e dal file locale, preservando le eventuali occorrenze precedenti.  
 * **Flusso principale:**  
-  1. L’Operatore della Segreteria seleziona un'occorrenza futura di una serie ricorrente dall'elenco e avvia l'operazione di eliminazione.  
+  1. L’Operatore della Segreteria seleziona un'occorrenza non in corso di una serie ricorrente dall'elenco e avvia l'operazione di eliminazione.  
   2. Il sistema rileva che la prenotazione appartiene a una serie ricorrente e chiede all'Operatore della Segreteria di scegliere se cancellare *solo l'occorrenza selezionata* (`UC-15`) oppure *l'occorrenza selezionata e tutte le occorrenze successive della serie*.  
   3. Alla scelta di eliminare la porzione futura, il sistema calcola e mostra il numero esatto di occorrenze interessate (dall'occorrenza selezionata in poi, escluse le eventuali occorrenze precedenti) e richiede conferma esplicita (`FI-3.9`, `IU-1.5`).  
   4. Alla conferma dell'Operatore della Segreteria, il sistema rimuove l'occorrenza selezionata e tutte le occorrenze successive dalla serie, salva il file locale (`NF-04`) e aggiorna l'elenco visualizzato.  
